@@ -65,6 +65,33 @@ const TIMELINE = [
       'continues the worship and sacramental life of the Ethiopian Orthodox Tewahedo Church.',
   },
 ];
+
+const CLERGY = [
+  {
+    name: 'Melake Berhan Kesis Abebe Lamesgin',
+    nameAm: 'መልአከ ብርሃን ቀሲስ አበበ ላመስግን',
+    role: 'Head Priest',
+    roleAm: 'አስተዳዳሪ',
+    image: '/pics/main-church-father.jpg',
+    alt: 'Portrait of Melake Berhan Kesis Abebe Lamesgin',
+  },
+  {
+    name: 'Like Berhanat Kesis Ermiyas Sahilu',
+    nameAm: 'ሊቀ ብርሃናት ቀሲስ ኤርምያስ ሳህሉ',
+    role: 'Director of Evangelism',
+    roleAm: 'የስብከተ ወንጌል ኃላፊ',
+    image: '/pics/church-father3.jpg',
+    alt: 'Portrait of Like Berhanat Kesis Ermiyas Sahilu',
+  },
+  {
+    name: 'Megabe Serat Kesis Getu Hailemariam',
+    nameAm: 'መጋቤ ሥርዓት ቀሲስ ጌቱ ሃይለማርያም',
+    role: 'Manager of Sacred Vessels',
+    roleAm: 'ቄሰ ገበዝ',
+    image: '/pics/church-father2.jpg',
+    alt: 'Portrait of Megabe Serat Kesis Getu Hailemariam',
+  },
+] as const;
 ---
 
 <Base
@@ -157,42 +184,57 @@ const TIMELINE = [
         </div>
       </header>
 
-      <div class="relative mt-20 grid gap-10 md:grid-cols-3 md:gap-6 lg:mt-24 lg:gap-9">
-        <div class="absolute top-16 right-0 left-0 hidden h-px bg-gold-700/30 md:block" aria-hidden="true"></div>
-        {[
-          {
-            image: '/pics/church-father2.jpg',
-            alt: 'A priest of Hamere Noah Kidane Mihret wearing liturgical vestments',
-            className: 'md:mt-10',
-          },
-          {
-            image: '/pics/main-church-father.jpg',
-            alt: 'A priest of Hamere Noah Kidane Mihret holding an Ethiopian hand cross',
-            className: '',
-          },
-          {
-            image: '/pics/church-father3.jpg',
-            alt: 'A member of the clergy of Hamere Noah Kidane Mihret holding a cross',
-            className: 'md:mt-10',
-          },
-        ].map((father, i) => (
-          <figure class={`group relative ${father.className}`} data-reveal style={`--reveal-delay:${i * 100}ms`}>
-            <div class="relative border border-gold-700/30 bg-vellum-50 p-2.5 shadow-lifted sm:p-3">
-              <div class="overflow-hidden bg-ink-950">
-                <img
-                  src={u(father.image)}
-                  alt={father.alt}
-                  width="960"
-                  height="1280"
-                  class="h-auto w-full transition-transform duration-700 group-hover:scale-[1.012]"
-                  loading="lazy"
-                />
-              </div>
-              <figcaption class="flex items-center justify-between gap-4 px-2 pt-4 pb-2 sm:px-3 sm:pt-5 sm:pb-3">
-                <span class="font-display text-[.9rem] text-madder-900">Parish clergy</span>
-                <span class="geez text-[.74rem] text-gold-800">የደብሩ ካህናት</span>
-              </figcaption>
+      <div class="mx-auto mt-20 max-w-[36rem] lg:mt-24" data-reveal>
+        <figure class="group border border-gold-700/35 bg-vellum-50 p-2.5 shadow-lifted sm:p-3">
+          <div class="overflow-hidden bg-ink-950">
+            <img
+              src={u(CLERGY[0].image)}
+              alt={CLERGY[0].alt}
+              width="960"
+              height="1280"
+              class="aspect-[4/3] w-full object-cover object-bottom transition-transform duration-700 group-hover:scale-[1.012]"
+              loading="lazy"
+            />
+          </div>
+          <figcaption class="px-4 pt-7 pb-6 text-center sm:px-7">
+            <h3 class="font-display text-[clamp(1.45rem,3vw,2.15rem)] leading-tight text-madder-900">{CLERGY[0].name}</h3>
+            <p class="clergy-translation geez mt-2 text-[1.02rem] text-gold-800" lang="am">{CLERGY[0].nameAm}</p>
+            <div class="mx-auto my-5 h-px w-16 bg-gold-700/50" aria-hidden="true"></div>
+            <p class="font-ui text-[.75rem] font-600 tracking-[.17em] text-madder-800 uppercase">{CLERGY[0].role}</p>
+            <p class="clergy-translation geez mt-1 text-[.9rem] text-gold-800" lang="am">{CLERGY[0].roleAm}</p>
+          </figcaption>
+        </figure>
+      </div>
+
+      <div class="relative mx-auto h-16 max-w-[62rem] md:h-24" aria-hidden="true">
+        <span class="absolute inset-y-0 left-1/2 w-px bg-gold-700/35"></span>
+        <span class="absolute top-1/2 right-1/4 left-1/4 hidden h-px bg-gold-700/35 md:block"></span>
+        <span class="absolute top-1/2 bottom-0 left-1/4 hidden w-px bg-gold-700/35 md:block"></span>
+        <span class="absolute top-1/2 right-1/4 bottom-0 hidden w-px bg-gold-700/35 md:block"></span>
+        <span class="absolute top-1/2 left-1/2 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rotate-45 border border-gold-700/60 bg-vellum-100"></span>
+      </div>
+
+      <div class="mx-auto grid max-w-[62rem] gap-8 md:grid-cols-2 md:gap-10">
+        {CLERGY.slice(1).map((father, i) => (
+          <figure class="group border border-gold-700/30 bg-vellum-50 p-2.5 shadow-lifted sm:p-3"
+                  data-reveal style={`--reveal-delay:${(i + 1) * 100}ms`}>
+            <div class="overflow-hidden bg-ink-950">
+              <img
+                src={u(father.image)}
+                alt={father.alt}
+                width="960"
+                height="1280"
+                class="aspect-[4/3] w-full object-cover object-bottom transition-transform duration-700 group-hover:scale-[1.012]"
+                loading="lazy"
+              />
             </div>
+            <figcaption class="px-4 pt-6 pb-5 text-center sm:px-6">
+              <h3 class="font-display text-[clamp(1.3rem,2.3vw,1.75rem)] leading-tight text-madder-900">{father.name}</h3>
+              <p class="clergy-translation geez mt-2 text-[.96rem] text-gold-800" lang="am">{father.nameAm}</p>
+              <div class="mx-auto my-4 h-px w-12 bg-gold-700/50" aria-hidden="true"></div>
+              <p class="font-ui text-[.68rem] font-600 tracking-[.14em] text-madder-800 uppercase">{father.role}</p>
+              <p class="clergy-translation geez mt-1 text-[.86rem] text-gold-800" lang="am">{father.roleAm}</p>
+            </figcaption>
           </figure>
         ))}
       </div>
@@ -352,3 +394,7 @@ const TIMELINE = [
     </div>
   </section>
 </Base>
+
+<style is:global>
+  html[lang='am'] .clergy-translation { display: none; }
+</style>

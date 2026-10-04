@@ -1,0 +1,214 @@
+---
+import MeskelCross from './ornament/MeskelCross.astro';
+
+const CREED = {
+  geez: 'የሃይማኖት ጸሎት',
+  title: 'The Nicene Creed',
+  paragraphs: [
+    'We believe in one God, God the Father, the Pantocrator, Creator of heaven and earth, and of all things seen and unseen.',
+    'We believe in one Lord, Jesus Christ, the only-begotten Son of God, begotten of the Father before all ages. Light of Light, true God of true God; begotten, not created; of one essence with the Father; by whom all things were made.',
+    'Who for us men and for our salvation came down from heaven, was incarnate of the Holy Spirit and of the Virgin Mary, and became Man. And He was crucified for us under Pontius Pilate, suffered and was buried, and on the third day He rose from the dead according to the Scriptures. Ascended to the heavens; He sits at the right hand of His Father, and He is coming again in His glory to judge the living and the dead, whose kingdom shall have no end.',
+    'Yes, we believe in the Holy Spirit, the Lord, the Giver of Life, who proceeds from the Father, who with the Father and the Son, is worshiped and glorified, who spoke by the prophets.',
+    'And in one holy, universal, and apostolic Church.',
+    'We confess one baptism for the remission of sins. We look for the resurrection of the dead, and the life of the age to come.',
+    'Amen.',
+  ],
+  image: '/art/mysteries/Nicene%20Creed%20.png',
+  imageAlt: 'Ethiopian Orthodox icon showing Christ surrounded by saints and church fathers',
+  imageCaption: 'Christ among the saints',
+};
+
+const MYSTERIES = [
+  {
+    geez: 'ምሥጢረ ሥላሴ',
+    title: 'Mystery of the Holy Trinity',
+    paragraphs: ['At the heart of our faith is the mystery of the Holy Trinity: one God in three persons - Father, Son, and Holy Spirit who are co-eternal, co-equal and consubstantial. God is eternal, creator, and sustainer of all, existing beyond time and space. We believe in One divine essence in Three Persons, each with distinct roles but united in Their nature. The Holy Trinity works inseparably in all divine actions, revealing the profound mystery of our faith.'],
+    image: '/art/mysteries/holy-trinityyy.jpg',
+    imageAlt: 'Ethiopian Orthodox icon of the Holy Trinity, shown as three persons seated together',
+    imageCaption: 'The Holy Trinity',
+  },
+  {
+    geez: 'ምሥጢረ ሥጋዌ',
+    title: 'Mystery of the Incarnation',
+    paragraphs: ['The Lord Jesus Christ, the Son of God, was born from the Holy Virgin Mary while remaining fully divine to save humanity from sin and reconcile us with God. In His life, the Lord Jesus demonstrated divine power by performing miracles and healing, yet also experienced human vulnerabilities like hunger and suffering. His sinless life and sacrificial death on the cross defeated sin and death, opening the way for eternal life. His resurrection affirms the promise of victory over death, emphasizing that through Him, believers are called to share in divine life forever.'],
+    image: '/art/mysteries/the%20Incarnation.png',
+    imageAlt: 'Ethiopian Orthodox icon depicting the Nativity of Christ',
+    imageCaption: 'The Nativity of Christ',
+  },
+  {
+    geez: 'ምሥጢረ ጥምቀት',
+    title: 'Mystery of Baptism',
+    paragraphs: ['Baptism is the spiritual rebirth and initiation into the Christian life and is necessary for one’s salvation. Baptism unites us with Christ’s death and resurrection, giving us new life in Him and making us members of His Church. Baptism is a one-time, permanent sacrament that signifies our entrance into the community of believers and our participation in Christ’s saving work.'],
+    image: '/art/mysteries/Baptism.png',
+    imageAlt: 'Ethiopian Orthodox icon of Christ being baptized in the Jordan River',
+    imageCaption: 'The Baptism of Christ',
+  },
+  {
+    geez: 'ምሥጢረ ቁርባን',
+    title: 'Mystery of Holy Communion',
+    paragraphs: ['Holy Communion, or the Eucharist, is the most sacred sacrament, where believers receive the true Body and Blood of Jesus Christ in the form of bread and wine. Instituted by the Lord Jesus Christ at the Last Supper, this sacrament unites us with Christ and with each other, offering spiritual nourishment and eternal life. The Church teaches that through the Holy Spirit, the Priesthood, and the Prayer of the Liturgy, the bread and wine become the actual flesh and blood of Christ, not merely symbols. Participating worthily in this mystery brings forgiveness, spiritual growth, and unity with Christ and His Church.'],
+    image: '/art/mysteries/communion.png',
+    imageAlt: 'Ethiopian Orthodox icon depicting Christ and the apostles at the Last Supper',
+    imageCaption: 'The Last Supper',
+  },
+  {
+    geez: 'ምሥጢረ ትንሣኤ ሙታን',
+    title: 'Mystery of the Resurrection of the Dead',
+    paragraphs: ['Our faith teaches that all people will be resurrected at Christ’s second coming, with spirit, soul and body reunited. Those who have lived righteously will inherit eternal life in the Kingdom of Heaven, forever enjoying everlasting joy and peace with God. Those who reject God’s grace face eternal separation from Him in Gehenna (Hell). The doctrine of the resurrection affirms the sacredness of our bodies, and the final judgment will determine our eternal destiny based on how we lived. This hope encourages us to live faithfully and in repentance.'],
+    image: '/art/mysteries/resurrection.png',
+    imageAlt: 'Ethiopian Orthodox icon showing Christ, the righteous, and the final judgment',
+    imageCaption: 'The Resurrection and the Life to Come',
+  },
+];
+
+const SLIDES = [CREED, ...MYSTERIES];
+---
+
+<section id="five-mysteries" class="mysteries" aria-labelledby="mysteries-title">
+  <div class="mysteries-shell">
+    <div class="intro" data-reveal>
+      <div class="intro-mark"><MeskelCross size={38} stroke="var(--color-gold-700)" accent="var(--color-madder-700)" /></div>
+      <p class="rubric">The faith we confess · እምነታችን</p>
+      <h2 id="mysteries-title">The five mysteries of faith</h2>
+      <p class="intro-text">The Nicene Creed and the mysteries it confesses are at the heart of our shared faith. Read the Creed, then move through five teachings that reveal the life of the Church.</p>
+    </div>
+
+    <div class="reader-heading" data-reveal>
+      <div><p class="reader-rubric">A closer reading</p><h3>One confession, five mysteries</h3></div>
+      <p>Move through the Creed and mysteries with the arrows or numbered buttons.</p>
+    </div>
+
+    <div class="reader" data-reveal style="--reveal-delay:120ms">
+      <button class="reader-arrow arrow-prev" type="button" data-mystery-prev aria-label="Previous slide" disabled>←</button>
+      <div class="reader-track" data-mystery-track aria-label="The Nicene Creed and five mysteries of faith" tabindex="0">
+        {SLIDES.map((m, i) => (
+          <article class="mystery-leaf">
+            <div class="leaf-content">
+              {i === 0 ? (
+                <p class="leaf-count">The Creed</p>
+              ) : (
+                <p class="leaf-count">{String(i).padStart(2, '0')} <span></span> 05</p>
+              )}
+              <p class="leaf-geez geez">{m.geez}</p>
+              <h4>{m.title}</h4>
+              <div class="leaf-rule" aria-hidden="true"></div>
+              {m.paragraphs.map((paragraph) => <p class="leaf-body">{paragraph}</p>)}
+            </div>
+            <figure class="leaf-image">
+              <img src={m.image} alt={m.imageAlt} loading="lazy" />
+              <figcaption>{m.imageCaption}</figcaption>
+            </figure>
+          </article>
+        ))}
+      </div>
+      <button class="reader-arrow arrow-next" type="button" data-mystery-next aria-label="Next slide">→</button>
+    </div>
+
+    <div class="reader-footer">
+      <p class="reader-hint">Use the arrows to read each part</p>
+      <div class="reader-dots" role="group" aria-label="Choose a slide">
+        {SLIDES.map((m, i) => (
+          <button type="button" class:list={['reader-dot', i === 0 && 'is-active']} data-mystery-dot={i} aria-label={m.title} aria-current={i === 0 ? 'step' : undefined}>
+            <span>{i === 0 ? '✝' : String(i).padStart(2, '0')}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .mysteries { scroll-margin-top: 5.5rem; overflow: hidden; background: #eaf7f3; color: var(--color-ink-800); border-block: 1px solid #c7ded6; }
+  .mysteries-shell { max-width: 1240px; margin: auto; padding: 4rem 2rem 3.5rem; }
+  .intro { max-width: 52rem; margin: auto; text-align: center; }
+  .intro-mark { display: flex; justify-content: center; margin-bottom: .8rem; }
+  .intro .rubric { color: var(--color-madder-800); }
+  .intro h2 { margin-top: .55rem; color: var(--color-ink-900); font-size: clamp(2rem, 3.1vw, 3.2rem); line-height: 1.08; }
+  .intro-text { max-width: 48rem; margin: 1rem auto 0; color: var(--color-ink-700); font-size: 1.05rem; line-height: 1.7; }
+  .reader-track:focus-visible, .reader-arrow:focus-visible, .reader-dot:focus-visible { outline: 3px solid var(--color-gold-700); outline-offset: 3px; }
+  .reader-heading { display: flex; align-items: end; justify-content: space-between; gap: 2rem; margin-top: 3rem; padding-bottom: .9rem; border-bottom: 1px solid #b6cec4; }
+  .reader-rubric { color: var(--color-madder-800); font-family: var(--font-ui); font-size: .68rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; }
+  .reader-heading h3 { margin-top: .4rem; color: var(--color-ink-900); font-size: clamp(1.7rem, 3vw, 2.5rem); }
+  .reader-heading > p { max-width: 18rem; color: var(--color-ink-600); font-size: .9rem; line-height: 1.5; text-align: right; }
+  .reader { position: relative; margin-top: 1.2rem; }
+  .reader-track { display: flex; align-items: flex-start; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; border: 1px solid #c4d5cc; background: var(--color-vellum-50); box-shadow: 0 22px 48px rgb(27 55 43 / 8%); transition: height 260ms ease; }
+  .reader-track::-webkit-scrollbar { display: none; }
+  .mystery-leaf { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); align-self: flex-start; flex: 0 0 100%; min-width: 0; min-height: 28rem; scroll-snap-align: start; color: var(--color-ink-800); background: #fffaf0; }
+  .leaf-content { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; min-width: 0; padding: clamp(2.5rem, 5vw, 5rem); }
+  .leaf-count { display: flex; align-items: center; gap: .7rem; color: var(--color-gold-800); font-family: var(--font-ui); font-size: .72rem; font-weight: 600; letter-spacing: .14em; }
+  .leaf-count span { width: 3rem; height: 1px; background: currentColor; }
+  .leaf-geez { margin-top: 1.5rem; color: var(--color-madder-800); font-size: 1.3rem; }
+  .leaf-content h4 { max-width: 22ch; margin-top: .4rem; font-family: var(--font-display); font-size: clamp(1.9rem, 3.2vw, 3rem); line-height: 1.12; }
+  .leaf-rule { width: 6rem; height: 1px; margin-top: 1.35rem; background: var(--color-gold-700); }
+  .leaf-body { max-width: 37rem; margin-top: .9rem; color: var(--color-ink-700); font-size: 1rem; line-height: 1.65; white-space: pre-line; }
+  .leaf-reflection { margin-top: .8rem; }
+  .leaf-image { position: relative; min-width: 0; min-height: 28rem; overflow: hidden; background: #eee7da; }
+  .leaf-image::after { position: absolute; inset: 0; background: linear-gradient(0deg, rgb(15 25 20 / 60%), transparent 34%); content: ''; pointer-events: none; }
+  .leaf-image img { display: block; width: 100%; height: 100%; min-height: 28rem; object-fit: contain; }
+  .leaf-image figcaption { position: absolute; z-index: 1; right: 1.5rem; bottom: 1.4rem; left: 1.5rem; color: white; font-family: var(--font-ui); font-size: .67rem; font-weight: 600; letter-spacing: .12em; text-align: right; text-transform: uppercase; }
+  .leaf-image figcaption span { display: block; margin-top: .3rem; font-size: .6rem; font-weight: 400; letter-spacing: .07em; text-transform: none; }
+  .leaf-image a { text-decoration: underline; text-underline-offset: .3em; }
+  .reader-arrow { position: absolute; z-index: 3; top: 50%; display: grid; width: 3.4rem; height: 3.4rem; place-items: center; border: 1px solid var(--color-gold-600); border-radius: 50%; background: var(--color-madder-900); color: #fffaf0; box-shadow: 0 7px 24px rgb(41 30 20 / 20%); font-size: 1.3rem; transform: translateY(-50%); cursor: pointer; transition: background 180ms ease, transform 180ms ease; }
+  .reader-arrow:not(:disabled):hover { background: var(--color-madder-700); transform: translateY(-50%) scale(1.06); }
+  .reader-arrow:disabled { opacity: .45; cursor: default; }
+  .arrow-prev { left: -1.5rem; }
+  .arrow-next { right: -1.5rem; }
+  .reader-footer { display: flex; align-items: center; justify-content: space-between; gap: 2rem; margin-top: 1.5rem; }
+  .reader-hint { color: var(--color-ink-600); font-family: var(--font-ui); font-size: .7rem; letter-spacing: .14em; text-transform: uppercase; }
+  .reader-dots { display: flex; gap: .45rem; }
+  .reader-dot { width: 2.7rem; height: 2.7rem; border: 1px solid #abc7bb; color: var(--color-ink-700); font-family: var(--font-ui); font-size: .68rem; cursor: pointer; transition: background 180ms ease, color 180ms ease; }
+  .reader-dot:hover, .reader-dot.is-active { border-color: var(--color-madder-800); background: var(--color-madder-800); color: white; }
+  @media (max-width: 800px) { .mystery-leaf { grid-template-columns: 1fr; } .leaf-image, .leaf-image img { min-height: 18rem; max-height: 23rem; } .leaf-image { grid-row: 1; } .leaf-content { min-height: 26rem; padding: 2.5rem 3.3rem; } }
+  @media (max-width: 700px) { .mysteries-shell { padding: 3.25rem 1.25rem 3rem; } .reader-heading { display: block; margin-top: 2.5rem; } .reader-heading > p { margin-top: .65rem; text-align: left; } .leaf-content { padding: 2.5rem 2.3rem; } .reader-arrow { width: 2.8rem; height: 2.8rem; } .arrow-prev { left: -.8rem; } .arrow-next { right: -.8rem; } .reader-footer { flex-direction: column; align-items: flex-start; gap: 1rem; } }
+  @media (prefers-reduced-motion: reduce) { .reader-arrow, .reader-dot { transition: none; } }
+</style>
+
+<script>
+  const track = document.querySelector<HTMLElement>('[data-mystery-track]');
+  const slides = Array.from(track?.querySelectorAll<HTMLElement>('.mystery-leaf') ?? []);
+  const prev = document.querySelector<HTMLButtonElement>('[data-mystery-prev]');
+  const next = document.querySelector<HTMLButtonElement>('[data-mystery-next]');
+  const dots = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-mystery-dot]'));
+  let active = 0;
+
+  function syncTrackHeight() {
+    if (track && slides[active]) track.style.height = `${slides[active].offsetHeight}px`;
+  }
+
+  function update(index: number) {
+    active = Math.max(0, Math.min(slides.length - 1, index));
+    if (prev) prev.disabled = active === 0;
+    if (next) next.disabled = active === slides.length - 1;
+    requestAnimationFrame(syncTrackHeight);
+    dots.forEach((dot, i) => {
+      dot.classList.toggle('is-active', i === active);
+      if (i === active) dot.setAttribute('aria-current', 'step');
+      else dot.removeAttribute('aria-current');
+    });
+  }
+
+  function go(index: number) {
+    if (!track || !slides.length) return;
+    update(index);
+    track.scrollTo({ left: slides[active].offsetLeft - slides[0].offsetLeft, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+  }
+
+  prev?.addEventListener('click', () => go(active - 1));
+  next?.addEventListener('click', () => go(active + 1));
+  dots.forEach((dot, i) => dot.addEventListener('click', () => go(i)));
+  track?.addEventListener('scroll', () => {
+    if (!track || !slides.length) return;
+    const index = Math.round(track.scrollLeft / slides[0].offsetWidth);
+    if (index !== active) update(index);
+  }, { passive: true });
+  track?.addEventListener('keydown', (event) => {
+    if (event.key === 'ArrowRight') { event.preventDefault(); go(active + 1); }
+    if (event.key === 'ArrowLeft') { event.preventDefault(); go(active - 1); }
+  });
+  window.addEventListener('resize', syncTrackHeight, { passive: true });
+  if (slides.length && 'ResizeObserver' in window) {
+    const slideObserver = new ResizeObserver(syncTrackHeight);
+    slides.forEach((slide) => slideObserver.observe(slide));
+  }
+  requestAnimationFrame(() => update(0));
+</script>

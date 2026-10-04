@@ -1,0 +1,49 @@
+---
+import MeskelCross from './MeskelCross.astro';
+
+interface Props {
+  tone?: 'dark' | 'light';
+  class?: string;
+  size?: number;
+}
+
+const { tone = 'light', class: cls = '', size = 38 } = Astro.props;
+const dark = tone === 'dark';
+---
+
+<div
+  class:list={['cross-divider', dark ? 'cross-divider-dark' : 'cross-divider-light', cls]}
+  aria-hidden="true"
+>
+  <span class="cross-divider-rule"></span>
+  <MeskelCross
+    size={size}
+    stroke={dark ? 'var(--color-gold-400)' : 'var(--color-madder-700)'}
+    accent="var(--color-gold-500)"
+    class="cross-divider-mark"
+  />
+  <span class="cross-divider-rule cross-divider-rule-reverse"></span>
+</div>
+
+<style>
+  .cross-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(.6rem, 2.2vw, 1.5rem);
+    width: 100%;
+    min-height: 3.5rem;
+    padding-inline: clamp(1rem, 5vw, 4rem);
+  }
+
+  .cross-divider-rule {
+    height: 1px;
+    flex: 1;
+    background: linear-gradient(90deg, transparent, var(--cross-rule));
+  }
+
+  .cross-divider-rule-reverse { transform: scaleX(-1); }
+  .cross-divider-light { --cross-rule: rgb(139 103 31 / 42%); }
+  .cross-divider-dark { --cross-rule: rgb(212 167 65 / 52%); }
+  .cross-divider-mark { flex: 0 0 auto; opacity: .92; }
+</style>

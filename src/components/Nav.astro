@@ -16,21 +16,10 @@ interface NavLink {
   children?: NavLink[];
 }
 
-const FAITH_LINKS: NavLink[] = [
-  { href: '/calendar', en: 'Calendar', geez: 'በዓላት' },
-  { href: '/gallery', en: 'Sacred art', geez: 'ሥዕላት' },
-];
-
-const SERVICE_LINKS: NavLink[] = [
-  { href: '/services/sebeka-gubae', en: 'Sebeka Gubae', geez: 'ሰበካ ጉባኤ' },
-  { href: '/services/sunday-school', en: 'Sunday School', geez: 'ሰንበት ትምህርት' },
-  { href: '/services/mezemeran', en: 'Mezemeran', geez: 'መዘምራን' },
-];
-
 const LINKS: NavLink[] = [
   { href: '/about',    en: 'About',     geez: 'ስለ እኛ' },
-  { href: '/faith',    en: 'Our Faith', geez: 'እምነታችን', children: FAITH_LINKS },
-  { href: '/services', en: 'Services',  geez: 'አገልግሎት', children: SERVICE_LINKS },
+  { href: '/faith',    en: 'Our Faith', geez: 'እምነታችን' },
+  { href: '/services', en: 'Services',  geez: 'አገልግሎት' },
   { href: '/community', en: 'Community', geez: 'ማኅበረሰብ' },
   { href: '/visit',    en: 'Visit',     geez: 'ጎብኙን' },
 ];

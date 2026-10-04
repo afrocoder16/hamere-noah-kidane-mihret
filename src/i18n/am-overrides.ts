@@ -1,7 +1,144 @@
 /** Carefully reviewed wording for repeated church terms and key page copy. */
 const amharicOverrides: Record<string, string> = {
+  'Explore Our Faith': 'እምነታችንን ያስሱ',
+  'Five mysteries': 'አምስቱ ምሥጢራት',
+  'The faith we confess · እምነታችን': 'የምንመሰክረው እምነት',
+  'The five mysteries of faith': 'አምስቱ አእማደ ምሥጢር',
+  'The Nicene Creed': 'የሃይማኖት ጸሎት',
+  'The Creed': 'የሃይማኖት ጸሎት',
+  'We believe in one God, God the Father, the Pantocrator, Creator of heaven and earth, and of all things seen and unseen.':
+    'ሁሉን የፈጠረ አንድ አምላክ በሚሆን በእግዚአብሔር አብ እናምናለን። ሰማይና ምድርን የፈጠረ የሚታየውንና የማይታየውን።',
+  'We believe in one Lord, Jesus Christ, the only-begotten Son of God, begotten of the Father before all ages. Light of Light, true God of true God; begotten, not created; of one essence with the Father; by whom all things were made.':
+    'ዓለም ሳይፈጠር ከእርሱ ጋር በነበረ አንድ የአብ ልጅ በሚሆን በአንድ ጌታ በኢየሱስ ክርስቶስ እናምናለን።\n\nከብርሃን የተገኘ ብርሃን፣ ከእውነተኛ አምላክ የተገኘ አምላክ፣ የተወለደ እንጂ ያልተፈጠረ፣ በባሕርዩ ከአብ ጋር የሚተካከል። ሁሉ በእርሱ የሆነ፣ በሰማይም ካለው፣ በምድርም ካለው፣ ያለ እርሱ ምንም ምን የሆነ የለም።',
+  'Who for us men and for our salvation came down from heaven, was incarnate of the Holy Spirit and of the Virgin Mary, and became Man. And He was crucified for us under Pontius Pilate, suffered and was buried, and on the third day He rose from the dead according to the Scriptures. Ascended to the heavens; He sits at the right hand of His Father, and He is coming again in His glory to judge the living and the dead, whose kingdom shall have no end.':
+    'ስለ እኛ ስለ ሰዎች እኛን ለማዳን ከሰማይ ወረደ። በመንፈስ ቅዱስ ግብር ከቅድስት ድንግል ማርያም ፍጹም ሰው ሆነ። ደግሞም ስለ እኛ ተሰቀለ። በጴንጤናዊው በጲላጦስ ዘመን እርሱ መከራን ተቀበለ፣ ሞተ፣ ተቀበረ። በሦስተኛውም ቀን ከሙታን ተለይቶ ተነሣ። በቅዱሳት መጻሕፍት እንደተጻፈ። በክብር በምስጋና ወደ ሰማይ ዐረገ። በአባቱም ቀኝ ተቀመጠ። ዳግመኛም በሕያዋንና በሙታን ለመፍረድ በምስጋና ይመጣል። ለመንግሥቱም ፍጻሜ የለውም።',
+  'Yes, we believe in the Holy Spirit, the Lord, the Giver of Life, who proceeds from the Father, who with the Father and the Son, is worshiped and glorified, who spoke by the prophets.':
+    'በመንፈስ ቅዱስም እናምናለን። እርሱም ጌታ ሕይወትን የሚሰጥ፣ ከአብ የሠረፀ፣ ከአብና ከወልድ ጋር በአንድነት እንሰግድለታለን፣ እናመሰግነዋለን። እርሱም በነቢያት አድሮ የተናገረው ነው።',
+  'And in one holy, universal, and apostolic Church.':
+    'ከሁሉም በላይ በምትሆን ሐዋርያት በሠሯት በአንዲት ክብርት ቤተ ክርስቲያን እናምናለን።',
+  'We confess one baptism for the remission of sins. We look for the resurrection of the dead, and the life of the age to come.':
+    'ኃጢአት በሚሠረይባት በአንዲት ጥምቀት እናምናለን። የሙታንንም መነሣት ተስፋ እናደርጋለን። የሚመጣውንም ሕይወት ለዘላለሙ።',
+  'Amen.': 'አሜን።',
+  'An eighteenth-century Ethiopian illuminated manuscript with a sacred illustration and Ge’ez text': 'የቅዱስ ሥዕልና የግዕዝ ጽሑፍ ያለበት የ18ኛው መቶ ዘመን የኢትዮጵያ የብራና መጽሐፍ',
+  'Ethiopian illuminated manuscript, 18th century ↗': 'የኢትዮጵያ የብራና መጽሐፍ፣ 18ኛው መቶ ዘመን ↗',
+  'The Resurrection ↗': 'ትንሣኤ ↗',
+  'An eighteenth-century Ethiopian illuminated manuscript with a sacred illustration and Ge’ez text': 'የቅዱስ ሥዕልና የግዕዝ ጽሑፍ ያለበት የ18ኛው መቶ ዘመን የኢትዮጵያ የብራና መጽሐፍ',
+  'Ethiopian illuminated manuscript, 18th century ↗': 'የኢትዮጵያ የብራና መጽሐፍ፣ 18ኛው መቶ ዘመን ↗',
+  'A closer reading': 'በጥልቀት ለማንበብ',
+  'One confession, five mysteries': 'አንድ ምስክርነት፣ አምስት ምሥጢራት',
+  'Move through the Creed and mysteries with the arrows or numbered buttons.': 'የሃይማኖት ጸሎቱንና ምሥጢራቱን በቀስቶቹ ወይም በተቆጠሩት አዝራሮች ይመልከቱ።',
+  'Mystery of the Holy Trinity': 'ምሥጢረ ሥላሴ',
+  'At the heart of our faith is the mystery of the Holy Trinity: one God in three persons - Father, Son, and Holy Spirit who are co-eternal, co-equal and consubstantial. God is eternal, creator, and sustainer of all, existing beyond time and space. We believe in One divine essence in Three Persons, each with distinct roles but united in Their nature. The Holy Trinity works inseparably in all divine actions, revealing the profound mystery of our faith.':
+    '«መቅድመ ኩሉ ንሰብክ ሥላሴ ዕሩየ ወቅዱስ ዘውእቶሙ አብ ወወልድ ወመንፈስ ቅዱስ፤ ከሁሉ አስቀድመን በአካል ልዩ በቅድስና (በክብር) አንድ የሆነውን ሦስትነት እንሰብካለን። ይኸውም አብ ወልድ መንፈስ ቅዱስ ናቸው» ሲል ጎርጎርዮስ ነባቤ መለኮት (ታኦሎጎስ) አስተምሮአል (ሃይማኖተ አበው፣ጎርጎርዮስ፣ ገጽ ፪፻፲)። የምስጢረ ሥላሴ መሠረቱና ምንጩ ቅዱስ መጽሐፍ ነው። የምስጢረ ሥላሴ ትምህርት በሚገባ ጐልቶ የተገለጸው፣ ጌታችን ኢየሱስ ክርስቶስ ባለመለወጥ ፍጹም ስው ከሆነ ወዲህ ነው። በመለኮት፣ በባህርይ (በህላዌ)፣ በፈቃድና በሥልጣን አንድ የሆነው እግዚአብሔር፣ የአካል፣ የገጽ፣ የስምና የግብር ሦስትነት እንዳለው የምናምነው እምነት ምስጢረ ሥላሴ ይባላል። በመለኮት አንድ የሆነው እግዚአብሔር፣ የአካል ሦስትነት አለው ማለት፣ አብ፣ ወልድ፣ መንፈስ ቅዱስ ይባላል ማለት ነው። በሌላም አነጋገር፣ ለአብ ፍጹም አካል፣ ፍጹም ገጽ፣ ፍጹም መልክ ለወልድም ፍጹም አካል፣ ፍጹም ገጽ፣ ፍጹም መልክ፣ ለመንፈስ ቅዱስም ፍጹም አካል፣ ፍጹም ገጽ፣ ፍጹም መልክ እንዳለው የምናምነው እምነት ምስጢረ ሥላሴ ይባላል። የሦስቱም (የሥላሴም) የስም ሦስትነት አብ፣ ወልድ፣ መንፈስ ቅዱስ ነው። የግብር ሦስትነታቸውም አብ ወላዲ፣ ወልድ ተወላዲ፣ መንፈስ ቅዱስ ሠራፂ ነው። ይኸውም፣ ወላዲነት፣ ተወላዲነት፣ ሠራፂነት ማለት ነው።',
+  'Mystery of the Incarnation': 'ምሥጢረ ሥጋዌ',
+  'The Lord Jesus Christ, the Son of God, was born from the Holy Virgin Mary while remaining fully divine to save humanity from sin and reconcile us with God. In His life, the Lord Jesus demonstrated divine power by performing miracles and healing, yet also experienced human vulnerabilities like hunger and suffering. His sinless life and sacrificial death on the cross defeated sin and death, opening the way for eternal life. His resurrection affirms the promise of victory over death, emphasizing that through Him, believers are called to share in divine life forever.':
+    'ጌታ ኢየሱስ ክርስቶስ፣ የእግዚአብሔር ልጅ፣ መለኮቱን ሙሉ በሙሉ ጠብቆ የሰውን ዘር ከኃጢአት ለማዳንና ከእግዚአብሔር ጋር ለማስታረቅ ከቅድስት ድንግል ማርያም ተወለደ። በሕይወቱ ጊዜ ተአምራትን በማድረግና በመፈወስ መለኮታዊ ኃይሉን ገለጠ፤ እንዲሁም እንደ ረሃብና መከራ ያሉ የሰው ድካሞችን ተቀበለ። ኃጢአት የሌለበት ሕይወቱና በመስቀል ላይ የከፈለው መሥዋዕት ኃጢአትንና ሞትን ድል አድርገው ወደ ዘላለም ሕይወት መንገድ ከፈቱ። ትንሣኤውም የሞትን ድል ተስፋ ያረጋግጣል፤ በእርሱም ምእመናን ለዘላለም በመለኮታዊ ሕይወት እንዲካፈሉ ተጠርተዋል።',
+  'Mystery of Baptism': 'ምሥጢረ ጥምቀት',
+  'Baptism is the spiritual rebirth and initiation into the Christian life and is necessary for one’s salvation. Baptism unites us with Christ’s death and resurrection, giving us new life in Him and making us members of His Church. Baptism is a one-time, permanent sacrament that signifies our entrance into the community of believers and our participation in Christ’s saving work.':
+    'ጥምቀት መንፈሳዊ ዳግም ልደትና ወደ ክርስቲያናዊ ሕይወት መግቢያ ነው፤ ለድኅነታችንም አስፈላጊ ነው። ጥምቀት ከክርስቶስ ሞትና ትንሣኤ ጋር ያዋሕደናል፣ በእርሱም አዲስ ሕይወት ይሰጠናል፤ የቤተ ክርስቲያኑም አባላት ያደርገናል። አንድ ጊዜ የሚፈጸምና ዘላቂ ምሥጢር ነው፤ ወደ ምእመናን ማኅበር መግባታችንንና በክርስቶስ የድኅነት ሥራ መካፈላችንን ያመለክታል።',
+  'Mystery of Holy Communion': 'ምሥጢረ ቁርባን',
+  'Holy Communion, or the Eucharist, is the most sacred sacrament, where believers receive the true Body and Blood of Jesus Christ in the form of bread and wine. Instituted by the Lord Jesus Christ at the Last Supper, this sacrament unites us with Christ and with each other, offering spiritual nourishment and eternal life. The Church teaches that through the Holy Spirit, the Priesthood, and the Prayer of the Liturgy, the bread and wine become the actual flesh and blood of Christ, not merely symbols. Participating worthily in this mystery brings forgiveness, spiritual growth, and unity with Christ and His Church.':
+    'ቅዱስ ቁርባን ወይም ቁርባን በቅዱስ ቁርባን ምሥጢር ምእመናን እውነተኛውን የኢየሱስ ክርስቶስ ሥጋና ደም በኅብስትና በወይን መልክ የሚቀበሉበት እጅግ ቅዱስ ምሥጢር ነው። በመጨረሻው እራት በጌታ ኢየሱስ ክርስቶስ የተመሠረተው ይህ ምሥጢር ከክርስቶስና እርስ በርሳችን ያዋሕደናል፤ መንፈሳዊ ምግብና ዘላለማዊ ሕይወትም ይሰጣል። ቤተ ክርስቲያን በመንፈስ ቅዱስ፣ በክህነትና በቅዳሴ ጸሎት ኅብስትና ወይኑ ምሳሌ ብቻ ሳይሆኑ እውነተኛ የክርስቶስ ሥጋና ደም እንደሚሆኑ ታስተምራለች። ይህን ምሥጢር በተገቢው ሁኔታ መካፈል ስርየትን፣ መንፈሳዊ ዕድገትንና ከክርስቶስና ከቤተ ክርስቲያኑ ጋር አንድነትን ያስገኛል።',
+  'Mystery of the Resurrection of the Dead': 'ምሥጢረ ትንሣኤ ሙታን',
+  'Our faith teaches that all people will be resurrected at Christ’s second coming, with spirit, soul and body reunited. Those who have lived righteously will inherit eternal life in the Kingdom of Heaven, forever enjoying everlasting joy and peace with God. Those who reject God’s grace face eternal separation from Him in Gehenna (Hell). The doctrine of the resurrection affirms the sacredness of our bodies, and the final judgment will determine our eternal destiny based on how we lived. This hope encourages us to live faithfully and in repentance.':
+    'በክርስቶስ ዳግመኛ ምጽአት መንፈስ፣ ነፍስና ሥጋ ተዋሕደው ሰዎች ሁሉ እንደሚነሡ እምነታችን ያስተምራል። በጽድቅ የኖሩ በሰማያዊት መንግሥት ዘላለማዊ ሕይወትን ይወርሳሉ፤ ለዘላለምም ከእግዚአብሔር ጋር በደስታና በሰላም ይኖራሉ። የእግዚአብሔርን ጸጋ የሚክዱ ግን በገሃነም ከእርሱ ለዘላለም ይለያሉ። የትንሣኤ ትምህርት የሰውነታችንን ቅድስና ያረጋግጣል፤ የመጨረሻው ፍርድም በኖርንበት ሕይወት መሠረት ዘላለማዊ ዕጣ ፈንታችንን ይወስናል። ይህ ተስፋ በእምነትና በንስሐ እንድንኖር ያበረታታናል።',
+  'Mystery of the Incarnation': 'ምሥጢረ ሥጋዌ',
+  'The eternal Son of God became truly human through the Virgin Mary. In Jesus Christ, divinity and humanity are united without confusion or separation.':
+    'ዘላለማዊው ወልደ እግዚአብሔር ከድንግል ማርያም ፍጹም ሰው ሆነ። በኢየሱስ ክርስቶስ መለኮትና ሰውነት ያለመቀላቀልና ያለመለየት ተዋሕደዋል።',
+  'This is the heart of Tewahedo: the Word took our humanity for our salvation while remaining truly God. His birth, suffering, death, and rising belong to the one Lord Jesus Christ.':
+    'የተዋሕዶ እምነት ልብ ይህ ነው፤ ቃል እውነተኛ አምላክ ሆኖ ሳለ ለድኅነታችን ሰውነታችንን ተዋሐደ። ልደቱ፣ መከራው፣ ሞቱና ትንሣኤው የአንዱ ጌታ የኢየሱስ ክርስቶስ ናቸው።',
+  'Mystery of Baptism': 'ምሥጢረ ጥምቀት',
+  'Through water and the Holy Spirit, we are born anew, receive forgiveness, and enter the life of the Church.':
+    'በውኃና በመንፈስ ቅዱስ ዳግመኛ እንወለዳለን፣ የኃጢአት ስርየት እናገኛለን፣ ወደ ቤተ ክርስቲያንም ሕይወት እንገባለን።',
+  'Baptism begins a life of worship and discipleship. The Church remembers Christ’s baptism at Timkat and welcomes each newly baptized person into its shared prayer.':
+    'ጥምቀት የአምልኮና የደቀ መዝሙርነት ሕይወት መጀመሪያ ነው። ቤተ ክርስቲያን በጥምቀት በዓል የክርስቶስን ጥምቀት ታስባለች፤ አዲስ የተጠመቀውንም ሰው ወደ የጋራ ጸሎቷ ትቀበላለች።',
+  'Mystery of Holy Communion': 'ምሥጢረ ቁርባን',
+  'In the Divine Liturgy, the faithful receive the true Body and Blood of Christ. We approach this gift with prayer, fasting, repentance, and guidance from the priest.':
+    'በቅዳሴ ምእመናን እውነተኛውን የክርስቶስ ሥጋና ደም ይቀበላሉ። ወደዚህ ስጦታ በጸሎት፣ በጾም፣ በንስሐና በካህኑ መመሪያ እንቀርባለን።',
+  'Christ gave the bread and cup to his disciples at the Last Supper. The Church continues to offer thanksgiving and receive this holy gift in the liturgy.':
+    'ክርስቶስ በመጨረሻው እራት ኅብስቱንና ጽዋውን ለደቀ መዛሙርቱ ሰጠ። ቤተ ክርስቲያንም በቅዳሴ ምስጋና እያቀረበች ይህን ቅዱስ ስጦታ ትቀበላለች።',
+  'Mystery of the Resurrection of the Dead': 'ምሥጢረ ትንሣኤ ሙታን',
+  'Christ rose from the dead and conquered death. We await the resurrection of all people and the life of the world to come.':
+    'ክርስቶስ ከሙታን ተነሥቶ ሞትን ድል አደረገ። የሰው ልጆችን ትንሣኤና የሚመጣውን ዓለም ሕይወት እንጠብቃለን።',
+  'The Lord’s rising on the third day is the ground of this hope. Death does not have the final word: we await his return, the resurrection, and the life of the age to come.':
+    'ጌታ በሦስተኛው ቀን መነሣቱ የዚህ ተስፋ መሠረት ነው። ሞት የመጨረሻ ቃል የለውም፤ ዳግመኛ መምጣቱን፣ ትንሣኤንና የሚመጣውን ዘመን ሕይወት እንጠብቃለን።',
+  'Ethiopian Orthodox icon showing Christ surrounded by saints and church fathers': 'ክርስቶስን በቅዱሳንና በሊቃውንት ተከቦ የሚያሳይ የኢትዮጵያ ኦርቶዶክስ ሥዕል',
+  'Christ among the saints': 'ክርስቶስ በቅዱሳኑ መካከል',
+  'Ethiopian Orthodox icon of the Holy Trinity, shown as three persons seated together': 'ሦስቱን አካላት አንድ ላይ ተቀምጠው የሚያሳይ የምሥጢረ ሥላሴ የኢትዮጵያ ኦርቶዶክስ ሥዕል',
+  'The Holy Trinity': 'ቅድስት ሥላሴ',
+  'Ethiopian Orthodox icon depicting the Nativity of Christ': 'የክርስቶስን ልደት የሚያሳይ የኢትዮጵያ ኦርቶዶክስ ሥዕል',
+  'The Nativity of Christ': 'የክርስቶስ ልደት',
+  'Ethiopian Orthodox icon of Christ being baptized in the Jordan River': 'ክርስቶስ በዮርዳኖስ ወንዝ ሲጠመቅ የሚያሳይ የኢትዮጵያ ኦርቶዶክስ ሥዕል',
+  'The Baptism of Christ': 'የክርስቶስ ጥምቀት',
+  'Ethiopian Orthodox icon depicting Christ and the apostles at the Last Supper': 'ክርስቶስንና ሐዋርያትን በመጨረሻው እራት የሚያሳይ የኢትዮጵያ ኦርቶዶክስ ሥዕል',
+  'The Last Supper': 'የመጨረሻው እራት',
+  'Ethiopian Orthodox icon showing Christ, the righteous, and the final judgment': 'ክርስቶስን፣ ጻድቃንንና የመጨረሻውን ፍርድ የሚያሳይ የኢትዮጵያ ኦርቶዶክስ ሥዕል',
+  'The Resurrection and the Life to Come': 'ትንሣኤና የሚመጣው ሕይወት',
+  'Painted angel faces covering the ceiling of Debre Berhan Selassie Church in Gondar': 'በጎንደር ደብረ ብርሃን ሥላሴ ቤተ ክርስቲያን ጣሪያ ላይ የተሳሉ የመላእክት ፊቶች',
+  'Debre Berhan Selassie, Gondar ↗': 'ደብረ ብርሃን ሥላሴ፣ ጎንደር ↗',
+  'Ethiopian church painting with the Virgin Mary and scenes from her life': 'ድንግል ማርያምንና የሕይወቷን ታሪኮች የሚያሳይ የኢትዮጵያ ቤተ ክርስቲያን ሥዕል',
+  'Ethiopian church painting ↗': 'የኢትዮጵያ ቤተ ክርስቲያን ሥዕል ↗',
+  'A large outdoor gathering for the Ethiopian Orthodox feast of Timkat': 'ለኢትዮጵያ ኦርቶዶክስ ጥምቀት በዓል የተሰበሰቡ ብዙ ሰዎች',
+  'Timkat celebration ↗': 'የጥምቀት በዓል ↗',
+  'An Ethiopian Orthodox priest holding a Lalibela cross': 'የላሊበላ መስቀል የያዙ የኢትዮጵያ ኦርቶዶክስ ካህን',
+  'Priest at Lalibela ↗': 'ካህን በላሊበላ ↗',
+  'Ethiopian church paintings showing saints and a scene beside a tomb': 'ቅዱሳንንና በመቃብር አጠገብ ያለ ትዕይንት የሚያሳዩ የኢትዮጵያ ቤተ ክርስቲያን ሥዕሎች',
+  'Previous slide': 'ወደ ቀዳሚው ገጽ ይመለሱ',
+  'Next slide': 'ወደ ቀጣዩ ገጽ ይሂዱ',
+  'The Nicene Creed and five mysteries of faith': 'የሃይማኖት ጸሎትና አምስቱ አእማደ ምሥጢር',
+  'Choose a slide': 'ገጽ ይምረጡ',
+  'Use the arrows to read each part': 'እያንዳንዱን ክፍል ለማንበብ ቀስቶቹን ይጠቀሙ',
+  'The faith made visible': 'በሥዕል የሚታየው እምነት',
+  'In painted walls, manuscripts, and crosses, the Church teaches through color and form. The saints face us; the stories invite us to look, remember, and pray.':
+    'ቤተ ክርስቲያን በግድግዳ ሥዕሎች፣ በብራና መጻሕፍትና በመስቀሎች ቀለምንና ቅርጽን ተጠቅማ ታስተምራለች። ቅዱሳን ፊታቸውን ወደ እኛ ያዞራሉ፤ ታሪኮቹም እንድናይ፣ እንድናስብና እንድንጸልይ ይጋብዙናል።',
+  'Read more': 'ተጨማሪ ያንብቡ',
+  'The Church year · የቤተ ክርስቲያን ዓመት': 'የቤተ ክርስቲያን ዓመት',
+  'Feasts, fasts, and the days between': 'በዓላት፣ አጽዋማትና የዓመቱ ቀናት',
+  'Follow the Ethiopian months, select a day, and see the feasts and fasts currently listed for our parish calendar.':
+    'የኢትዮጵያን ወራት ይከታተሉ፣ ቀን ይምረጡ፣ በደብራችንም የቀን መቁጠሪያ የተዘረዘሩትን በዓላትና አጽዋማት ይመልከቱ።',
+  'Ethiopian monthly calendar': 'የኢትዮጵያ ወርኀዊ ቀን መቁጠሪያ',
+  'Swipe sideways to see the full week →': 'ሙሉ ሳምንቱን ለማየት ወደ ጎን ያንሸራትቱ →',
+  'Previous month': 'ያለፈው ወር',
+  'Next month': 'ቀጣዩ ወር',
+  'Enable JavaScript to view the monthly calendar.': 'ወርኀዊውን ቀን መቁጠሪያ ለማየት ጃቫስክሪፕትን ያንቁ።',
+  'Parish ministries': 'የደብሩ አገልግሎቶች',
+  'Sacred Art': 'ቅዱሳዊ ጥበብ',
+  'Explore ministries': 'አገልግሎቶቹን ይጎብኙ',
+  'Parish ministries · የደብሩ አገልግሎቶች': 'የደብሩ አገልግሎቶች',
+  'The work we share': 'በጋራ የምናከናውነው አገልግሎት',
+  'Meet the people who care for the parish, teach our children, and carry our prayer in song.':
+    'ደብሩን የሚንከባከቡትን፣ ልጆቻችንን የሚያስተምሩትንና ጸሎታችንን በዝማሬ የሚያቀርቡትን ያግኙ።',
+  'Parish life · የደብሩ ሕይወት': 'የደብሩ ሕይወት',
+  'Find your place in parish life': 'በደብሩ ሕይወት ውስጥ የእርስዎን ቦታ ያግኙ',
+  'Three ministries, each serving the same community in a different way. Explore their work and how to take part.':
+    'እነዚህ ሦስት አገልግሎቶች አንድን ማኅበረሰብ በተለያዩ መንገዶች ያገለግላሉ። ሥራቸውንና እንዴት መሳተፍ እንደሚችሉ ይወቁ።',
+  'Stewardship · ሰበካ ጉባኤ': 'የደብሩ አስተዳደር · ሰበካ ጉባኤ',
+  'The parish council helps care for the church’s administration, resources, and shared responsibilities. Read about its work, building and repair, and documents made available to the community.':
+    'ሰበካ ጉባኤው የደብሩን አስተዳደር፣ ሀብትና የጋራ ኃላፊነቶች ይንከባከባል። ስለ ሥራው፣ ስለ ሕንፃ ግንባታና ጥገና፣ እንዲሁም ለማኅበረሰቡ ስለተዘጋጁ ሰነዶች ያንብቡ።',
+  'Explore Sebeka Gubae': 'ስለ ሰበካ ጉባኤ የበለጠ ይወቁ',
+  'Sebeka Gubae photo coming soon': 'የሰበካ ጉባኤ ፎቶ በቅርቡ ይጨመራል',
+  'The parish church interior': 'የደብሩ ቤተ ክርስቲያን ውስጣዊ ገጽታ',
+  'The next generation · ቀጣዩ ትውልድ': 'ቀጣዩ ትውልድ',
+  'Children and young people learn the prayers, stories, language, and traditions of the Church together. Meet the ministry helping the next generation grow in faith and belonging.':
+    'ሕፃናትና ወጣቶች የቤተ ክርስቲያናችንን ጸሎቶች፣ ታሪኮች፣ ቋንቋና ትውፊቶች በአንድነት ይማራሉ። ቀጣዩ ትውልድ በእምነትና በአብሮነት እንዲያድግ የሚረዳውን አገልግሎት ይወቁ።',
+  'Explore Sunday School': 'ስለ ሰንበት ትምህርት የበለጠ ይወቁ',
+  'Sunday School children at a parish gathering': 'የሰንበት ትምህርት ልጆች በደብሩ ስብሰባ',
+  'Prayer in song · ጸሎት በዝማሬ': 'ጸሎት በዝማሬ',
+  'The mezemeran lead sacred song and help the congregation pray through the Church’s hymns and responses. Learn about their ministry and the tradition behind the music.':
+    'መዘምራን ቅዱስ ዝማሬን ይመራሉ፤ ምእመናንም በቤተ ክርስቲያን መዝሙሮችና ምላሾች እንዲጸልዩ ያግዛሉ። ስለ አገልግሎታቸውና ስለ ዝማሬው ትውፊት ይወቁ።',
+  'Explore Mezemeran': 'ስለ መዘምራን የበለጠ ይወቁ',
+  'Parish chanters serving in the church': 'በቤተ ክርስቲያን የሚያገለግሉ መዘምራን',
   Home: 'መነሻ',
   About: 'ስለ እኛ',
+  'Melake Berhan Kesis Abebe Lamesgin': 'መልአከ ብርሃን ቀሲስ አበበ ላመስግን',
+  'Like Berhanat Kesis Ermiyas Sahilu': 'ሊቀ ብርሃናት ቀሲስ ኤርምያስ ሳህሉ',
+  'Megabe Serat Kesis Getu Hailemariam': 'መጋቤ ሥርዓት ቀሲስ ጌቱ ሃይለማርያም',
+  'Head Priest': 'አስተዳዳሪ',
+  'Director of Evangelism': 'የስብከተ ወንጌል ኃላፊ',
+  'Manager of Sacred Vessels': 'ቄሰ ገበዝ',
+  'Portrait of Melake Berhan Kesis Abebe Lamesgin': 'የመልአከ ብርሃን ቀሲስ አበበ ላመስግን ፎቶ',
+  'Portrait of Like Berhanat Kesis Ermiyas Sahilu': 'የሊቀ ብርሃናት ቀሲስ ኤርምያስ ሳህሉ ፎቶ',
+  'Portrait of Megabe Serat Kesis Getu Hailemariam': 'የመጋቤ ሥርዓት ቀሲስ ጌቱ ሃይለማርያም ፎቶ',
   'About us': 'ስለ እኛ',
   'Our Faith': 'እምነታችን',
   Services: 'አገልግሎት',

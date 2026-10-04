@@ -6,6 +6,7 @@ import MeskelCross from '../components/ornament/MeskelCross.astro';
 import Harag from '../components/ornament/Harag.astro';
 import ArchFrame from '../components/ornament/ArchFrame.astro';
 import Divider from '../components/ornament/Divider.astro';
+import CrossDivider from '../components/ornament/CrossDivider.astro';
 import { KIDASE_ORDER, PARISH, NAME_MEANING, SERVICES } from '../lib/parish';
 import { upcomingObservances, ethiopianClockOf, toGeez } from '../lib/ethiopic';
 import { u } from '../lib/url';
@@ -92,12 +93,9 @@ const latestParishUpdate = parishUpdates[0];
       </p>
     </div>
 
-    <!-- the plaited band that closes the page, as at the foot of a folio -->
+    <!-- the cross mark closes the hero and carries the page into its next section -->
     <div class="pointer-events-none absolute inset-x-0 bottom-0">
-      <div class="h-px bg-gradient-to-r from-transparent via-gold-500/55 to-transparent"></div>
-      <div class="opacity-55">
-        <Harag variant="plait" repeat={26} height={30} mono color="var(--color-gold-500)" />
-      </div>
+      <CrossDivider tone="dark" size={42} />
     </div>
   </section>
 
@@ -107,7 +105,7 @@ const latestParishUpdate = parishUpdates[0];
   <section id="name" class="relative overflow-hidden border-b border-[var(--rule)] bg-vellum-50">
     <div class="absolute inset-0 opacity-35" aria-hidden="true"
          style="background-image:radial-gradient(circle at 1px 1px,rgba(110,78,18,.18) 1px,transparent 0);background-size:18px 18px"></div>
-    <div class="absolute inset-x-0 top-0 opacity-55"><Harag variant="plait" repeat={24} height={28} /></div>
+    <div class="absolute inset-x-0 top-0"><CrossDivider tone="light" size={38} /></div>
     <div class="pointer-events-none absolute inset-0" aria-hidden="true">
       <img
         src={u('/pics/angels winged cherub faces-Photoroom.png')}
@@ -334,7 +332,7 @@ const latestParishUpdate = parishUpdates[0];
           Church computes them — the Paschalion fixes Fasika, and every movable feast and
           fast is measured out from it in days.
         </p>
-        <a href={u('/calendar')}
+        <a href={u('/faith#calendar')}
            class="group mt-8 inline-flex items-center gap-3 font-ui text-[.82rem] tracking-[.12em] text-madder-800 uppercase">
           The whole year
           <span class="inline-block transition-transform duration-300 group-hover:translate-x-1.5">→</span>

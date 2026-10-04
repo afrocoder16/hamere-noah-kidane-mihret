@@ -1,7 +1,7 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import { render } from 'astro:content';
-import Harag from './ornament/Harag.astro';
+import CrossDivider from './ornament/CrossDivider.astro';
 import { u } from '../lib/url';
 
 interface Props {
@@ -30,8 +30,8 @@ const publicationDate = data.publicationDate.toLocaleDateString('en-US', {
        style="background-image:linear-gradient(rgba(238,213,150,.16) 1px,transparent 1px),linear-gradient(90deg,rgba(238,213,150,.16) 1px,transparent 1px);background-size:34px 34px"></div>
   <img src={u('/pics/angels winged cherub faces-Photoroom.png')} alt="" aria-hidden="true"
        class="pointer-events-none absolute -right-24 -bottom-28 w-[30rem] opacity-[.05]" />
-  <div class="absolute inset-x-0 top-0 opacity-55">
-    <Harag variant="chain" repeat={24} height={28} mono color="var(--color-gold-500)" />
+  <div class="absolute inset-x-0 top-0">
+    <CrossDivider tone="dark" size={38} />
   </div>
 
   <div class="relative mx-auto max-w-[1240px] px-5 py-24 lg:px-8 lg:py-28">

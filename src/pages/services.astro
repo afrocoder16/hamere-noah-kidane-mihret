@@ -1,12 +1,9 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHeader from '../components/PageHeader.astro';
-import TodayStrip from '../components/TodayStrip.astro';
-import ArchFrame from '../components/ornament/ArchFrame.astro';
+import MinistryPreview from '../components/MinistryPreview.astro';
 import Divider from '../components/ornament/Divider.astro';
-import Harag from '../components/ornament/Harag.astro';
-import { KIDASE_ORDER, PARISH, SERVICES } from '../lib/parish';
-import { ethiopianClockOf, toGeez } from '../lib/ethiopic';
+import MeskelCross from '../components/ornament/MeskelCross.astro';
 import { u } from '../lib/url';
 
 const EXPECT = [
@@ -29,146 +26,122 @@ const EXPECT = [
 
 <Base
   title="Services"
-  description="Service times at Hamere Noah Kidane Mihret, the order of the Divine Liturgy, and what to expect on a first visit."
+  description="Meet the parish council, Sunday School, and Mezemeran at Hamere Noah Kidane Mihret. Find a place to serve and prepare for your first visit."
 >
   <PageHeader
-    eyebrow="Worship · አገልግሎት"
-    geez="ቅዳሴ ወጸሎት"
-    title="When we gather"
-    lede="The order of the week, and what actually happens in it."
+    eyebrow="Parish ministries · የደብሩ አገልግሎቶች"
+    geez="የደብሩ አገልግሎቶች"
+    title="The work we share"
+    lede="Meet the people who care for the parish, teach our children, and carry our prayer in song."
     image={u('/art/ura-interior.jpg')}
     imageAlt=""
   />
 
-  <TodayStrip tone="light" />
-
-  <!-- ══════════ the week ══════════ -->
-  <section class="mx-auto max-w-[1240px] px-5 py-20 lg:px-8 lg:py-28">
-    <div class="mx-auto mb-14 max-w-2xl text-center" data-reveal>
-      <p class="rubric">The week · ሳምንቱ</p>
-      <h2 class="mt-4 text-[clamp(1.75rem,3.6vw,2.5rem)]">Service times</h2>
-      <p class="mt-5 text-[1.05rem] leading-relaxed text-ink-600">
-        Given twice: as the clock here reads, and as the Church counts the hours — from
-        dawn, so that six in the morning is the twelfth hour.
-      </p>
-    </div>
-
-    <div class="overflow-x-auto scrollbar-none">
-      <table class="w-full min-w-[46rem] border-collapse">
-        <caption class="sr-only">Weekly service times</caption>
-        <thead>
-          <tr class="border-b-2 border-gold-600/60">
-            {['Day', 'Service', 'Time', 'ሰዓት', 'Notes'].map((h) => (
-              <th scope="col" class="px-4 py-3 text-left font-ui text-[.68rem] font-600 tracking-[.2em] text-madder-700 uppercase">
-                {h}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {SERVICES.map((s, i) => {
-            const eth = ethiopianClockOf(s.from);
-            return (
-              <tr class="border-b border-[var(--rule)] transition-colors duration-300 hover:bg-gold-200/30"
-                  data-reveal style={`--reveal-delay:${i * 60}ms`}>
-                <td class="px-4 py-5 align-top">
-                  <span class="block font-display text-[1rem] whitespace-nowrap text-madder-800">{s.day}</span>
-                  <span class="geez block text-[.82rem] text-gold-700">{s.dayGeez}</span>
-                </td>
-                <td class="px-4 py-5 align-top">
-                  <span class="block font-display text-[1.05rem] text-ink-800">{s.title}</span>
-                  <span class="geez block text-[.9rem] text-gold-700">{s.geez}</span>
-                </td>
-                <td class="px-4 py-5 align-top font-display text-[1rem] whitespace-nowrap text-ink-800">
-                  {s.from}{s.toLabel && <span class="text-ink-500"> – {s.toLabel}</span>}
-                </td>
-                <td class="geez px-4 py-5 align-top text-[.95rem] whitespace-nowrap text-madder-700">{eth.text}</td>
-                <td class="px-4 py-5 align-top text-[.94rem] leading-relaxed text-ink-600">{s.note}</td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-    </div>
-
-    <p class="mt-6 border border-gold-600/35 bg-gold-200/25 px-5 py-4 text-[.9rem] leading-relaxed text-ink-600" data-reveal>
-      <strong class="font-600 text-madder-800">Before you set out:</strong> times shift for
-      great feasts, and Lent has its own order entirely. Ring the office on{' '}
-      <a href={PARISH.phoneHref} class="text-madder-700 underline underline-offset-2">{PARISH.phone}</a>{' '}
-      if you are coming from any distance.
-    </p>
-  </section>
-
-  <!-- ══════════ the order of the liturgy ══════════ -->
-  <section class="relative overflow-hidden border-y border-[var(--rule)] bg-vellum-100/70">
-    <div class="absolute inset-x-0 top-0 opacity-40"><Harag variant="vine" repeat={22} height={24} /></div>
-
-    <div class="mx-auto max-w-[1240px] px-5 py-24 lg:px-8">
-      <div class="grid gap-14 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20">
-        <div data-reveal>
-          <p class="rubric">Sunday morning · እሑድ ጠዋት</p>
-          <h2 class="mt-4 text-[clamp(1.75rem,3.6vw,2.5rem)]">What happens, in order</h2>
-          <p class="mt-6 text-[1.05rem] leading-relaxed text-ink-600">
-            A full Sunday runs four and a half hours and is really five services joined
-            end to end. Knowing the shape of it makes the whole thing far easier to
-            follow — and tells you when to arrive if you cannot manage all of it.
-          </p>
-          <div class="mt-8">
-            <ArchFrame
-              src={u('/art/timkat.jpg')}
-              alt="A deacon in white looking out over a vast outdoor congregation on a hillside"
-              ratio="4 / 3"
-              caption="A great assembly at an outdoor feast. Ethiopian feasts are kept in the open because no building has ever been large enough."
-              credit="Eyasusetegn · CC BY-SA 4.0 · Wikimedia Commons"
-            />
-          </div>
-        </div>
-
-        <ol class="border-t border-[var(--rule)]">
-          {KIDASE_ORDER.map((k, i) => (
-            <li class="grid grid-cols-[2.6rem_1fr] gap-x-5 border-b border-[var(--rule)] py-6"
-                data-reveal style={`--reveal-delay:${i * 70}ms`}>
-              <span class="geez pt-1 text-[1.2rem] leading-none text-gold-600">{toGeez(i + 1)}</span>
-              <div>
-                <p class="geez text-[1.3rem] leading-tight text-madder-900">{k.geez}</p>
-                <p class="mt-1 flex flex-wrap items-baseline gap-x-3">
-                  <span class="font-display text-[1.08rem] text-ink-800">{k.en}</span>
-                  <span class="font-ui text-[.7rem] tracking-[.14em] text-gold-700 uppercase">{k.tr}</span>
-                </p>
-                <p class="mt-2 text-[.98rem] leading-relaxed text-ink-600">{k.body}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
+  <section class="relative overflow-hidden border-b border-gold-700/30 bg-vellum-50/90" aria-labelledby="ministries-title">
+    <span class="geez pointer-events-none absolute -right-8 top-0 text-[clamp(8rem,25vw,22rem)] leading-none text-gold-700/[.055] select-none" aria-hidden="true">አገልግሎት</span>
+    <div class="relative mx-auto grid max-w-[1240px] gap-12 px-5 py-20 lg:grid-cols-[1.05fr_.95fr] lg:items-center lg:gap-24 lg:px-8 lg:py-28">
+      <div data-reveal>
+        <p class="rubric">Parish life · የደብሩ ሕይወት</p>
+        <h2 id="ministries-title" class="mt-5 max-w-[11ch] text-[clamp(2.4rem,5vw,4.6rem)] leading-[1.08]">Find your place in parish life</h2>
+        <p class="mt-7 max-w-[34rem] text-[1.12rem] leading-[1.8] text-ink-700">
+          Three ministries, each serving the same community in a different way. Explore their work and how to take part.
+        </p>
       </div>
+      <nav aria-label="Explore ministries" class="relative border-y border-gold-700/35" data-reveal style="--reveal-delay:120ms">
+        <a href="#sebeka-gubae" class="group flex items-center gap-5 border-b border-gold-700/25 py-5 transition-colors hover:bg-gold-200/30">
+          <span class="font-ui text-[.72rem] text-gold-700">01</span>
+          <span class="min-w-0 flex-1 font-display text-[clamp(1.1rem,2vw,1.5rem)] text-madder-900">Sebeka Gubae</span>
+          <span class="text-gold-700 transition-transform group-hover:translate-x-1" aria-hidden="true">↘</span>
+        </a>
+        <a href="#sunday-school" class="group flex items-center gap-5 border-b border-gold-700/25 py-5 transition-colors hover:bg-gold-200/30">
+          <span class="font-ui text-[.72rem] text-gold-700">02</span>
+          <span class="min-w-0 flex-1 font-display text-[clamp(1.1rem,2vw,1.5rem)] text-madder-900">Sunday School</span>
+          <span class="text-gold-700 transition-transform group-hover:translate-x-1" aria-hidden="true">↘</span>
+        </a>
+        <a href="#mezemeran" class="group flex items-center gap-5 py-5 transition-colors hover:bg-gold-200/30">
+          <span class="font-ui text-[.72rem] text-gold-700">03</span>
+          <span class="min-w-0 flex-1 font-display text-[clamp(1.1rem,2vw,1.5rem)] text-madder-900">Mezemeran</span>
+          <span class="text-gold-700 transition-transform group-hover:translate-x-1" aria-hidden="true">↘</span>
+        </a>
+      </nav>
     </div>
   </section>
 
-  <!-- ══════════ visiting ══════════ -->
-  <section id="visiting" class="mx-auto max-w-[1240px] px-5 py-24 lg:px-8 lg:py-32">
-    <div class="mx-auto mb-14 max-w-2xl text-center" data-reveal>
-      <p class="rubric">First visit · ለመጀመሪያ ጊዜ</p>
-      <h2 class="mt-4 text-[clamp(1.75rem,3.6vw,2.5rem)]">Everything nobody tells you</h2>
-      <p class="mt-5 text-[1.05rem] leading-relaxed text-ink-600">
-        Written for someone who has never been inside an Ethiopian Orthodox church — and
-        equally for the grandchild who has, but was too young to ask.
-      </p>
-    </div>
+  <MinistryPreview
+    id="sebeka-gubae"
+    number="01"
+    theme="council"
+    eyebrow="Stewardship · ሰበካ ጉባኤ"
+    title="Sebeka Gubae"
+    geez="ሰበካ ጉባኤ"
+    description="The parish council helps care for the church’s administration, resources, and shared responsibilities. Read about its work, building and repair, and documents made available to the community."
+    href="/services/sebeka-gubae"
+    cta="Explore Sebeka Gubae"
+    image="/pics/inside church.jpg"
+    imageAlt="The parish church interior"
+    imageNote="Sebeka Gubae photo coming soon"
+  />
 
-    <div class="mx-auto max-w-3xl divide-y divide-[var(--rule)] border-y border-[var(--rule)]">
+  <MinistryPreview
+    id="sunday-school"
+    number="02"
+    theme="school"
+    eyebrow="The next generation · ቀጣዩ ትውልድ"
+    title="Sunday School"
+    geez="ሰንበት ትምህርት"
+    description="Children and young people learn the prayers, stories, language, and traditions of the Church together. Meet the ministry helping the next generation grow in faith and belonging."
+    href="/services/sunday-school"
+    cta="Explore Sunday School"
+    image="/pics/Sunday School2.jpg"
+    imageAlt="Sunday School children at a parish gathering"
+    reverse
+  />
+
+  <MinistryPreview
+    id="mezemeran"
+    number="03"
+    theme="song"
+    eyebrow="Prayer in song · ጸሎት በዝማሬ"
+    title="Mezemeran"
+    geez="መዘምራን"
+    description="The mezemeran lead sacred song and help the congregation pray through the Church’s hymns and responses. Learn about their ministry and the tradition behind the music."
+    href="/services/mezemeran"
+    cta="Explore Mezemeran"
+    image="/pics/Mahlet.jpg"
+    imageAlt="Parish chanters serving in the church"
+  />
+
+  <!-- First visit -->
+  <section id="visiting" class="relative scroll-mt-24 overflow-hidden border-t border-gold-700/30 bg-vellum-50/80">
+    <div class="mx-auto grid max-w-[1240px] gap-14 px-5 py-24 lg:grid-cols-[.8fr_1.2fr] lg:gap-20 lg:px-8 lg:py-32">
+      <div class="self-start lg:sticky lg:top-32" data-reveal>
+        <p class="rubric">First visit · ለመጀመሪያ ጊዜ</p>
+        <h2 class="mt-5 text-[clamp(2.3rem,4vw,3.8rem)]">Everything nobody tells you</h2>
+        <p class="mt-6 max-w-md text-[1.08rem] leading-[1.8] text-ink-600">
+          Written for someone who has never been inside an Ethiopian Orthodox church — and
+          equally for the grandchild who has, but was too young to ask.
+        </p>
+        <div class="mt-10 hidden items-center gap-5 text-gold-700/70 lg:flex" aria-hidden="true">
+          <span class="h-px w-24 bg-gold-700/40"></span>
+          <MeskelCross size={42} stroke="var(--color-gold-700)" accent="var(--color-madder-700)" />
+        </div>
+      </div>
+
+      <div class="divide-y divide-gold-700/25 border-y border-gold-700/35">
       {EXPECT.map((e, i) => (
         <details class="group" data-reveal style={`--reveal-delay:${i * 50}ms`} open={i === 0}>
-          <summary class="flex cursor-pointer list-none items-center justify-between gap-6 py-5 transition-colors duration-300 hover:text-madder-800 [&::-webkit-details-marker]:hidden">
-            <span class="font-display text-[1.12rem] text-madder-900">{e.q}</span>
-            <span class="grid h-7 w-7 shrink-0 place-items-center border border-gold-600/55 text-gold-700 transition-transform duration-300 group-open:rotate-45">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-6 py-6 transition-colors duration-300 hover:text-madder-800 [&::-webkit-details-marker]:hidden">
+            <span class="font-display text-[1.18rem] text-madder-900">{e.q}</span>
+            <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-gold-600/55 text-gold-700 transition-transform duration-300 group-open:rotate-45">
               <svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true">
                 <path d="M6 0v12M0 6h12" stroke="currentColor" stroke-width="1.5" />
               </svg>
             </span>
           </summary>
-          <p class="pr-12 pb-6 text-[1.02rem] leading-[1.75] text-ink-700">{e.a}</p>
+          <p class="max-w-[45rem] pr-12 pb-7 text-[1.05rem] leading-[1.8] text-ink-700">{e.a}</p>
         </details>
       ))}
+      </div>
     </div>
   </section>
 
@@ -193,7 +166,7 @@ const EXPECT = [
            class="border border-gold-500 bg-gold-500 px-7 py-3.5 font-ui text-[.8rem] tracking-[.14em] text-ink-950 uppercase transition-colors duration-300 hover:bg-gold-400">
           Directions &amp; contact
         </a>
-        <a href={u('/calendar')}
+        <a href={u('/faith#calendar')}
            class="border border-vellum-200/35 px-7 py-3.5 font-ui text-[.8rem] tracking-[.14em] text-vellum-100 uppercase transition-colors duration-300 hover:border-gold-400 hover:text-gold-300">
           Feasts &amp; fasts
         </a>

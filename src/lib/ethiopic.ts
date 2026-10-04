@@ -311,7 +311,7 @@ export function fastStatus(date = new Date()): FastStatus {
     return { fasting: false, geez: 'ሰሙነ ትንሣኤ', tr: 'Days of the Resurrection', reason: 'The fifty days after Fasika: the fast is loosed, even on Wednesday and Friday.' };
 
   // Apostles' Fast — Pentecost + 1 through Hamle 5.
-  if (between(addDays(p, 50), fromEthiopic({ year: eth.year, month: 11, day: 5 })))
+  if (between(addDays(p, 50), fromEthiopic({ year: toEthiopic(p).year, month: 11, day: 5 })))
     return { fasting: true, geez: 'ጾመ ሐዋርያት', tr: 'Tsome Hawaryat', reason: 'The Fast of the Apostles.' };
 
   // Filseta — Nehase 1–16.
