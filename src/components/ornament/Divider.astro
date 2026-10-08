@@ -9,18 +9,23 @@ import Harag from './Harag.astro';
 interface Props {
   variant?: 'plait' | 'chain' | 'vine';
   mono?: boolean;
+  bands?: boolean;
   class?: string;
   size?: number;
 }
-const { variant = 'vine', mono = true, class: cls = '', size = 34 } = Astro.props;
+const { variant = 'vine', mono = true, bands = true, class: cls = '', size = 34 } = Astro.props;
 ---
 
 <div class={`flex items-center justify-center gap-5 py-2 ${cls}`} aria-hidden="true">
-  <div class="hidden h-6 max-w-[180px] flex-1 opacity-60 sm:block">
-    <Harag variant={variant} repeat={5} mono={mono} height={24} />
-  </div>
+  {bands && (
+    <div class="hidden h-6 max-w-[180px] flex-1 opacity-60 sm:block">
+      <Harag variant={variant} repeat={5} mono={mono} height={24} />
+    </div>
+  )}
   <MeskelCross size={size} stroke="var(--color-gold-700)" accent="var(--color-madder-700)" class="shrink-0 opacity-90" />
-  <div class="hidden h-6 max-w-[180px] flex-1 opacity-60 sm:block">
-    <Harag variant={variant} repeat={5} mono={mono} height={24} flip />
-  </div>
+  {bands && (
+    <div class="hidden h-6 max-w-[180px] flex-1 opacity-60 sm:block">
+      <Harag variant={variant} repeat={5} mono={mono} height={24} flip />
+    </div>
+  )}
 </div>

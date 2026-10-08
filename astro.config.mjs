@@ -13,6 +13,9 @@ export default defineConfig({
   site: 'https://afrocoder16.github.io',
   base: isPages ? `/${REPO}` : '/',
   trailingSlash: 'ignore',
+  image: {
+    domains: ['drive.usercontent.google.com'],
+  },
   vite: {
     plugins: [tailwindcss()],
   },

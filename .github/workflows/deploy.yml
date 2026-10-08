@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: '17 * * * *'
 
 # Allow GITHUB_TOKEN to publish to Pages.
 permissions:
@@ -32,6 +34,8 @@ jobs:
 
       - name: Build
         run: npm run build
+        env:
+          PARISH_JOURNAL_SHEET_CSV_URL: ${{ vars.PARISH_JOURNAL_SHEET_CSV_URL }}
 
       - uses: actions/configure-pages@v5
 

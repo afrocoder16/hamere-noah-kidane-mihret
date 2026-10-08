@@ -16,6 +16,7 @@ const PIGMENTS = [
   { name: 'Lampblack', geez: 'ጥቁር', hex: '#14100C', body: 'Soot and gum. Every figure is outlined in it, which is what gives Ethiopian painting its snap.' },
   { name: 'Parchment', geez: 'ብራና', hex: '#F3E9D2', body: 'Not a pigment but the ground: goatskin, limed, scraped, and stretched. The colour of the page is the colour of the animal.' },
 ];
+const activeGroups = GROUPS.filter((group) => PIECES.some((piece) => piece.group === group.key));
 ---
 
 <Base
@@ -27,7 +28,7 @@ const PIGMENTS = [
     geez="ቅዱስ ሥዕል"
     title="Painted so that it can be read"
     lede="Clarity before pleasure. Meaning before proportion. Beauty arrives anyway."
-    image={u('/art/gondar-wall.jpg')}
+    image={u('/images/heritage/gondar-wall.jpg')}
     imageAlt=""
   />
 
@@ -60,11 +61,11 @@ const PIGMENTS = [
 
       <div data-reveal style="--reveal-delay:140ms">
         <ArchFrame
-          src={u('/art/manuscript-traditional.jpg')}
-          alt="An Ethiopian painting of a martyrdom before an enthroned king"
-          ratio="1 / 1"
-          caption="A martyrdom before an enthroned king. Every martyr is painted full-face — the convention that marks the righteous — while the executioner is turned aside."
-          credit="Public domain · Wikimedia Commons"
+          src={u('/images/heritage/gondar-wall.jpg')}
+          alt="Painted doorway at Debre Berhan Selassie in Gondar"
+          ratio="4 / 3"
+          caption="A painted doorway at Gondar: the saints face outward from the wall and welcome the viewer into their company."
+          credit="Chuck Moravec · CC BY 2.0 · Wikimedia Commons"
           loading="eager"
         />
       </div>
@@ -103,7 +104,7 @@ const PIGMENTS = [
   </section>
 
   <!-- ══════════ the gallery proper ══════════ -->
-  {GROUPS.map((g, gi) => {
+  {activeGroups.map((g, gi) => {
     const items = PIECES.filter((p) => p.group === g.key);
     return (
       <section class="mx-auto max-w-[1240px] px-5 py-16 lg:px-8 lg:py-20">
@@ -119,7 +120,7 @@ const PIGMENTS = [
         <div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-3 lg:gap-12">
           {items.map((p, i) => (
             <figure data-reveal style={`--reveal-delay:${i * 90}ms`}>
-              <ArchFrame src={u(`/art/${p.file}`)} alt={`${p.title} — ${p.place}`} ratio={p.ratio} />
+              <ArchFrame src={u(`/images/heritage/${p.file}`)} alt={`${p.title} — ${p.place}`} ratio={p.ratio} />
               <figcaption class="mt-5">
                 <p class="geez text-[1.2rem] leading-tight text-madder-900">{p.geez}</p>
                 <p class="mt-1 font-display text-[1.06rem] text-ink-800">{p.title}</p>
@@ -131,7 +132,7 @@ const PIGMENTS = [
           ))}
         </div>
 
-        {gi < GROUPS.length - 1 && <Divider class="mt-16" />}
+        {gi < activeGroups.length - 1 && <Divider class="mt-16" />}
       </section>
     );
   })}

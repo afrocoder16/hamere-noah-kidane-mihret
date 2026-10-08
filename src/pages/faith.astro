@@ -1,69 +1,13 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHeader from '../components/PageHeader.astro';
-import ThreeChambers from '../components/ThreeChambers.astro';
-import ArchFrame from '../components/ornament/ArchFrame.astro';
-import Divider from '../components/ornament/Divider.astro';
 import Harag from '../components/ornament/Harag.astro';
 import FiveMysteries from '../components/FiveMysteries.astro';
 import FaithCalendar from '../components/FaithCalendar.astro';
-import { SACRAMENTS, MODES } from '../lib/parish';
+import { SACRAMENTS } from '../lib/parish';
 import { toGeez } from '../lib/ethiopic';
 import { u } from '../lib/url';
 
-const PILLARS = [
-  {
-    geez: 'ተዋሕዶ',
-    tr: 'Tewahedo',
-    head: 'One nature, united',
-    body:
-      'In Christ, divinity and humanity are made one — without mixture, change, division ' +
-      'or separation. This is the confession the Church has held since Chalcedon and the ' +
-      'reason she bears the word as her name.',
-  },
-  {
-    geez: 'ታቦት',
-    tr: 'Tabot',
-    head: 'The tablet of the covenant',
-    body:
-      'No Ethiopian church is a church without a tabot — a consecrated tablet kept in the ' +
-      'Holy of Holies, in memory of the tablets Moses carried. It is the tabot, not the ' +
-      'building, that is holy, and it is the tabot that goes out in procession at Timket.',
-  },
-  {
-    geez: 'ጾም',
-    tr: 'Tsom',
-    head: 'Fasting as a way of life',
-    body:
-      'Between two hundred and two hundred and fifty days of the year are fast days, kept ' +
-      'without animal products and, on the strictest, without food until the ninth hour. ' +
-      'It is not extraordinary here. It is simply Wednesday.',
-  },
-  {
-    geez: 'ስግደት',
-    tr: 'Sigdet',
-    head: 'The whole body prays',
-    body:
-      'Prostrations, standing for hours, shoes left at the door, the head covered. The ' +
-      'Ethiopian Church has never accepted that worship is something done only with the mind.',
-  },
-  {
-    geez: 'ማርያም',
-    tr: 'Mariam',
-    head: 'Devotion to the Theotokos',
-    body:
-      'Thirty-three feasts of Our Lady are kept each year, and her covenant of mercy is ' +
-      'remembered on the sixteenth of every month. This parish carries her name.',
-  },
-  {
-    geez: 'መጻሕፍት',
-    tr: 'Metsahift',
-    head: 'The widest canon in Christendom',
-    body:
-      'Eighty-one books. The Ethiopic Bible alone preserves the Book of Enoch and Jubilees ' +
-      'complete, in Ge’ez, when every other tradition had lost them.',
-  },
-];
 ---
 
 <Base
@@ -75,7 +19,7 @@ const PILLARS = [
     geez="ሃይማኖተ አበው"
     title="The faith of the fathers"
     lede="Handed down, not worked out. Held whole, not in parts."
-    image={u('/art/gondar-wall.jpg')}
+    image={u('/images/heritage/gondar-wall.jpg')}
     imageAlt=""
   />
 
@@ -95,32 +39,6 @@ const PILLARS = [
 
   <FiveMysteries />
 
-  <!-- ══════════ pillars ══════════ -->
-  <section class="mx-auto max-w-[1240px] px-5 py-20 lg:px-8 lg:py-28">
-    <div class="mx-auto mb-16 max-w-2xl text-center" data-reveal>
-      <p class="rubric">Six things worth knowing first</p>
-      <h2 class="mt-4 text-[clamp(1.75rem,3.6vw,2.5rem)]">
-        What makes this Church herself
-      </h2>
-    </div>
-
-    <div class="grid gap-px border border-[var(--rule)] bg-[var(--rule)] sm:grid-cols-2 lg:grid-cols-3">
-      {PILLARS.map((p, i) => (
-        <article class="group relative bg-vellum-50/80 p-8 transition-colors duration-500 hover:bg-gold-200/40 lg:p-9"
-                 data-reveal style={`--reveal-delay:${i * 70}ms`}>
-          <span class="geez absolute top-5 right-6 text-[1.6rem] leading-none text-gold-600/25 select-none">
-            {toGeez(i + 1)}
-          </span>
-          <p class="geez text-[1.75rem] leading-tight text-madder-800">{p.geez}</p>
-          <p class="mt-1 font-ui text-[.72rem] tracking-[.18em] text-gold-700 uppercase">{p.tr}</p>
-          <h3 class="mt-5 font-display text-[1.22rem] leading-snug text-madder-900">{p.head}</h3>
-          <p class="mt-3 text-[1rem] leading-relaxed text-ink-700">{p.body}</p>
-        </article>
-      ))}
-    </div>
-  </section>
-
-  <!-- ══════════ the sacraments ══════════ -->
   <section id="sacraments" class="relative overflow-hidden border-y border-[var(--rule)] bg-vellum-100/70">
     <div class="absolute inset-x-0 top-0 opacity-40"><Harag variant="plait" repeat={22} height={24} /></div>
     <div class="absolute inset-x-0 bottom-0 opacity-40"><Harag variant="plait" repeat={22} height={24} flip /></div>
@@ -168,9 +86,9 @@ const PILLARS = [
   <!-- ══════════ the ceiling of angels ══════════ -->
   <section class="relative flex min-h-[38rem] items-center overflow-hidden bg-ink-950 py-20 text-vellum-200 lg:py-24">
     <picture class="absolute inset-0" aria-hidden="true">
-      <source srcset={u('/pics/hero-angels.webp')} type="image/webp" />
+      <source srcset={u('/images/parish/decorative/hero-angels.webp')} type="image/webp" />
       <img
-        src={u('/pics/9af15841-4cc0-4c87-8725-72c2e3d98189.png')}
+        src={u('/images/parish/decorative/9af15841-4cc0-4c87-8725-72c2e3d98189.png')}
         alt=""
         width="1536"
         height="1024"
@@ -200,67 +118,6 @@ const PILLARS = [
     </div>
   </section>
 
-  <!-- ══════════ the church building ══════════ -->
-  <section class="mx-auto max-w-[1240px] px-5 py-24 lg:px-8 lg:py-32">
-    <div class="mx-auto mb-16 max-w-2xl text-center" data-reveal>
-      <p class="rubric">The house itself · ሕንፃ ቤተ ክርስቲያን</p>
-      <h2 class="mt-4 text-[clamp(1.75rem,3.6vw,2.5rem)]">Three chambers, one house</h2>
-      <p class="mt-5 text-[1.05rem] leading-relaxed text-ink-600">
-        Laid out after the Temple in Jerusalem, and read as an image of the Trinity.
-      </p>
-    </div>
-    <div data-reveal style="--reveal-delay:120ms"><ThreeChambers /></div>
-  </section>
-
-  <Divider />
-
-  <!-- ══════════ zema ══════════ -->
-  <section class="mx-auto max-w-[1240px] px-5 py-20 lg:px-8 lg:py-24">
-    <div class="grid gap-14 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20">
-      <div data-reveal>
-        <ArchFrame
-          src={u('/art/saint-yared.jpg')}
-          alt="Traditional Ethiopian painting of Saint Yared singing before Emperor Gebre Meskel"
-          ratio="2 / 3"
-          caption="Saint Yared sings before Emperor Gebre Meskel. The saint is shown with the musicians and instruments that carry Ethiopia’s sacred chant."
-          credit="Unknown Ethiopian artist · public domain · Wikimedia Commons"
-        />
-      </div>
-
-      <div data-reveal style="--reveal-delay:120ms">
-        <p class="rubric">The chant · ዝማሬ</p>
-        <h2 class="mt-4 text-[clamp(1.75rem,3.6vw,2.5rem)]">The three modes of St Yared</h2>
-        <div class="reading mt-7 text-[1.05rem] leading-[1.75] text-ink-700">
-          <p>
-            Around the year 520 a deacon of Aksum named Yared set down the entire musical
-            system of the Ethiopian Church: three modes, a notation of ten signs written
-            above the Ge’ez text, and antiphonaries for every day of the year. The tradition
-            says he learned it from three birds sent from the garden of Eden, and that he
-            sang before King Gebre Meskel with such attention that the king’s spear went
-            through Yared’s foot and neither man noticed.
-          </p>
-          <p>
-            It is one of the few complete indigenous notation systems in the world, and it
-            is still taught the way it always was — by ear, from a master, over years.
-          </p>
-        </div>
-
-        <div class="mt-9 space-y-px border border-[var(--rule)] bg-[var(--rule)]">
-          {MODES.map((m) => (
-            <div class="bg-vellum-50/80 p-6">
-              <div class="flex flex-wrap items-baseline gap-x-3">
-                <span class="geez text-[1.35rem] leading-tight text-madder-800">{m.geez}</span>
-                <span class="font-display text-[1.05rem] text-ink-700">{m.tr}</span>
-                <span class="font-serif text-[.95rem] italic text-gold-700">{m.en}</span>
-              </div>
-              <p class="mt-2 text-[.98rem] leading-relaxed text-ink-600">{m.body}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
-  </section>
-
   <section id="sacred-art" class="relative scroll-mt-24 overflow-hidden border-y border-gold-500/25 bg-madder-950 text-vellum-100">
     <div class="absolute inset-0 bg-[radial-gradient(circle_at_75%_50%,rgba(212,167,65,.16),transparent_43%)]" aria-hidden="true"></div>
     <div class="relative mx-auto grid max-w-[1240px] items-center gap-14 px-5 py-24 lg:grid-cols-[.9fr_1.1fr] lg:gap-20 lg:px-8 lg:py-32">
@@ -278,9 +135,9 @@ const PILLARS = [
       </div>
       <figure class="relative mx-auto w-full max-w-[34rem] pb-10 pl-10 sm:pb-14 sm:pl-14" data-reveal style="--reveal-delay:120ms">
         <div class="absolute inset-5 border border-gold-400/35 sm:inset-7" aria-hidden="true"></div>
-        <img src={u('/art/ura-painting.jpg')} alt="Ethiopian Orthodox wall painting at Ura Kidane Mehret" class="relative aspect-[4/3] w-full border-[9px] border-vellum-100 object-cover shadow-lifted" loading="lazy" />
-        <img src={u('/art/cross-walters.jpg')} alt="Interlaced Ethiopian processional cross" class="absolute bottom-0 left-0 h-[45%] w-[35%] border-[7px] border-vellum-100 bg-vellum-100 object-contain shadow-lifted" loading="lazy" />
-        <figcaption class="mt-4 text-right font-ui text-[.62rem] tracking-[.1em] text-vellum-200/65">Ura Kidane Mehret · Walters Art Museum</figcaption>
+        <img src={u('/images/parish/church/inside church.jpg')} alt="The painted sanctuary inside Hamere Noah Kidane Mihret Church" class="relative aspect-[4/3] w-full border-[9px] border-vellum-100 object-cover shadow-lifted" loading="lazy" />
+        <img src={u('/images/parish/decorative/kidane_meheret-new.jpg')} alt="Kidane Mihret icon" class="absolute bottom-0 left-0 h-[45%] w-[35%] border-[7px] border-vellum-100 bg-vellum-100 object-contain shadow-lifted" loading="lazy" />
+        <figcaption class="mt-4 text-right font-ui text-[.62rem] tracking-[.1em] text-vellum-200/65">Hamere Noah sanctuary · Kidane Mihret icon</figcaption>
       </figure>
     </div>
   </section>

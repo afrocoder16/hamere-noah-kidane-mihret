@@ -1,4 +1,8 @@
-# Adding a parish update
+# Archived: Markdown parish updates
+
+This guide describes the former Markdown publishing workflow. The current public journal reads Google Sheets; see [`docs/parish-journal-google-sheets.md`](../../docs/parish-journal-google-sheets.md).
+
+## Former process
 
 The homepage automatically shows the newest published file from `src/data/parish-updates/`.
 

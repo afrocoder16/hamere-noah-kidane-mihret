@@ -4,9 +4,76 @@ import PageHeader from '../components/PageHeader.astro';
 import Divider from '../components/ornament/Divider.astro';
 import Harag from '../components/ornament/Harag.astro';
 import MeskelCross from '../components/ornament/MeskelCross.astro';
-import { PARISH } from '../lib/parish';
 import { toGeez } from '../lib/ethiopic';
 import { u } from '../lib/url';
+
+/* ── online giving — PREVIEW ONLY ───────────────────────────────────────
+ * The form below is a mock for the parish council to review. No payment is
+ * taken. TODO — parish council: confirm the real Zelle address, $cashtag and
+ * Venmo handle, and choose a card processor, before this goes live.
+ */
+
+const FUNDS = [
+  { id: 'asrat',    en: 'Tithe',         geez: 'አሥራት' },
+  { id: 'meba',     en: 'Offering',      geez: 'መባ' },
+  { id: 'building', en: 'Building fund', geez: 'ሕንጻ' },
+  { id: 'silet',    en: 'A vow',         geez: 'ስለት' },
+  { id: 'tezkar',   en: 'In memory',     geez: 'ተዝካር' },
+  { id: 'mitswat',  en: 'Alms',          geez: 'ምጽዋት' },
+];
+
+const AMOUNTS = [25, 50, 100, 250, 500];
+
+const METHODS = [
+  { id: 'card',    name: 'Card',     color: 'var(--color-ink-800)', mark: '' },
+  { id: 'zelle',   name: 'Zelle',    color: '#6D1ED4', mark: 'Z' },
+  { id: 'cashapp', name: 'Cash App', color: '#00C244', mark: '$' },
+  { id: 'venmo',   name: 'Venmo',    color: '#008CFF', mark: 'V' },
+];
+
+const APPS = [
+  { id: 'zelle', name: 'Zelle', color: '#6D1ED4', mark: 'Z', seed: 7,
+    label: 'Send to', handle: 'giving@hamerenoah.org',
+    shows: 'Hamere Noah Kidane Mihret Church',
+    steps: [
+      'Open your bank’s app and choose Zelle.',
+      'Send to the address above, or scan the code.',
+      'Put the fund in the memo so the office can record it.',
+    ],
+    note: 'Bank to bank, with no fees — the full gift reaches the parish.' },
+  { id: 'cashapp', name: 'Cash App', color: '#00C244', mark: '$', seed: 19,
+    label: '$Cashtag', handle: '$HamereNoahSF',
+    shows: 'Hamere Noah Church',
+    steps: [
+      'Open Cash App and tap Pay.',
+      'Search for the $cashtag above, or scan the code.',
+      'Put the fund in the note so the office can record it.',
+    ],
+    note: 'Choose “Pay”, not “Request”. Cash App gifts are free to send.' },
+  { id: 'venmo', name: 'Venmo', color: '#008CFF', mark: 'V', seed: 41,
+    label: 'Venmo', handle: '@HamereNoah-SF',
+    shows: 'Hamere Noah Kidane Mihret',
+    steps: [
+      'Open Venmo and tap Pay / Request.',
+      'Search for the handle above, or scan the code.',
+      'Put the fund in the note, and set the payment to private.',
+    ],
+    note: 'Pay from your Venmo balance or bank to avoid card fees.' },
+];
+
+/** A decorative QR-like grid for the mock-up. It does not encode anything. */
+function fakeQr(seed: number, n = 25) {
+  let s = seed;
+  const rnd = () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296);
+  const finder = (x: number, y: number) =>
+    (x < 8 && y < 8) || (x >= n - 8 && y < 8) || (x < 8 && y >= n - 8);
+  const centre = (x: number, y: number) => Math.abs(x - 12) <= 3 && Math.abs(y - 12) <= 3;
+  const cells: [number, number][] = [];
+  for (let y = 0; y < n; y++)
+    for (let x = 0; x < n; x++)
+      if (!finder(x, y) && !centre(x, y) && rnd() < 0.5) cells.push([x, y]);
+  return cells;
+}
 
 const WAYS = [
   { geez: 'አሥራት', tr: 'Asrat', en: 'The tithe',
@@ -21,92 +88,347 @@ const WAYS = [
     body: 'Given directly to the poor. Our Lady’s covenant names it explicitly — even a cup of cold water given in her memory.' },
 ];
 
-const USES = [
-  ['The priest', 'A parish supports its priest and his household. This is the first call on anything given.'],
-  ['The building', 'Rent or mortgage, heat through a South Dakota winter, insurance, repairs.'],
-  ['The liturgy', 'Incense, candles, wine and bread for the Eucharist, vestments, service books.'],
-  ['Sunday school', 'Books, Ge’ez primers, materials, and the feast-day meals the children remember.'],
-  ['Those in need', 'Funerals, families in difficulty, and members in hospital — usually handled quietly.'],
+const ASSURANCES = [
+  ['Tax-deductible', 'A receipt by email at once, and a giving statement every January.'],
+  ['It stays here', 'Nothing is sent onward. The parish council keeps and reports the accounts.'],
+  ['Monthly, quietly', 'Set a monthly tithe once; change or stop it whenever you need to.'],
+  ['No fees with Zelle', 'Bank to bank, so every dollar of the gift reaches the parish.'],
 ];
+
+const chip =
+  'relative flex cursor-pointer items-center justify-center border border-[var(--rule)] bg-vellum-50 ' +
+  'transition-colors duration-200 hover:border-gold-600 hover:bg-gold-200/30 ' +
+  'has-[:checked]:border-madder-800 has-[:checked]:bg-madder-800 has-[:checked]:text-vellum-50 ' +
+  'has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-gold-700';
+
+const step = 'flex items-center gap-2.5 font-ui text-[.7rem] font-600 tracking-[.2em] text-ink-700 uppercase';
+const stepNum = 'geez text-[1rem] leading-none tracking-normal text-gold-700 normal-case';
+
+const field =
+  'w-full border border-[var(--rule)] bg-white/70 px-3.5 py-2.5 font-ui text-[.92rem] text-ink-800 ' +
+  'placeholder:text-ink-500/55 transition-colors focus:border-gold-600 focus:bg-white focus:outline-none ' +
+  'focus:ring-2 focus:ring-gold-500/30';
+const fieldLabel = 'mb-1.5 block font-ui text-[.68rem] font-500 tracking-[.12em] text-ink-600 uppercase';
 ---
 
 <Base
   title="Giving"
-  description="Tithe, offering, and alms at Hamere Noah Kidane Mihret Ethiopian Orthodox Tewahedo Church."
+  description="Give online by card, Zelle, Cash App or Venmo — tithe, offering, and alms at Hamere Noah Kidane Mihret Ethiopian Orthodox Tewahedo Church."
 >
   <PageHeader
     eyebrow="Giving · ስጦታ"
     geez="አሥራት ወበኵራት"
     title="Tithe and offering"
     lede="Everything this parish does is paid for by the people who stand in it."
-    image={u('/art/cross-detail.jpg')}
+    image={u('/images/heritage/cross-detail.jpg')}
     imageAlt=""
   />
 
-  <!-- ══════════ the covenant ══════════ -->
-  <section class="mx-auto max-w-[1240px] px-5 py-20 lg:px-8 lg:py-28">
-    <div class="grid gap-14 lg:grid-cols-[1.05fr_0.95fr] lg:gap-20">
-      <div data-reveal>
-        <p class="rubric">Why we give · ለምን</p>
-        <h2 class="mt-4 text-[clamp(1.75rem,3.6vw,2.5rem)]">Even a cup of cold water</h2>
-        <div class="reading mt-7 text-[1.05rem] leading-[1.75] text-ink-700">
-          <p class="dropcap">
-            The covenant this parish is named for is, among other things, a covenant about
-            almsgiving. Our Lord promised His mother that He would show mercy to anyone who
-            called on her name or gave alms in her memory — and the promise is specific
-            about how little that gift is allowed to be. A cup of cold water is named. The
-            point is not the amount.
-          </p>
-          <p>
-            So there is no membership fee here, no assessment, no pledge card. What there
-            is, is a congregation of ordinary households who between them keep a priest, a
-            roof, and a Sunday school running in {PARISH.city}, and who have never once
-            been asked how much they gave.
-          </p>
-        </div>
+  <!-- ══════════ give online ══════════ -->
+  <section class="mx-auto max-w-[1240px] px-5 py-16 lg:px-8 lg:py-24">
+    <div class="grid gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
 
-        <blockquote class="marginal mt-9">
-          “Whosoever shall give you a cup of water to drink in my name, he shall not lose
-          his reward.”
-          <footer class="mt-3 font-ui text-[.7rem] tracking-[.16em] text-ink-500 uppercase not-italic">
-            Mark 9:41
-          </footer>
-        </blockquote>
-      </div>
+      <!-- left: the case for giving online -->
+      <div class="lg:sticky lg:top-28 lg:self-start" data-reveal>
+        <p class="rubric">Give online · በመስመር ላይ</p>
+        <h2 class="mt-4 text-[clamp(1.75rem,3.6vw,2.5rem)]">Give from wherever you are</h2>
+        <!-- one line, so the Amharic switch can match it -->
+        <p class="mt-6 max-w-[52ch] text-[1.05rem] leading-[1.75] text-ink-700">For households who no longer carry a chequebook, and for those who have moved away but still count this parish as home. Choose a fund and an amount, then pay by card — or straight from your phone with Zelle, Cash App or Venmo.</p>
 
-      <div data-reveal style="--reveal-delay:140ms">
-        <div class="relative border border-gold-600/45 bg-gradient-to-br from-madder-900 to-madder-950 p-9 text-vellum-100 lg:p-10">
-          <div class="pointer-events-none absolute inset-3 border border-gold-500/25"></div>
-          <div class="relative">
-            <div class="flex justify-center">
-              <MeskelCross size={62} stroke="var(--color-gold-400)" accent="var(--color-gold-300)" />
-            </div>
-            <p class="rubric mt-7 text-center !text-gold-400/85">How to give</p>
-            <h3 class="mt-3 text-center font-display text-[1.5rem] text-vellum-50">Three ways</h3>
+        <ul class="mt-9 grid gap-x-8 gap-y-6 sm:grid-cols-2">
+          {ASSURANCES.map(([h, b]) => (
+            <li class="flex gap-3.5">
+              <span class="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-gold-600/50 bg-gold-200/40 text-gold-800">
+                <svg viewBox="0 0 16 16" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3 3 7-7" /></svg>
+              </span>
+              <div>
+                <p class="font-display text-[1rem] text-madder-900">{h}</p>
+                <p class="mt-1 text-[.93rem] leading-relaxed text-ink-600">{b}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
 
-            <ol class="mt-8 space-y-5">
-              {[
-                ['In person', 'At the Liturgy, in the offering — the ordinary way, and still the most common here.'],
-                ['By post or in the office', `Cheques to ${PARISH.nameFull}, ${PARISH.address.full}.`],
-                ['Online', 'TODO — the parish council to add the giving link once an account is set up.'],
-              ].map(([h, b], i) => (
-                <li class="flex gap-4">
-                  <span class="geez shrink-0 text-[1.1rem] leading-tight text-gold-400">{toGeez(i + 1)}</span>
-                  <div>
-                    <p class="font-display text-[1.06rem] text-vellum-50">{h}</p>
-                    <p class="mt-1 text-[.94rem] leading-relaxed text-vellum-200/70">{b}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-
-            <p class="mt-8 border-t border-vellum-200/20 pt-5 text-center text-[.85rem] leading-relaxed text-vellum-200/60">
-              The parish is a registered non-profit; gifts are tax-deductible.
-              Ring <a href={PARISH.phoneHref} class="text-gold-300 underline underline-offset-2">{PARISH.phone}</a>{' '}
-              for a giving statement.
-            </p>
+        <!-- the year's appeal -->
+        <div class="panel mt-10 p-6">
+          <div class="flex items-baseline justify-between gap-4">
+            <p class="rubric">This year’s appeal</p>
+            <span class="font-ui text-[.62rem] tracking-[.14em] text-ink-500 uppercase">Sample figures</span>
+          </div>
+          <p class="mt-2 font-display text-[1.15rem] text-madder-900">A sound roof before the snow</p>
+          <div class="mt-5 h-2 overflow-hidden bg-vellum-300/70" role="progressbar" aria-valuemin="0" aria-valuemax="60000" aria-valuenow="38450" aria-label="Appeal progress">
+            <div class="h-full bg-gradient-to-r from-gold-700 via-gold-500 to-gold-400" style="width:64%"></div>
+          </div>
+          <div class="mt-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 font-ui text-[.82rem] text-ink-600">
+            <span><strong class="font-600 text-ink-800">$38,450</strong> raised of $60,000</span>
+            <span>142 households · 64%</span>
           </div>
         </div>
+
+        <div class="mt-8 flex flex-wrap items-center gap-x-4 gap-y-3">
+          <span class="font-ui text-[.66rem] tracking-[.18em] text-ink-500 uppercase">We accept</span>
+          {METHODS.map((m) => (
+            <span class="inline-flex items-center gap-2 border border-[var(--rule)] bg-vellum-50/70 px-2.5 py-1.5 font-ui text-[.78rem] text-ink-700">
+              {m.mark ? (
+                <span class="flex h-4.5 w-4.5 items-center justify-center rounded-[4px] font-ui text-[.7rem] leading-none font-700 text-white" style={`background:${m.color}`}>{m.mark}</span>
+              ) : (
+                <svg viewBox="0 0 20 14" class="h-3.5 w-5 text-ink-700" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x=".7" y=".7" width="18.6" height="12.6" rx="2" /><path d="M.7 4.6h18.6" /></svg>
+              )}
+              {m.name}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      <!-- right: the giving form -->
+      <div id="give-online" class="scroll-mt-28" data-reveal style="--reveal-delay:120ms">
+        <div class="relative border border-gold-600/45 bg-vellum-50 shadow-lifted">
+          <!-- head -->
+          <div class="relative overflow-hidden bg-gradient-to-br from-madder-900 to-madder-950 px-6 pt-6 pb-7 text-vellum-100 sm:px-8">
+            <div class="pointer-events-none absolute inset-2 border border-gold-500/20"></div>
+            <div class="relative flex items-start justify-between gap-4">
+              <div>
+                <p class="rubric !text-gold-400/85">Make a gift · ስጦታ</p>
+                <p class="mt-2 font-display text-[1.45rem] leading-tight text-vellum-50">Give to the parish</p>
+              </div>
+              <span class="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-gold-400/40 px-2.5 py-1 font-ui text-[.6rem] tracking-[.16em] text-gold-300 uppercase">
+                <svg viewBox="0 0 16 16" class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1" /><path d="M5.5 7V5a2.5 2.5 0 015 0v2" /></svg>
+                Secure
+              </span>
+            </div>
+            <div class="tilet-band absolute inset-x-0 bottom-0 h-1 opacity-80"></div>
+          </div>
+
+          <form data-give-form class="space-y-8 p-6 sm:p-8" novalidate>
+            <!-- ፩ how often -->
+            <fieldset>
+              <legend class={step}><span class={stepNum}>{toGeez(1)}</span> How often</legend>
+              <div class="mt-3 grid grid-cols-2 gap-1 border border-[var(--rule)] bg-vellum-100 p-1">
+                <label class={`${chip} border-transparent py-2.5 font-ui text-[.86rem]`}>
+                  <input type="radio" name="frequency" value="once" class="sr-only" checked />
+                  One time
+                </label>
+                <label class={`${chip} border-transparent py-2.5 font-ui text-[.86rem]`}>
+                  <input type="radio" name="frequency" value="monthly" class="sr-only" />
+                  Monthly
+                </label>
+              </div>
+            </fieldset>
+
+            <!-- ፪ toward -->
+            <fieldset>
+              <legend class={step}><span class={stepNum}>{toGeez(2)}</span> Toward</legend>
+              <div class="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
+                {FUNDS.map((f, i) => (
+                  <label class={`${chip} flex-col gap-0.5 px-2 py-3 text-center`}>
+                    <input type="radio" name="fund" value={f.id} data-label={f.en} class="sr-only" checked={i === 0} />
+                    <span class="geez text-[1.05rem] leading-tight">{f.geez}</span>
+                    <span class="font-ui text-[.74rem] tracking-[.04em] opacity-80 [html[lang=am]_&]:hidden">{f.en}</span>
+                  </label>
+                ))}
+              </div>
+              <div class="mt-3">
+                <label for="give-intention" class="sr-only">Intention or remembrance (optional)</label>
+                <input id="give-intention" name="intention" type="text" class={field}
+                       placeholder="Intention or remembrance (optional) — e.g. for the repose of my father" />
+              </div>
+            </fieldset>
+
+            <!-- ፫ how much -->
+            <fieldset>
+              <legend class={step}><span class={stepNum}>{toGeez(3)}</span> How much</legend>
+              <div class="mt-3 grid grid-cols-3 gap-2">
+                {AMOUNTS.map((a) => (
+                  <label class={`${chip} py-3.5 font-display text-[1.2rem]`}>
+                    <input type="radio" name="amount" value={a} class="sr-only" checked={a === 100} />
+                    ${a}
+                  </label>
+                ))}
+                <label class={`${chip} py-3.5 font-ui text-[.88rem]`}>
+                  <input type="radio" name="amount" value="other" class="sr-only" />
+                  Other
+                </label>
+              </div>
+              <div data-custom-wrap hidden class="relative mt-3">
+                <label for="give-custom" class="sr-only">Other amount in dollars</label>
+                <span class="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 font-display text-[1.15rem] text-ink-500">$</span>
+                <input id="give-custom" name="custom" type="text" inputmode="decimal" autocomplete="off"
+                       class={`${field} py-3 pl-9 font-display text-[1.15rem]`} placeholder="0.00" />
+              </div>
+            </fieldset>
+
+            <!-- ፬ pay with -->
+            <fieldset>
+              <legend class={step}><span class={stepNum}>{toGeez(4)}</span> Pay with</legend>
+              <div class="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                {METHODS.map((m, i) => (
+                  <label class={`${chip} gap-2 px-2 py-3 font-ui text-[.84rem]`}>
+                    <input type="radio" name="method" value={m.id} data-label={m.name} class="sr-only" checked={i === 0} />
+                    {m.mark ? (
+                      <span class="flex h-5 w-5 items-center justify-center rounded-[5px] text-[.74rem] leading-none font-700 text-white ring-1 ring-white/30" style={`background:${m.color}`}>{m.mark}</span>
+                    ) : (
+                      <svg viewBox="0 0 20 14" class="h-4 w-[1.35rem]" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x=".7" y=".7" width="18.6" height="12.6" rx="2" /><path d="M.7 4.6h18.6M3.5 9.6h4" /></svg>
+                    )}
+                    {m.name}
+                  </label>
+                ))}
+              </div>
+
+              <!-- card -->
+              <div data-panel="card" class="mt-5 space-y-4 border border-[var(--rule)] bg-vellum-100/60 p-5">
+                <div class="grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <label for="give-name" class={fieldLabel}>Name on card</label>
+                    <input id="give-name" type="text" autocomplete="cc-name" class={field} placeholder="Full name" />
+                  </div>
+                  <div>
+                    <label for="give-email" class={fieldLabel}>Email for receipt</label>
+                    <input id="give-email" type="email" autocomplete="email" class={field} placeholder="you@example.com" />
+                  </div>
+                </div>
+                <div>
+                  <label for="give-card" class={fieldLabel}>Card number</label>
+                  <div class="relative">
+                    <input id="give-card" data-card type="text" inputmode="numeric" autocomplete="cc-number"
+                           class={`${field} pr-24 tracking-[.08em]`} placeholder="1234 5678 9012 3456" />
+                    <span class="pointer-events-none absolute top-1/2 right-3 flex -translate-y-1/2 gap-1" aria-hidden="true">
+                      {['VISA', 'MC', 'AMEX'].map((b) => (
+                        <span class="border border-[var(--rule)] bg-white px-1 font-ui text-[.52rem] leading-[1.35] font-700 tracking-wider text-ink-500">{b}</span>
+                      ))}
+                    </span>
+                  </div>
+                </div>
+                <div class="grid grid-cols-3 gap-3">
+                  <div>
+                    <label for="give-exp" class={fieldLabel}>Expiry</label>
+                    <input id="give-exp" data-exp type="text" inputmode="numeric" autocomplete="cc-exp" class={field} placeholder="MM / YY" />
+                  </div>
+                  <div>
+                    <label for="give-cvc" class={fieldLabel}>CVC</label>
+                    <input id="give-cvc" data-cvc type="text" inputmode="numeric" autocomplete="cc-csc" class={field} placeholder="123" />
+                  </div>
+                  <div>
+                    <label for="give-zip" class={fieldLabel}>ZIP</label>
+                    <input id="give-zip" data-zip type="text" inputmode="numeric" autocomplete="postal-code" class={field} placeholder="57104" />
+                  </div>
+                </div>
+                <label class="flex cursor-pointer items-start gap-3 pt-1">
+                  <input type="checkbox" name="coverFee" class="mt-1 h-4 w-4 shrink-0 accent-madder-800" checked />
+                  <span class="text-[.93rem] leading-snug text-ink-700">
+                    <span>Cover the card processing fee, so the parish receives the whole gift.</span>
+                    <strong class="font-600 whitespace-nowrap text-madder-800" data-fee>+$2.50</strong>
+                  </span>
+                </label>
+              </div>
+
+              <!-- Zelle / Cash App / Venmo -->
+              {APPS.map((a) => (
+                <div data-panel={a.id} hidden class="mt-5 border border-[var(--rule)] bg-vellum-100/60 p-5">
+                  <div class="grid gap-5 sm:grid-cols-[auto_1fr] sm:items-start">
+                    <figure class="mx-auto w-[148px] border border-[var(--rule)] bg-white p-2.5 shadow-panel sm:mx-0">
+                      <svg viewBox="0 0 25 25" class="block h-auto w-full text-ink-950" shape-rendering="crispEdges" role="img" aria-label={`${a.name} code (preview)`}>
+                        {fakeQr(a.seed).map(([x, y]) => <rect x={x} y={y} width="1" height="1" fill="currentColor" />)}
+                        {[[0, 0], [18, 0], [0, 18]].map(([x, y]) => (
+                          <g>
+                            <rect x={x + 0.5} y={y + 0.5} width="6" height="6" fill="none" stroke="currentColor" stroke-width="1" />
+                            <rect x={x + 2} y={y + 2} width="3" height="3" fill="currentColor" />
+                          </g>
+                        ))}
+                        <rect x="9.6" y="9.6" width="5.8" height="5.8" rx="1.3" fill={a.color} />
+                        <text x="12.5" y="12.62" fill="#fff" font-size="4" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="Jost, sans-serif">{a.mark}</text>
+                      </svg>
+                      <figcaption class="mt-2 text-center font-ui text-[.6rem] tracking-[.14em] text-ink-500 uppercase">Scan to pay</figcaption>
+                    </figure>
+
+                    <div class="min-w-0">
+                      <p class="font-ui text-[.66rem] tracking-[.16em] text-ink-500 uppercase">{a.label}</p>
+                      <div class="mt-1.5 flex items-center gap-2">
+                        <p class="min-w-0 truncate font-ui text-[1.12rem] font-600 text-ink-900">{a.handle}</p>
+                        <button type="button" data-copy={a.handle}
+                                class="shrink-0 border border-[var(--rule)] bg-white px-2.5 py-1 font-ui text-[.66rem] tracking-[.12em] text-ink-700 uppercase transition-colors hover:border-gold-600 hover:text-madder-800">
+                          Copy
+                        </button>
+                      </div>
+                      <p class="mt-1 font-ui text-[.78rem] text-ink-500">Appears as <span class="text-ink-700">{a.shows}</span></p>
+
+                      <div class="mt-4 border-l-2 border-gold-600/60 bg-gold-200/30 px-3.5 py-2.5">
+                        <p class="font-ui text-[.62rem] tracking-[.16em] text-ink-500 uppercase">Write in the memo</p>
+                        <p class="mt-0.5 font-ui text-[.95rem] font-500 text-ink-800" data-memo data-language-label>Tithe</p>
+                      </div>
+
+                      <ol class="mt-4 space-y-1.5">
+                        {a.steps.map((s, i) => (
+                          <li class="flex gap-2.5 text-[.92rem] leading-snug text-ink-700">
+                            <span class="mt-px flex h-[1.15rem] w-[1.15rem] shrink-0 items-center justify-center rounded-full font-ui text-[.62rem] font-600 text-white" style={`background:${a.color}`}>{i + 1}</span>
+                            {s}
+                          </li>
+                        ))}
+                      </ol>
+                    </div>
+                  </div>
+                  <p class="mt-4 border-t border-[var(--rule)] pt-3 text-[.86rem] leading-relaxed text-ink-600">{a.note}</p>
+                </div>
+              ))}
+            </fieldset>
+
+            <!-- summary -->
+            <div class="border-t border-[var(--rule)] pt-6">
+              <dl class="space-y-2 font-ui text-[.9rem] text-ink-600">
+                <div class="flex justify-between gap-4">
+                  <dt data-sum-desc data-language-label>One-time gift · Tithe</dt>
+                  <dd class="text-ink-800" data-sum-gift>$100.00</dd>
+                </div>
+                <div class="flex justify-between gap-4" data-sum-fee-row>
+                  <dt>Processing, covered by you</dt>
+                  <dd class="text-ink-800" data-sum-fee>$2.50</dd>
+                </div>
+                <div class="flex items-baseline justify-between gap-4 border-t border-dashed border-[var(--rule)] pt-3">
+                  <dt class="font-600 tracking-[.12em] text-ink-800 uppercase text-[.74rem]">Total</dt>
+                  <dd class="font-display text-[1.5rem] leading-none text-madder-900" data-sum-total data-language-label>$102.50</dd>
+                </div>
+              </dl>
+
+              <button type="submit" data-submit
+                      class="group relative mt-6 flex w-full items-center justify-center gap-3 overflow-hidden bg-madder-800 px-6 py-4 font-ui text-[.86rem] font-500 tracking-[.14em] text-vellum-50 uppercase shadow-panel transition-colors duration-300 hover:bg-madder-700 disabled:cursor-not-allowed disabled:opacity-60">
+                <span class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-gold-400 to-transparent"></span>
+                <span data-spinner hidden><svg class="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-opacity=".3" stroke-width="3" /><path d="M21 12a9 9 0 00-9-9" stroke="currentColor" stroke-width="3" stroke-linecap="round" /></svg></span>
+                <span data-submit-label data-language-label>Give $102.50</span>
+              </button>
+
+              <p class="mt-4 flex items-center justify-center gap-2 text-center font-ui text-[.74rem] text-ink-500">
+                <svg viewBox="0 0 16 16" class="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1" /><path d="M5.5 7V5a2.5 2.5 0 015 0v2" /></svg>
+                Encrypted end to end. The parish never sees your card number.
+              </p>
+            </div>
+          </form>
+
+          <!-- thank-you -->
+          <div data-give-success hidden class="px-6 py-12 text-center sm:px-10 sm:py-14" aria-live="polite">
+            <div class="flex justify-center">
+              <MeskelCross size={58} stroke="var(--color-madder-800)" accent="var(--color-gold-500)" />
+            </div>
+            <p class="geez gilt mt-6 text-[clamp(1.6rem,4vw,2rem)] leading-tight">እግዚአብሔር ይስጥልን</p>
+            <p class="mt-1 font-display text-[1.3rem] text-madder-900 [html[lang=am]_&]:hidden">May God repay you</p>
+            <p class="mx-auto mt-4 max-w-sm text-[1rem] leading-relaxed text-ink-600" data-success-body data-language-label></p>
+
+            <dl class="mx-auto mt-8 max-w-sm divide-y divide-[var(--rule)] border-y border-[var(--rule)] text-left font-ui text-[.88rem]">
+              {[['Amount', 'amount'], ['Fund', 'fund'], ['Frequency', 'frequency'], ['Paid with', 'method'], ['Reference', 'ref']].map(([k, key]) => (
+                <div class="flex justify-between gap-4 py-2.5">
+                  <dt class="text-ink-500">{k}</dt>
+                  <dd class="text-right font-500 text-ink-800" data-r={key} data-language-label></dd>
+                </div>
+              ))}
+            </dl>
+
+            <button type="button" data-give-again
+                    class="mt-8 border border-madder-800/60 px-6 py-3 font-ui text-[.78rem] tracking-[.14em] text-madder-800 uppercase transition-colors hover:bg-madder-800 hover:text-vellum-50">
+              Make another gift
+            </button>
+          </div>
+        </div>
+        <p class="mt-3 text-center font-ui text-[.64rem] tracking-[.16em] text-ink-500/80 uppercase">
+          Preview — no payment is taken
+        </p>
       </div>
     </div>
   </section>
@@ -118,10 +440,7 @@ const USES = [
       <div class="mx-auto mb-14 max-w-2xl text-center" data-reveal>
         <p class="rubric">The kinds of giving · ዓይነቶች</p>
         <h2 class="mt-4 text-[clamp(1.7rem,3.4vw,2.3rem)]">Five words for it</h2>
-        <p class="mt-5 text-[1.04rem] leading-relaxed text-ink-600">
-          The tradition distinguishes carefully between them, and each is offered
-          differently.
-        </p>
+        <p class="mt-5 text-[1.04rem] leading-relaxed text-ink-600">The tradition distinguishes carefully between them, and each is offered differently.</p>
       </div>
 
       <ul class="grid gap-px border border-[var(--rule)] bg-[var(--rule)] sm:grid-cols-2 lg:grid-cols-3">
@@ -129,46 +448,202 @@ const USES = [
           <li class="bg-vellum-50/80 p-7 transition-colors duration-500 hover:bg-gold-200/40"
               data-reveal style={`--reveal-delay:${i * 70}ms`}>
             <p class="geez text-[1.5rem] leading-tight text-madder-800">{w.geez}</p>
-            <p class="mt-1 flex flex-wrap items-baseline gap-x-3">
+            <p class="mt-1 flex flex-wrap items-baseline gap-x-3 [html[lang=am]_&]:hidden">
               <span class="font-display text-[1.06rem] text-ink-800">{w.en}</span>
               <span class="font-ui text-[.66rem] tracking-[.14em] text-gold-700 uppercase">{w.tr}</span>
             </p>
             <p class="mt-3 text-[.96rem] leading-relaxed text-ink-600">{w.body}</p>
           </li>
         ))}
+        <li class="flex flex-col justify-center bg-madder-900 p-7 text-vellum-100" data-reveal style={`--reveal-delay:${WAYS.length * 70}ms`}>
+          <p class="font-display text-[1.06rem] text-vellum-50">Each has its own fund</p>
+          <p class="mt-2 text-[.96rem] leading-relaxed text-vellum-200/75">
+            Choose it when you give online, and the office records the gift as you meant it.
+          </p>
+          <a href="#give-online" class="mt-4 font-ui text-[.74rem] tracking-[.16em] text-gold-300 uppercase underline-offset-4 hover:underline">
+            Give now →
+          </a>
+        </li>
       </ul>
-    </div>
-  </section>
-
-  <!-- ══════════ where it goes ══════════ -->
-  <section class="mx-auto max-w-[1240px] px-5 py-20 lg:px-8 lg:py-24">
-    <div class="mx-auto max-w-3xl">
-      <div class="mb-12 text-center" data-reveal>
-        <p class="rubric">Where it goes · አጠቃቀም</p>
-        <h2 class="mt-4 text-[clamp(1.7rem,3.4vw,2.3rem)]">What it pays for</h2>
-      </div>
-
-      <ol class="border-t border-[var(--rule)]">
-        {USES.map(([h, b], i) => (
-          <li class="grid grid-cols-[2.4rem_1fr] gap-x-5 border-b border-[var(--rule)] py-5"
-              data-reveal style={`--reveal-delay:${i * 70}ms`}>
-            <span class="geez pt-1 text-[1.1rem] leading-none text-gold-600">{toGeez(i + 1)}</span>
-            <div>
-              <p class="font-display text-[1.12rem] text-madder-900">{h}</p>
-              <p class="mt-1.5 text-[.99rem] leading-relaxed text-ink-600">{b}</p>
-            </div>
-          </li>
-        ))}
-      </ol>
-
-      <p class="mt-8 border border-gold-600/35 bg-gold-200/25 px-5 py-4 text-[.9rem] leading-relaxed text-ink-600"
-         data-reveal>
-        <strong class="font-600 text-madder-800">For the parish council:</strong> replace the
-        online-giving placeholder above with your real link, and add the annual accounts
-        here if you publish them.
-      </p>
     </div>
   </section>
 
   <Divider />
 </Base>
+
+<script>
+  // Online giving — a front-end preview only. Nothing is sent anywhere.
+  const form = document.querySelector<HTMLFormElement>('[data-give-form]');
+  const success = document.querySelector<HTMLElement>('[data-give-success]');
+
+  if (form && success) {
+    const $ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = form) => root.querySelector<T>(sel);
+    const $$ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = form) => [...root.querySelectorAll<T>(sel)];
+    const checked = (name: string) => $<HTMLInputElement>(`input[name="${name}"]:checked`)!;
+    const money = (n: number) => n.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
+
+    // Text this script writes is marked [data-language-label], so the site-wide
+    // switch leaves it alone; it is written here in whichever language is showing.
+    const AM: Record<string, string> = {
+      Tithe: 'አሥራት', Offering: 'መባ', 'Building fund': 'የሕንጻ ፈንድ',
+      'A vow': 'ስለት', 'In memory': 'ተዝካር', Alms: 'ምጽዋት',
+      Card: 'ካርድ', Monthly: 'በየወሩ', 'One time': 'አንድ ጊዜ',
+    };
+    const am = () => document.documentElement.lang === 'am';
+    const t = (en: string) => (am() && AM[en]) || en;
+    let busy = false;
+
+    const custom = $<HTMLInputElement>('#give-custom')!;
+    const coverFee = $<HTMLInputElement>('input[name="coverFee"]')!;
+    const submit = $<HTMLButtonElement>('[data-submit]')!;
+    const submitLabel = $('[data-submit-label]')!;
+    const spinner = $('[data-spinner]')!;
+
+    const read = () => {
+      const amountChoice = checked('amount').value;
+      const amount = amountChoice === 'other'
+        ? Math.max(0, Math.round(parseFloat(custom.value.replace(/[^0-9.]/g, '')) * 100) / 100 || 0)
+        : Number(amountChoice);
+      const method = checked('method');
+      const isCard = method.value === 'card';
+      const fee = isCard && coverFee.checked && amount > 0 ? Math.round((amount * 0.022 + 0.3) * 100) / 100 : 0;
+      return {
+        monthly: checked('frequency').value === 'monthly',
+        fund: checked('fund').dataset.label ?? '',
+        amountChoice, amount, fee, total: amount + fee,
+        method: method.value, methodName: method.dataset.label ?? '', isCard,
+      };
+    };
+
+    const update = () => {
+      const s = read();
+      $('[data-custom-wrap]')!.hidden = s.amountChoice !== 'other';
+      $$('[data-panel]').forEach((p) => (p.hidden = p.dataset.panel !== s.method));
+
+      const feePreview = s.amount > 0 ? Math.round((s.amount * 0.022 + 0.3) * 100) / 100 : 0;
+      const fund = t(s.fund);
+      const total = money(s.total);
+      $$('[data-fee]').forEach((el) => (el.textContent = `+${money(feePreview)}`));
+      $$('[data-memo]').forEach((el) => (el.textContent = s.monthly ? `${fund} · ${am() ? 'በየወሩ' : 'monthly'}` : fund));
+
+      $('[data-sum-desc]')!.textContent = am()
+        ? `${s.monthly ? 'ወርሃዊ ስጦታ' : 'የአንድ ጊዜ ስጦታ'} · ${fund}`
+        : `${s.monthly ? 'Monthly gift' : 'One-time gift'} · ${fund}`;
+      $('[data-sum-gift]')!.textContent = money(s.amount);
+      $('[data-sum-fee]')!.textContent = money(s.fee);
+      $('[data-sum-fee-row]')!.hidden = s.fee === 0;
+      $('[data-sum-total]')!.textContent = s.monthly ? `${total}${am() ? ' /በወር' : '/mo'}` : total;
+
+      submitLabel.textContent = am()
+        ? s.amount <= 0 ? 'መጠን ያስገቡ'
+          : s.isCard ? `${s.monthly ? 'በየወሩ ' : ''}${total} ይስጡ`
+          : `${total} በ${s.methodName} ልኬያለሁ`
+        : s.amount <= 0 ? 'Enter an amount'
+          : s.isCard ? `Give ${total}${s.monthly ? ' monthly' : ''}`
+          : `I’ve sent ${total} by ${s.methodName}`;
+      submit.disabled = s.amount <= 0;
+    };
+
+    // the thank-you, kept so it can be re-written if the language is switched
+    let last: (ReturnType<typeof read> & { email: string; ref: string }) | null = null;
+    const renderSuccess = () => {
+      if (!last) return;
+      const g = last;
+      const fund = t(g.fund);
+      const r = (key: string, value: string) => { const el = $(`[data-r="${key}"]`, success); if (el) el.textContent = value; };
+      r('amount', money(g.total));
+      r('fund', fund);
+      r('frequency', t(g.monthly ? 'Monthly' : 'One time'));
+      r('method', t(g.methodName));
+      r('ref', g.ref);
+
+      $('[data-success-body]', success)!.textContent = am()
+        ? g.isCard
+          ? `${g.monthly ? 'ወርሃዊ ' : ''}ስጦታዎ ደርሶናል፤ «${fund}» ተብሎ ተመዝግቧል። ደረሰኝ${g.email ? ` ወደ ${g.email}` : ''} ይላካል።`
+          : `በ${g.methodName} ስለሰጡ እናመሰግናለን። የደብሩ ቢሮ «${fund}» ስጦታዎን በሁለት ቀናት ውስጥ ያረጋግጣል።`
+        : g.isCard
+          ? `Your ${g.monthly ? 'monthly ' : ''}gift has been received and recorded as ${fund}. A receipt is on its way${g.email ? ` to ${g.email}` : ''}.`
+          : `Thank you for giving by ${g.methodName}. The parish office will confirm your gift (${fund}) within two days.`;
+    };
+
+    // typing an amount selects "Other"
+    custom.addEventListener('focus', () => {
+      $<HTMLInputElement>('input[name="amount"][value="other"]')!.checked = true;
+      update();
+    });
+
+    // light-touch formatting for the card fields
+    const digits = (el: HTMLInputElement, max: number) => el.value.replace(/\D/g, '').slice(0, max);
+    $<HTMLInputElement>('[data-card]')?.addEventListener('input', (e) => {
+      const el = e.currentTarget as HTMLInputElement;
+      el.value = digits(el, 16).replace(/(.{4})(?=.)/g, '$1 ');
+    });
+    $<HTMLInputElement>('[data-exp]')?.addEventListener('input', (e) => {
+      const el = e.currentTarget as HTMLInputElement;
+      const d = digits(el, 4);
+      el.value = d.length > 2 ? `${d.slice(0, 2)} / ${d.slice(2)}` : d;
+    });
+    $<HTMLInputElement>('[data-cvc]')?.addEventListener('input', (e) => {
+      const el = e.currentTarget as HTMLInputElement;
+      el.value = digits(el, 4);
+    });
+    $<HTMLInputElement>('[data-zip]')?.addEventListener('input', (e) => {
+      const el = e.currentTarget as HTMLInputElement;
+      el.value = digits(el, 5);
+    });
+
+    // copy a handle to the clipboard
+    $$<HTMLButtonElement>('[data-copy]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(btn.dataset.copy ?? ''); } catch { /* clipboard may be blocked */ }
+        btn.textContent = 'Copied';
+        setTimeout(() => (btn.textContent = 'Copy'), 1600);
+      });
+    });
+
+    form.addEventListener('input', update);
+    form.addEventListener('change', update);
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const s = read();
+      if (s.amount <= 0) { custom.focus(); return; }
+
+      busy = true;
+      submit.disabled = true;
+      spinner.hidden = false;
+      submitLabel.textContent = am() ? 'በሂደት ላይ…' : 'Processing…';
+
+      setTimeout(() => {
+        last = {
+          ...s,
+          email: $<HTMLInputElement>('#give-email')?.value.trim() ?? '',
+          ref: `HN-${Date.now().toString(36).slice(-6).toUpperCase()}`,
+        };
+        renderSuccess();
+
+        busy = false;
+        spinner.hidden = true;
+        form.hidden = true;
+        success.hidden = false;
+        document.getElementById('give-online')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 1300);
+    });
+
+    success.querySelector('[data-give-again]')?.addEventListener('click', () => {
+      last = null;
+      form.reset();
+      success.hidden = true;
+      form.hidden = false;
+      update();
+    });
+
+    // re-write the script's own text when the language switch is used
+    new MutationObserver(() => {
+      if (!busy) update();
+      if (last) renderSuccess();
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+
+    update();
+  }
+</script>

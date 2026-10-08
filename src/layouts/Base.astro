@@ -3,6 +3,7 @@ import '../styles/global.css';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import { PARISH } from '../lib/parish';
+import { u } from '../lib/url';
 
 interface Props {
   title: string;
@@ -38,10 +39,7 @@ const full = `${title} · ${PARISH.name} | ${PARISH.geez}`;
       rel="stylesheet"
     />
 
-    <link
-      rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23F3E9D2'/%3E%3Cg stroke='%238B2028' stroke-width='7' fill='none' stroke-linecap='round'%3E%3Cpath d='M50 12 V88 M22 38 H78'/%3E%3Crect x='38' y='38' width='24' height='24'/%3E%3C/g%3E%3C/svg%3E"
-    />
+    <link rel="icon" type="image/svg+xml" href={u('/icons/parish-favicon.svg')} />
 
     <script
       type="application/ld+json"

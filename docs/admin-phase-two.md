@@ -10,7 +10,7 @@ The admin interface lives at `/admin` and is deliberately provider-agnostic. The
 - A secure sign-in screen and session check that activate automatically when `PUBLIC_ADMIN_API_URL` is present.
 - Typed content, media, and session contracts in `src/lib/admin/types.ts`.
 - One API client in `src/lib/admin/client.ts`; the UI does not depend on a particular database or cloud vendor.
-- Existing public news is already driven by the `parishUpdates` Astro content collection.
+- The public parish journal reads published rows from Google Sheets. The admin API preview does not publish journal posts.
 
 ## Environment
 
@@ -39,13 +39,13 @@ All successful responses are JSON except a successful sign-out, which may return
 | `DELETE` | `/v1/admin/content/:id` | Archive an item; avoid permanent deletion by default. |
 | `POST` | `/v1/admin/media` | Accept multipart fields `files`, `altEnglish`, and `altAmharic`; return an array of `AdminMediaAsset`. |
 
-When an item is published, the API should persist it and then trigger the site’s GitHub Actions deployment. The build-time content loader can then read the records from the chosen CMS/database adapter. Until that adapter is added, the existing Markdown collection remains the public source of truth.
+These routes describe a possible future admin API. They do not publish to the current public journal. Google Sheets is the journal's only public content source; moving publishing to an API would require an explicit content migration and a new build-time loader.
 
 ## Phase Two activation checklist
 
 1. Choose the API/database/media host and create separate production and staging environments.
 2. Add admin accounts with strong passwords and password reset; prefer MFA for administrators.
 3. Implement the routes above, role checks, rate limits, CSRF protection, audit logging, image validation, and backups.
-4. Add the CMS/database loader beside the existing Markdown loader and map its records to the same public content shape.
+4. Decide whether the future CMS replaces Google Sheets or serves other content, then add its loader and migrate records deliberately.
 5. Configure `PUBLIC_ADMIN_API_URL`, allowed origins, the GitHub Actions rebuild webhook, and media CDN domain.
 6. Test draft, publish, update, archive, session expiry, image upload, Amharic text, and rollback before enabling the dashboard for parish staff.

@@ -1,0 +1,278 @@
+---
+import type { JournalUpdate } from '../../lib/parish-journal';
+import { u } from '../../lib/url';
+import { Image } from 'astro:assets';
+
+interface Props {
+  update: JournalUpdate;
+  pinned?: boolean;
+}
+
+const { update, pinned = false } = Astro.props;
+const { data } = update;
+const photo = data.photos[0];
+const publicationDate = data.publicationDate.toLocaleDateString('en-US', {
+  month: 'short',
+  day: 'numeric',
+  year: 'numeric',
+  timeZone: 'UTC',
+}).toUpperCase();
+const titles = [
+  { lang: 'am', text: data.titleAmharic },
+  { lang: 'en', text: data.titleEnglish },
+].filter(({ text }) => Boolean(text));
+const summaries = [
+  { lang: 'am', text: data.summaryAmharic },
+  { lang: 'en', text: data.summaryEnglish },
+].filter((item): item is { lang: string; text: string } => Boolean(item.text));
+const flowingSummaries = summaries.map(({ lang, text }) => ({ lang, text: text.replace(/\s+/g, ' ').trim() }));
+const expandableSummary = flowingSummaries.reduce((length, { text }) => length + text.length, 0) > 320;
+const previewSummaries = flowingSummaries.map(({ lang, text }) => {
+  if (!expandableSummary || Array.from(text).length <= 100) return { lang, text };
+  const excerpt = Array.from(text).slice(0, 100).join('');
+  return { lang, text: `${excerpt.replace(/\s+\S*$/, '').trimEnd() || excerpt}…` };
+});
+---
+
+<article class:list={['announcement-card', pinned && 'is-pinned']} data-reveal>
+  <figure class="announcement-photo">
+    {photo.src.startsWith('https://drive.usercontent.google.com/') ? (
+      <Image
+        src={photo.src}
+        alt={photo.alt}
+        width={960}
+        height={540}
+        style={`object-position:${photo.position ?? 'center center'}`}
+        loading="lazy"
+        data-fallback-src={u('/images/parish/church/hero-church.png')}
+      />
+    ) : (
+      <img
+        src={u(photo.src)}
+        alt={photo.alt}
+        style={`object-position:${photo.position ?? 'center center'}`}
+        loading="lazy"
+        data-fallback-src={u('/images/parish/church/hero-church.png')}
+      />
+    )}
+    {photo.caption && <figcaption>{photo.caption}</figcaption>}
+  </figure>
+
+  <div class="announcement-copy">
+    {pinned && (
+      <p class="pinned-label">
+        <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M5 2.5h6l-.8 3.2 2 2.1v1H3.8v-1l2-2.1L5 2.5ZM8 8.8v4.7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        Pinned
+      </p>
+    )}
+
+    <h3 class="announcement-title">
+      {titles.map(({ lang, text }, index) => (
+        <>
+          {index > 0 && <span class="announcement-language-separator" aria-hidden="true"> · </span>}
+          <span lang={lang} class:list={[lang === 'am' && 'geez']}>{text}</span>
+        </>
+      ))}
+    </h3>
+    <p class="announcement-date">{publicationDate}</p>
+
+    {summaries.length > 0 && (expandableSummary ? (
+      <details class="announcement-summary-more">
+        <summary>
+          <span class="announcement-summary announcement-summary-preview">
+            {previewSummaries.map(({ lang, text }, index) => (
+              <>
+                {index > 0 && <span class="announcement-language-separator" aria-hidden="true"> · </span>}
+                <span lang={lang} class:list={[lang === 'am' && 'geez']}>{text}</span>
+              </>
+            ))}
+          </span>
+          <span class="announcement-summary-toggle">
+            <span class="summary-show-more">Show more</span>
+            <span class="summary-show-less">Show less</span>
+            <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          </span>
+        </summary>
+        <div class="announcement-summary-full">
+          {summaries.map(({ lang, text }) => (
+            <p lang={lang} class:list={['announcement-summary', lang === 'am' && 'geez']}>{text}</p>
+          ))}
+        </div>
+      </details>
+    ) : (
+      <p class="announcement-summary">
+        {previewSummaries.map(({ lang, text }, index) => (
+          <>
+            {index > 0 && <span class="announcement-language-separator" aria-hidden="true"> · </span>}
+            <span lang={lang} class:list={[lang === 'am' && 'geez']}>{text}</span>
+          </>
+        ))}
+      </p>
+    ))}
+
+    {data.facebookUrl ? (
+      <a class="announcement-more-link" href={data.facebookUrl} target="_blank" rel="noopener noreferrer">
+        <span>Read more</span>
+        <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M4 12 12 4M5 4h7v7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </a>
+    ) : null}
+  </div>
+</article>
+
+<style is:global>
+  .announcement-card {
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid rgba(227, 190, 99, .42);
+    background: var(--color-vellum-50);
+    color: var(--color-ink-800);
+  }
+
+  .announcement-card.is-pinned { border-color: rgba(192, 145, 46, .58); box-shadow: 0 18px 42px -34px rgba(41,30,20,.44); }
+
+  .announcement-photo {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 1.78;
+    margin: 0;
+    border-top: 2px solid var(--color-gold-600);
+    background: var(--color-ink-900);
+  }
+
+  .announcement-photo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform .55s ease;
+  }
+
+  .announcement-card:hover .announcement-photo img { transform: scale(1.025); }
+
+  .announcement-photo figcaption {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    padding: 28px 16px 12px;
+    background: linear-gradient(transparent, rgba(16, 28, 25, .62));
+    color: var(--color-vellum-50);
+    font: 500 .62rem/1.4 var(--font-ui);
+    letter-spacing: .1em;
+    text-transform: uppercase;
+  }
+
+  .announcement-copy { padding: 26px 28px 28px; }
+
+  .pinned-label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin: 0 0 17px;
+    color: var(--color-gold-800);
+    font: 600 .68rem/1.3 var(--font-ui);
+    letter-spacing: .2em;
+    text-transform: uppercase;
+  }
+
+  .pinned-label svg { width: 15px; height: 15px; }
+
+  .announcement-title {
+    margin: 0;
+    color: var(--color-madder-900);
+    font: 500 clamp(1.3rem, 1.7vw, 1.65rem)/1.25 var(--font-serif);
+    letter-spacing: -.015em;
+  }
+
+  .announcement-title .geez {
+    font-family: var(--font-geez);
+    font-size: clamp(1.2rem, 1.55vw, 1.5rem);
+    line-height: 1.55;
+  }
+
+  .announcement-language-separator { color: var(--color-gold-800); }
+
+  .announcement-date {
+    margin: 12px 0 0;
+    color: var(--color-ink-500);
+    font: 500 .67rem/1.4 var(--font-ui);
+    letter-spacing: .17em;
+  }
+
+  .announcement-summary {
+    margin: 19px 0 0;
+    color: var(--color-ink-600);
+    font: 400 .96rem/1.65 var(--font-ui);
+    letter-spacing: .025em;
+    white-space: normal;
+  }
+
+  .announcement-summary-preview {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 5;
+  }
+
+  .announcement-summary .geez,
+  .announcement-summary.geez {
+    font-family: var(--font-geez);
+    line-height: 1.9;
+  }
+
+  .announcement-summary-more { margin-top: 19px; }
+  .announcement-summary-more summary { display: block; cursor: pointer; list-style: none; }
+  .announcement-summary-more summary::-webkit-details-marker { display: none; }
+  .announcement-summary-more .announcement-summary-preview { margin-top: 0; }
+  .announcement-summary-toggle { display: inline-flex; align-items: center; gap: 8px; margin-top: 15px; color: var(--color-malachite-700); font: 600 .78rem/1.4 var(--font-ui); }
+  .announcement-summary-toggle svg { width: 15px; height: 15px; transition: transform .2s ease; }
+  .announcement-summary-more .summary-show-less { display: none; }
+  .announcement-summary-more[open] .summary-show-more,
+  .announcement-summary-more[open] .announcement-summary-preview { display: none; }
+  .announcement-summary-more[open] .summary-show-less { display: inline; }
+  .announcement-summary-more[open] .announcement-summary-toggle svg { transform: rotate(180deg); }
+  .announcement-summary-more .announcement-summary-full { margin-top: 12px; }
+  .announcement-summary-more .announcement-summary-full .announcement-summary {
+    margin-top: 12px;
+    white-space: pre-line;
+  }
+
+  .announcement-more-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid color-mix(in oklab, var(--color-malachite-700) 65%, transparent);
+    padding-bottom: 5px;
+    color: var(--color-madder-800);
+    cursor: pointer;
+    font: 600 .86rem/1.4 var(--font-ui);
+    letter-spacing: .025em;
+    list-style: none;
+    text-decoration: none;
+  }
+
+  .announcement-more-link svg { width: 15px; height: 15px; }
+  .announcement-more-link { margin-top: 22px; border-bottom: 1px solid color-mix(in oklab, var(--color-malachite-700) 65%, transparent); padding-bottom: 5px; }
+
+  @media (max-width: 640px) {
+    .announcement-copy { padding: 21px 22px 24px; }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLImageElement>('.announcement-photo img[data-fallback-src]').forEach((image) => {
+    const fallback = image.dataset.fallbackSrc;
+    if (!fallback) return;
+
+    const useFallback = () => {
+      if (image.getAttribute('src') !== fallback) image.src = fallback;
+    };
+
+    image.addEventListener('error', useFallback);
+    if (image.complete && image.naturalWidth === 0) useFallback();
+  });
+</script>

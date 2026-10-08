@@ -1,32 +1,28 @@
 ---
 import Base from '../layouts/Base.astro';
 import TodayStrip from '../components/TodayStrip.astro';
-import ParishNoticeboard from '../components/ParishNoticeboard.astro';
+import ParishNoticeboard from '../components/journal/ParishNoticeboard.astro';
 import MeskelCross from '../components/ornament/MeskelCross.astro';
 import Harag from '../components/ornament/Harag.astro';
 import ArchFrame from '../components/ornament/ArchFrame.astro';
 import Divider from '../components/ornament/Divider.astro';
 import CrossDivider from '../components/ornament/CrossDivider.astro';
 import { KIDASE_ORDER, PARISH, NAME_MEANING, SERVICES } from '../lib/parish';
-import { upcomingObservances, ethiopianClockOf, toGeez } from '../lib/ethiopic';
+import { ethiopianClockOf, toGeez } from '../lib/ethiopic';
 import { u } from '../lib/url';
-import { getCollection } from 'astro:content';
+import { loadParishJournal } from '../lib/parish-journal';
 
-const feasts = upcomingObservances(new Date(), 5);
 const sunday = SERVICES.find((s) => s.title.startsWith('Kidase'))!;
-const parishUpdates = (await getCollection('parishUpdates', ({ data }) => !data.draft))
-  .sort((a, b) => b.data.publicationDate.valueOf() - a.data.publicationDate.valueOf());
-const latestParishUpdate = parishUpdates[0];
+const journal = await loadParishJournal();
 ---
 
 <Base title="Home" bleed>
   <!-- ══════════════════════════ HERO ══════════════════════════ -->
   <section class="relative flex min-h-[100svh] items-center justify-center overflow-hidden bg-ink-950">
-    <!-- the angel-painted ceiling of Debre Berhan Selassie, looking up -->
+    <!-- Church interior hero image -->
     <picture class="absolute inset-0" aria-hidden="true">
-      <source srcset={u('/pics/hero-angels.webp')} type="image/webp" />
       <img
-        src={u('/pics/9af15841-4cc0-4c87-8725-72c2e3d98189.png')}
+        src={u('/images/parish/church/hero-church.png')}
         alt=""
         width="1536"
         height="1024"
@@ -108,25 +104,25 @@ const latestParishUpdate = parishUpdates[0];
     <div class="absolute inset-x-0 top-0"><CrossDivider tone="light" size={38} /></div>
     <div class="pointer-events-none absolute inset-0" aria-hidden="true">
       <img
-        src={u('/pics/angels winged cherub faces-Photoroom.png')}
+        src={u('/images/parish/decorative/angels winged cherub faces-Photoroom.png')}
         alt=""
         class="absolute top-9 -left-8 w-32 -rotate-6 opacity-[.13] mix-blend-multiply sm:top-8 sm:-left-6 sm:w-48 lg:-top-2 lg:left-1 lg:w-72 lg:opacity-[.15]"
         loading="lazy"
       />
       <img
-        src={u('/pics/angels winged cherub faces-Photoroom.png')}
+        src={u('/images/parish/decorative/angels winged cherub faces-Photoroom.png')}
         alt=""
         class="absolute top-9 -right-8 w-32 rotate-6 opacity-[.13] mix-blend-multiply sm:top-8 sm:-right-6 sm:w-48 lg:-top-2 lg:right-1 lg:w-72 lg:opacity-[.15]"
         loading="lazy"
       />
       <img
-        src={u('/pics/angels winged cherub faces-Photoroom.png')}
+        src={u('/images/parish/decorative/angels winged cherub faces-Photoroom.png')}
         alt=""
         class="absolute bottom-8 -left-8 w-28 rotate-6 opacity-[.11] mix-blend-multiply sm:bottom-10 sm:-left-5 sm:w-44 lg:bottom-7 lg:left-2 lg:w-64 lg:opacity-[.13]"
         loading="lazy"
       />
       <img
-        src={u('/pics/angels winged cherub faces-Photoroom.png')}
+        src={u('/images/parish/decorative/angels winged cherub faces-Photoroom.png')}
         alt=""
         class="absolute right-[-2rem] bottom-8 w-28 -rotate-6 opacity-[.11] mix-blend-multiply sm:right-[-1.25rem] sm:bottom-10 sm:w-44 lg:right-2 lg:bottom-7 lg:w-64 lg:opacity-[.13]"
         loading="lazy"
@@ -162,7 +158,7 @@ const latestParishUpdate = parishUpdates[0];
 
         <figure class="group relative min-h-[36rem] overflow-hidden border-t border-gold-700/30 lg:row-span-2 lg:row-start-1 lg:col-start-2 lg:min-h-0 lg:border-t-0 lg:border-l" data-reveal style="--reveal-delay:140ms">
           <img
-            src={u('/pics/kidane_meheret-new.jpg')}
+            src={u('/images/parish/decorative/kidane_meheret-new.jpg')}
             alt="Ethiopian icon of the Kidane Mihret, the Covenant of Mercy, showing Christ and the Father crowning the Virgin Mary"
             class="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-1000 group-hover:scale-[1.025]"
             loading="eager"
@@ -182,6 +178,9 @@ const latestParishUpdate = parishUpdates[0];
     </div>
   </section>
 
+  <!-- The newest non-draft Markdown entry is featured automatically. -->
+  <ParishNoticeboard updates={journal.updates} />
+
   <!-- ══════════════════════════ OUR STORY ══════════════════════════ -->
   <section class="mx-auto max-w-[1240px] px-5 py-24 lg:px-8 lg:py-32">
     <div class="grid items-center gap-14 lg:grid-cols-[.94fr_1.06fr] lg:gap-20">
@@ -189,7 +188,7 @@ const latestParishUpdate = parishUpdates[0];
         <div class="absolute -top-4 -left-4 h-full w-full border border-gold-700/38" aria-hidden="true"></div>
         <figure class="relative overflow-hidden bg-ink-900 p-2 shadow-lifted">
           <img
-            src={u('/pics/church1.png')}
+            src={u('/images/parish/church/church1.png')}
             alt="The painted interior and central aisle of Hamere Noah Kidane Mihret Church in Sioux Falls"
             class="aspect-[4/5] w-full object-cover object-center"
             loading="lazy"
@@ -256,7 +255,7 @@ const latestParishUpdate = parishUpdates[0];
   >
     <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(192,145,46,.18),transparent_68%)]" aria-hidden="true"></div>
     <img
-      src={u('/pics/image-Photoroom (25).png')}
+      src={u('/images/parish/decorative/image-Photoroom (25).png')}
       alt=""
       aria-hidden="true"
       class="absolute top-1/2 left-1/2 w-[155%] max-w-none -translate-x-1/2 -translate-y-1/2 object-cover object-center sm:w-[135%] lg:inset-0 lg:h-full lg:w-full lg:translate-x-0 lg:translate-y-0"
@@ -267,9 +266,6 @@ const latestParishUpdate = parishUpdates[0];
     <div class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-gold-300/75 to-transparent" aria-hidden="true"></div>
     <div class="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-madder-500/80 to-transparent" aria-hidden="true"></div>
   </div>
-
-  <!-- The newest non-draft Markdown entry is featured automatically. -->
-  {latestParishUpdate && <ParishNoticeboard update={latestParishUpdate} />}
 
   <!-- ══════════════════════════ SUNDAY MORNING ══════════════════════════ -->
   <section id="sunday-order" class="relative overflow-hidden border-b border-[var(--rule)] bg-vellum-100/70">
@@ -292,7 +288,7 @@ const latestParishUpdate = parishUpdates[0];
           </a>
           <div class="mt-8">
             <ArchFrame
-              src={u('/pics/inside church.jpg')}
+              src={u('/images/parish/church/inside church.jpg')}
               alt="The sanctuary inside Hamere Noah Kidane Mihret Church in Sioux Falls"
               ratio="4 / 3"
               position="center 42%"
@@ -321,60 +317,11 @@ const latestParishUpdate = parishUpdates[0];
     </div>
   </section>
 
-  <!-- ══════════════════════════ FEASTS ══════════════════════════ -->
-  <section class="mx-auto max-w-[1240px] px-5 py-24 lg:px-8 lg:py-32">
-    <div class="grid gap-14 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
-      <div data-reveal>
-        <p class="rubric">Bahire Hasab · ባሕረ ሐሳብ</p>
-        <h2 class="mt-4 text-[clamp(1.85rem,4vw,2.7rem)]">What is coming</h2>
-        <p class="mt-6 text-[1.04rem] leading-relaxed text-ink-600">
-          The dates below are not typed into a spreadsheet. They are computed the way the
-          Church computes them — the Paschalion fixes Fasika, and every movable feast and
-          fast is measured out from it in days.
-        </p>
-        <a href={u('/faith#calendar')}
-           class="group mt-8 inline-flex items-center gap-3 font-ui text-[.82rem] tracking-[.12em] text-madder-800 uppercase">
-          The whole year
-          <span class="inline-block transition-transform duration-300 group-hover:translate-x-1.5">→</span>
-        </a>
-      </div>
+  <Divider class="my-4" bands={false} />
 
-      <ul class="border-t border-[var(--rule)]">
-        {feasts.map((f, i) => (
-          <li class="group flex items-baseline gap-5 border-b border-[var(--rule)] py-5 transition-colors duration-300 hover:bg-gold-200/25 sm:gap-8"
-              data-reveal style={`--reveal-delay:${i * 80}ms`}>
-            <div class="w-[4.5rem] shrink-0 text-center">
-              <span class="block font-display text-[1.55rem] leading-none text-madder-800">
-                {f.date.getDate()}
-              </span>
-              <span class="block font-ui text-[.66rem] tracking-[.16em] text-gold-700 uppercase">
-                {f.date.toLocaleDateString('en-US', { month: 'short' })}
-              </span>
-            </div>
-            <div class="min-w-0 flex-1">
-              <p class="geez text-[1.12rem] leading-tight text-madder-900">{f.geez}</p>
-              <p class="mt-1 font-display text-[1rem] text-ink-700">{f.tr} — {f.en}</p>
-              {f.note && <p class="mt-1.5 text-[.9rem] leading-relaxed text-ink-600">{f.note}</p>}
-            </div>
-            <span class:list={[
-              'shrink-0 border px-2.5 py-1 font-ui text-[.62rem] tracking-[.14em] uppercase',
-              f.kind === 'patronal' ? 'border-madder-700 bg-madder-800 text-vellum-50'
-              : f.kind.startsWith('fast') ? 'border-malachite-700/45 text-malachite-800'
-              : 'border-gold-600/50 text-gold-800',
-            ]}>
-              {f.kind === 'patronal' ? 'Our feast' : f.kind.startsWith('fast') ? 'Fast' : 'Feast'}
-            </span>
-          </li>
-        ))}
-      </ul>
-    </div>
-  </section>
-
-  <Divider class="my-4" />
-
-<!-- ══════════════════════════ INVITATION ══════════════════════════ -->
+  <!-- ══════════════════════════ INVITATION ══════════════════════════ -->
   <section class="relative overflow-hidden border-t border-[var(--rule)]">
-    <img src={u('/art/bete-giyorgis-sunset.jpg')} alt="" aria-hidden="true"
+    <img src={u('/images/heritage/bete-giyorgis-sunset.jpg')} alt="" aria-hidden="true"
          class="absolute inset-0 h-full w-full object-cover" loading="lazy" />
     <div class="absolute inset-0 bg-ink-950/78"></div>
     <div class="pointer-events-none absolute inset-6 border border-gold-500/22"></div>

@@ -1,7 +1,8 @@
 ﻿import generatedTranslations from '../i18n/am.json';
 import reviewedTranslations from '../i18n/am-overrides';
+import giveTranslations from '../i18n/am-give';
 
-const translations = { ...generatedTranslations, ...reviewedTranslations } as Record<string, string>;
+const translations = { ...generatedTranslations, ...reviewedTranslations, ...giveTranslations } as Record<string, string>;
 const STORAGE_KEY = 'hamere-noah.language.v1';
 const ATTRIBUTES = ['alt', 'aria-label', 'title', 'placeholder', 'content'];
 const originalText = new WeakMap<Text, string>();

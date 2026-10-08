@@ -204,7 +204,3 @@ export const MINISTRIES = [
     body: 'The parish stands with a family at a death: the funeral, the prayers of the fortieth day, and the annual tezkar.',
     icon: 'cross' },
 ] as const;
-
-/* ── image credits ──────────────────────────────────────────────────── */
-
-export interface Credit { file: string; title: string; license: string; artist: string; source: string }

@@ -2,13 +2,14 @@
 import Base from '../layouts/Base.astro';
 import PageHeader from '../components/PageHeader.astro';
 import Divider from '../components/ornament/Divider.astro';
-import credits from '../../public/art/credits.json';
-import type { Credit } from '../lib/parish';
+import credits from '../data/image-credits.json';
+import type { ImageCredit } from '../lib/gallery';
 import { u } from '../lib/url';
 
-const items = (credits as Credit[]).map((c) => ({
+const items = (credits as ImageCredit[]).map((c) => ({
   ...c,
   artist: c.artist.replace(/(.+?)\1$/, '$1').trim() || 'Unknown',
+  displayFile: c.file === 'ceiling-angels.jpg' ? '/images/parish/decorative/hero-angels.webp' : `/images/heritage/${c.file}`,
 }));
 
 const LICENCES: Record<string, string> = {
@@ -35,9 +36,10 @@ const LICENCES: Record<string, string> = {
     <div class="mx-auto max-w-3xl">
       <div class="reading text-[1.04rem] leading-[1.75] text-ink-700" data-reveal>
         <p>
-          The photographs on this site are used under Creative Commons licences or are in
-          the public domain, and were obtained from Wikimedia Commons. Attribution is given
-          below in the form each licence requires. Some photographs show this parish; others illustrate the wider tradition and are credited below. Parish photographs should be shared with consent, especially when children or sensitive pastoral events are shown.
+          The Wikimedia photographs retained as backgrounds and gallery pieces are credited
+          below. The Gondar ceiling image is displayed as a crop on this site. Photographs of
+          our parish come from the parish collection or its own announcements. Parish photographs
+          should be shared with consent, especially when children or sensitive pastoral events are shown.
         </p>
         <p>
           All ornament — the interlaced harag bands, the processional cross, the frieze of
@@ -52,7 +54,7 @@ const LICENCES: Record<string, string> = {
       <ul class="mt-7 border-t border-[var(--rule)]" data-reveal>
         {items.map((c) => (
           <li class="grid grid-cols-[4.5rem_1fr] items-start gap-5 border-b border-[var(--rule)] py-4">
-            <img src={u(`/art/${c.file}`)} alt="" loading="lazy"
+            <img src={u(c.displayFile)} alt="" loading="lazy"
                  class="aspect-square w-full border border-[var(--rule)] object-cover" />
             <div class="min-w-0">
               <p class="font-display text-[1.02rem] leading-snug text-ink-800">{c.title}</p>

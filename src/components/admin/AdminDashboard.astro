@@ -1,19 +1,26 @@
 ---
 import { adminApiConfigured } from '../../lib/admin/client';
 import { u } from '../../lib/url';
+import { Image } from 'astro:assets';
 
 interface Props {
   publishedCount: number;
   latestTitleAmharic?: string;
   latestTitleEnglish?: string;
   latestDate?: Date;
+  latestImage?: string;
+  journalSource: 'google-sheets' | 'unavailable';
+  sheetConfigured: boolean;
 }
 
 const {
   publishedCount,
-  latestTitleAmharic = 'የደብራችን ዓመታዊ ሩጫ',
-  latestTitleEnglish = 'The Annual Parish Run',
+  latestTitleAmharic,
+  latestTitleEnglish,
   latestDate,
+  latestImage,
+  journalSource,
+  sheetConfigured,
 } = Astro.props;
 
 const latestDateLabel = latestDate?.toLocaleDateString('en-US', {
@@ -21,7 +28,7 @@ const latestDateLabel = latestDate?.toLocaleDateString('en-US', {
   day: 'numeric',
   year: 'numeric',
   timeZone: 'UTC',
-}) ?? 'Sep 8, 2026';
+});
 
 const navItems = [
   { view: 'overview', label: 'Overview', geez: 'መነሻ', icon: '⌂' },
@@ -154,6 +161,27 @@ const navItems = [
           </article>
         </div>
 
+        <section class="journal-connection mt-6" aria-labelledby="journal-connection-title">
+          <div class="journal-connection-top">
+            <span class="journal-connection-icon" aria-hidden="true">
+              <svg viewBox="0 0 32 32" fill="none"><path d="M8 4.75h10l6 6v16.5H8a2 2 0 0 1-2-2v-18.5a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="1.5"/><path d="M18 5v6h6M11 16h10M11 20h10M11 24h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </span>
+            <div class="min-w-0 flex-1">
+              <p class="font-ui text-[.6rem] tracking-[.16em] text-gold-300 uppercase">Parish journal · Google Sheets</p>
+              <h2 id="journal-connection-title" class="mt-1 text-[1.3rem] !text-vellum-50">Your stories, kept together.</h2>
+              <p class="mt-2 max-w-2xl text-[.88rem] leading-relaxed text-vellum-200/68">Keep the parish journal in a familiar spreadsheet. Each website build reads the published sheet and refreshes the cards automatically.</p>
+            </div>
+            <span class:list={['journal-connection-status', journalSource === 'google-sheets' ? 'is-live' : sheetConfigured ? 'is-warning' : '']}>
+              <i aria-hidden="true"></i>{journalSource === 'google-sheets' ? 'Connected' : sheetConfigured ? 'Sheet unavailable' : 'Ready to connect'}
+            </span>
+          </div>
+          <div class="journal-connection-bottom">
+            <p><strong>Connection</strong><span>{journalSource === 'google-sheets' ? 'Published Google Sheets CSV · synced at build time' : sheetConfigured ? 'Could not read the published sheet; check its CSV link' : 'Add the published CSV link to PARISH_JOURNAL_SHEET_CSV_URL when ready'}</span></p>
+            <p><strong>Sheet columns</strong><span>Publish · Date · Amharic title · English title · summaries · image · Facebook link · Pinned</span></p>
+            <p><strong>Publishing</strong><span>Only rows checked for Publish in Google Sheets appear on the public site after the next build.</span></p>
+          </div>
+        </section>
+
         <div class="mt-8 grid gap-6 xl:grid-cols-[1.25fr_.75fr]">
           <section class="border border-black/8 bg-white">
             <header class="flex items-center justify-between gap-4 border-b border-black/8 px-5 py-4 sm:px-6">
@@ -163,17 +191,25 @@ const navItems = [
               </div>
               <button type="button" data-admin-nav="editor" class="font-ui text-[.62rem] tracking-[.12em] text-madder-800 uppercase">Manage →</button>
             </header>
-            <div class="grid grid-cols-[4.5rem_1fr] gap-4 p-5 sm:grid-cols-[5.5rem_1fr_auto] sm:items-center sm:px-6">
-              <img src={u('/pics/running.jpg')} alt="Annual parish run" class="aspect-square h-full w-full object-cover" />
-              <div class="min-w-0">
-                <p class="geez truncate text-[1rem] font-medium text-madder-900">{latestTitleAmharic}</p>
-                <p class="mt-0.5 truncate font-ui text-[.72rem] tracking-[.04em] text-ink-700">{latestTitleEnglish}</p>
-                <p class="mt-2 font-ui text-[.58rem] tracking-[.12em] text-ink-400 uppercase">News · {latestDateLabel}</p>
+            {(latestTitleAmharic || latestTitleEnglish) ? (
+              <div class="grid grid-cols-[4.5rem_1fr] gap-4 p-5 sm:grid-cols-[5.5rem_1fr_auto] sm:items-center sm:px-6">
+                {latestImage?.startsWith('https://drive.usercontent.google.com/') ? (
+                  <Image src={latestImage} alt={latestTitleEnglish || latestTitleAmharic} width={160} height={160} class="aspect-square h-full w-full object-cover" />
+                ) : (
+                  <img src={u(latestImage ?? '/images/parish/church/hero-church.png')} alt={latestTitleEnglish || latestTitleAmharic} class="aspect-square h-full w-full object-cover" />
+                )}
+                <div class="min-w-0">
+                  {latestTitleAmharic && <p lang="am" class="geez truncate text-[1rem] font-medium text-madder-900">{latestTitleAmharic}</p>}
+                  {latestTitleEnglish && <p lang="en" class="mt-0.5 truncate font-ui text-[.72rem] tracking-[.04em] text-ink-700">{latestTitleEnglish}</p>}
+                  <p class="mt-2 font-ui text-[.58rem] tracking-[.12em] text-ink-400 uppercase">News · {latestDateLabel}</p>
+                </div>
+                <span class="col-start-2 inline-flex w-fit items-center gap-1.5 bg-malachite-700/8 px-2.5 py-1 font-ui text-[.58rem] tracking-[.1em] text-malachite-800 uppercase sm:col-start-auto">
+                  <span class="h-1.5 w-1.5 rounded-full bg-malachite-600"></span> Published
+                </span>
               </div>
-              <span class="col-start-2 inline-flex w-fit items-center gap-1.5 bg-malachite-700/8 px-2.5 py-1 font-ui text-[.58rem] tracking-[.1em] text-malachite-800 uppercase sm:col-start-auto">
-                <span class="h-1.5 w-1.5 rounded-full bg-malachite-600"></span> Published
-              </span>
-            </div>
+            ) : (
+              <p class="p-5 font-ui text-[.84rem] text-ink-500 sm:px-6">No published Google Sheets posts are available.</p>
+            )}
           </section>
 
           <section class="border border-black/8 bg-lapis-950 p-6 text-vellum-100 sm:p-7">
@@ -282,7 +318,7 @@ const navItems = [
               <p class="admin-label">Post preview</p>
               <div class="mt-4 overflow-hidden border border-black/8 bg-vellum-50">
                 <div class="relative aspect-[16/10] bg-lapis-950">
-                  <img data-preview-image src={u('/pics/running.jpg')} alt="" class="h-full w-full object-cover opacity-80" />
+                  <img data-preview-image src={u('/images/parish/church/hero-church.png')} alt="" class="h-full w-full object-cover opacity-80" />
                   <span data-preview-kind class="absolute top-3 left-3 bg-madder-800 px-2.5 py-1 font-ui text-[.56rem] tracking-[.12em] text-vellum-50 uppercase">News</span>
                 </div>
                 <div class="p-5">
@@ -296,13 +332,12 @@ const navItems = [
             <section class="border border-black/8 bg-white p-5">
               <p class="admin-label">Publishing</p>
               <p class="mt-3 text-[.85rem] leading-relaxed text-ink-500">
-                Drafts remain private. Published posts appear on the public site after the content API triggers a rebuild.
+                The public parish journal publishes from Google Sheets. Drafts saved here stay in this workspace.
               </p>
               <div class="mt-5 grid gap-2">
                 <button type="submit" data-submit-intent="draft" class="border border-lapis-900/20 bg-white px-4 py-3 font-ui text-[.67rem] tracking-[.12em] text-lapis-950 uppercase hover:bg-lapis-950/[.04]">Save draft</button>
-                <button type="submit" data-submit-intent="published" disabled={!adminApiConfigured} class="bg-madder-800 px-4 py-3 font-ui text-[.67rem] tracking-[.12em] text-vellum-50 uppercase hover:bg-madder-900 disabled:cursor-not-allowed disabled:bg-ink-300 disabled:text-white/75">Publish to website</button>
               </div>
-              {!adminApiConfigured && <p class="mt-3 text-center font-ui text-[.58rem] leading-relaxed tracking-[.08em] text-gold-800 uppercase">Publishing unlocks when the API is connected</p>}
+              <p class="mt-3 text-center font-ui text-[.58rem] leading-relaxed tracking-[.08em] text-gold-800 uppercase">Check Publish in Google Sheets to show a post on the website</p>
             </section>
           </aside>
         </form>
@@ -317,12 +352,12 @@ const navItems = [
         </div>
         <div class="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {[
-            ['/pics/running.jpg', 'Annual parish run'],
-            ['/pics/running2.jpg', 'Community at the starting line'],
-            ['/pics/church1.png', 'Hamere Noah Kidane Mihret Church'],
-            ['/pics/inside church.jpg', 'Inside the sanctuary'],
-            ['/pics/church-father-together.jpg', 'Parish clergy together'],
-            ['/pics/kidane_meheret-new.jpg', 'Kidane Mihret icon'],
+            ['/images/parish/community/running.jpg', 'Annual parish run'],
+            ['/images/parish/community/running2.jpg', 'Community at the starting line'],
+            ['/images/parish/church/church1.png', 'Hamere Noah Kidane Mihret Church'],
+            ['/images/parish/church/inside church.jpg', 'Inside the sanctuary'],
+            ['/images/parish/clergy/church-father-together.jpg', 'Parish clergy together'],
+            ['/images/parish/decorative/kidane_meheret-new.jpg', 'Kidane Mihret icon'],
           ].map(([src, label]) => (
             <figure class="group overflow-hidden border border-black/8 bg-white p-2">
               <div class="overflow-hidden bg-lapis-950">
@@ -372,6 +407,21 @@ const navItems = [
   .admin-field.geez { font-family: var(--font-geez); }
   .admin-field:focus { border-color: var(--color-gold-700); box-shadow: 0 0 0 3px rgba(192,145,46,.12); background: white; }
   [data-admin-nav][aria-current='page'] { border-color: rgba(227,190,99,.28); background: rgba(255,255,255,.07); color: var(--color-vellum-50); }
+  .journal-connection { overflow: hidden; border: 1px solid rgba(227,190,99,.22); background: linear-gradient(115deg, #172c3a 0%, #10212e 55%, #182d37 100%); color: var(--color-vellum-100); box-shadow: 0 16px 38px -28px rgba(20,16,12,.55); }
+  .journal-connection-top { display: flex; align-items: center; gap: 16px; padding: 22px 24px; }
+  .journal-connection-icon { display: grid; width: 48px; height: 48px; flex: 0 0 48px; place-items: center; border: 1px solid rgba(227,190,99,.36); color: var(--color-gold-300); }
+  .journal-connection-icon svg { width: 26px; height: 26px; }
+  .journal-connection-status { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 8px; border: 1px solid rgba(227,190,99,.3); padding: 8px 11px; color: var(--color-gold-200); font: 600 .56rem/1.3 var(--font-ui); letter-spacing: .12em; text-transform: uppercase; }
+  .journal-connection-status i { width: 6px; height: 6px; border-radius: 50%; background: var(--color-gold-400); }
+  .journal-connection-status.is-live { border-color: rgba(166,204,168,.3); color: #c5dfc5; }
+  .journal-connection-status.is-live i { background: #a6cca8; }
+  .journal-connection-status.is-warning { border-color: rgba(221,133,107,.35); color: #efb39c; }
+  .journal-connection-status.is-warning i { background: #df856b; }
+  .journal-connection-bottom { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); border-top: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.025); }
+  .journal-connection-bottom p { display: grid; gap: 6px; margin: 0; padding: 17px 22px; color: rgba(250,245,230,.62); font: 400 .75rem/1.55 var(--font-ui); }
+  .journal-connection-bottom p + p { border-left: 1px solid rgba(255,255,255,.1); }
+  .journal-connection-bottom strong { color: var(--color-gold-300); font: 600 .57rem/1.4 var(--font-ui); letter-spacing: .13em; text-transform: uppercase; }
+  @media (max-width: 760px) { .journal-connection-top { align-items: flex-start; flex-wrap: wrap; padding: 19px; } .journal-connection-status { margin-left: 64px; } .journal-connection-bottom { grid-template-columns: 1fr; } .journal-connection-bottom p + p { border-top: 1px solid rgba(255,255,255,.1); border-left: 0; } .journal-connection-bottom p { padding: 14px 19px; } }
 </style>
 
 <script>
@@ -514,7 +564,7 @@ const navItems = [
     form?.reset();
     if (photoList) photoList.innerHTML = '';
     const preview = document.querySelector<HTMLImageElement>('[data-preview-image]');
-    if (preview) preview.src = `${import.meta.env.BASE_URL}pics/running.jpg`;
+    if (preview) preview.src = `${import.meta.env.BASE_URL}pics/hero-church.png`;
     updatePreview();
   });
 
