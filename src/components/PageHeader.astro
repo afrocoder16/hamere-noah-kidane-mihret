@@ -10,8 +10,10 @@ interface Props {
   image?: string;
   imageAlt?: string;
   position?: string;
+  /** what closes the header: the vine strip (default), a single cross, or nothing */
+  closing?: 'vine' | 'cross' | 'none';
 }
-const { eyebrow, geez, title, lede, image, imageAlt = '', position = 'center' } = Astro.props;
+const { eyebrow, geez, title, lede, image, imageAlt = '', position = 'center', closing = 'vine' } = Astro.props;
 ---
 
 <header class="relative overflow-hidden bg-ink-950 text-vellum-200">
@@ -45,8 +47,14 @@ const { eyebrow, geez, title, lede, image, imageAlt = '', position = 'center' } 
 
   <div class="pointer-events-none absolute inset-x-0 bottom-0">
     <div class="h-px bg-gradient-to-r from-transparent via-gold-500/50 to-transparent"></div>
-    <div class="opacity-50">
-      <Harag variant="vine" repeat={24} height={26} mono color="var(--color-gold-500)" />
-    </div>
+    {closing === 'cross' ? (
+      <div class="flex justify-center py-3 opacity-90">
+        <MeskelCross size={34} stroke="var(--color-gold-400)" accent="var(--color-madder-500)" class="shrink-0" />
+      </div>
+    ) : closing === 'none' ? null : (
+      <div class="opacity-50">
+        <Harag variant="vine" repeat={24} height={26} mono color="var(--color-gold-500)" />
+      </div>
+    )}
   </div>
 </header>

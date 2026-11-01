@@ -26,18 +26,21 @@ const journal = await loadParishJournal();
         alt=""
         width="1536"
         height="1024"
-        class="h-full w-full scale-105 object-cover object-center opacity-[.62]"
+        class="h-full w-full scale-105 object-cover object-center"
         fetchpriority="high"
       />
     </picture>
-    <div class="absolute inset-0 bg-[radial-gradient(ellipse_60%_55%_at_50%_45%,transparent,rgba(20,16,12,.8)_78%)]"></div>
-    <div class="absolute inset-0 bg-gradient-to-b from-ink-950/80 via-ink-950/38 to-ink-950/94"></div>
+    <div class="absolute inset-0 bg-[radial-gradient(ellipse_70%_60%_at_50%_45%,transparent,rgba(20,16,12,.45)_85%)]"></div>
+    <div class="absolute inset-0 bg-gradient-to-b from-ink-950/55 via-transparent to-ink-950/75"></div>
 
     <!-- the gold rule that frames a manuscript page -->
     <div class="pointer-events-none absolute inset-5 border border-gold-600/22 sm:inset-8"></div>
     <div class="pointer-events-none absolute inset-[26px] border border-gold-600/12 sm:inset-[42px]"></div>
 
-    <div class="relative mx-auto max-w-3xl px-6 py-24 text-center">
+    <!-- soft scrim behind the text only, so the painting stays bright -->
+    <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_45%_38%_at_50%_58%,rgba(10,8,6,.6),transparent)]"></div>
+
+    <div class="relative mx-auto max-w-3xl px-6 py-24 text-center [text-shadow:0_2px_14px_rgba(10,8,6,.85)]">
       <div class="flex justify-center" data-reveal>
         <MeskelCross
           size={132}
@@ -62,25 +65,6 @@ const journal = await loadParishJournal();
          data-reveal style="--reveal-delay:320ms">
         Hamere Noah Kidane Mihret
       </p>
-
-      <p class="mx-auto mt-7 max-w-xl text-[1.06rem] leading-relaxed text-vellum-200/72"
-         data-reveal style="--reveal-delay:420ms">
-        The Ark that carried Noah through the flood, and the Covenant of Mercy given to
-        Our Lady — the two names this parish in {PARISH.city} was given, and the two
-        things it is here to do.
-      </p>
-
-      <div class="mt-10 flex flex-wrap items-center justify-center gap-4"
-           data-reveal style="--reveal-delay:520ms">
-        <a href={u('/services')}
-           class="border border-gold-500 bg-gold-500 px-7 py-3.5 font-ui text-[.8rem] tracking-[.14em] text-ink-950 uppercase transition-colors duration-300 hover:bg-gold-400 hover:border-gold-400">
-          Service Times
-        </a>
-        <a href={u('/visit')}
-           class="border border-vellum-200/35 px-7 py-3.5 font-ui text-[.8rem] tracking-[.14em] text-vellum-100 uppercase transition-colors duration-300 hover:border-gold-400 hover:text-gold-300">
-          Plan a Visit
-        </a>
-      </div>
 
       <p class="mt-9 font-ui text-[.78rem] tracking-[.05em] text-vellum-200/58"
          data-reveal style="--reveal-delay:620ms">

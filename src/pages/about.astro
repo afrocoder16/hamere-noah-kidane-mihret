@@ -105,6 +105,7 @@ const CLERGY = [
     lede="An Ethiopian Orthodox Tewahedo parish serving the faithful in Sioux Falls, South Dakota."
     image={u('/images/heritage/bete-giyorgis.jpg')}
     imageAlt=""
+    closing="cross"
   />
 
   <!-- ══════════ opening ══════════ -->
@@ -283,7 +284,7 @@ const CLERGY = [
     </ol>
   </section>
 
-  <Divider />
+  <Divider bands={false} />
 
   <!-- ══════════ tewahedo ══════════ -->
   <section class="relative overflow-hidden border-y border-[var(--rule-gold)] bg-vellum-50">
@@ -309,15 +310,9 @@ const CLERGY = [
         </header>
 
         <div class="relative border-l-2 border-madder-800 pl-6 sm:pl-9" data-reveal style="--reveal-delay:120ms">
-          <p class="text-[1.08rem] leading-[1.85] text-ink-700">
-            Tewahedo is a Ge’ez word meaning “being made one.” It confesses that in the one
-            incarnate Lord Jesus Christ, divinity and humanity are united without mixture,
-            confusion, division, or separation. He is fully God and fully human, one Lord and
-            Saviour.
-          </p>
           <a
             href={u('/faith')}
-            class="group mt-7 inline-flex items-center gap-3 font-ui text-[.76rem] tracking-[.14em] text-madder-800 uppercase"
+            class="group inline-flex items-center gap-3 font-ui text-[.76rem] tracking-[.14em] text-madder-800 uppercase"
           >
             What we believe
             <span class="inline-block transition-transform duration-300 group-hover:translate-x-1.5">→</span>
