@@ -157,7 +157,7 @@ const RECORDS = [
                     class="mt-2 w-full border border-[var(--rule)] bg-vellum-50/70 px-3.5 py-2.5 font-serif text-[1rem] text-ink-800 transition-colors placeholder:text-ink-500/60 focus:border-gold-600"></textarea>
         </div>
 
-        <button type="submit"
+        <button type="submit" disabled
                 class="mt-7 w-full border border-madder-800 bg-madder-800 px-8 py-3.5 font-ui text-[.8rem] tracking-[.14em] text-vellum-50 uppercase transition-colors duration-300 hover:bg-madder-900 sm:w-auto">
           Send to the office
         </button>
@@ -188,4 +188,7 @@ const RECORDS = [
       'stored. Please ring the parish office instead.';
     msg.scrollIntoView({ behavior: 'smooth', block: 'center' });
   });
+  // Disabled in the markup so that, without this script, nothing typed can be
+  // submitted into the page address.
+  form?.querySelector<HTMLButtonElement>('button[type="submit"]')?.removeAttribute('disabled');
 </script>

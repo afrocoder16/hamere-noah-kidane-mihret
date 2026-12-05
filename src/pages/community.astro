@@ -78,7 +78,7 @@ const CARE = [
             <label><input type="checkbox" name="interest" value="service" /><span>Hands-on service</span></label>
           </fieldset>
           <label class="full-field">A little more, if you like<textarea name="note" rows="3" placeholder="An idea, a question, or something you would love to learn…"></textarea></label>
-          <div class="form-actions"><button type="submit">Open the conversation <span aria-hidden="true">↗</span></button><span class="form-safe">A note for the parish office · UI preview</span></div>
+          <div class="form-actions"><button type="submit" disabled>Open the conversation <span aria-hidden="true">↗</span></button><span class="form-safe">A note for the parish office · Preview</span></div>
           <p class="form-status" data-community-status role="status">This form is a visual preview. It does not send or store your information yet.</p>
         </form>
       </div>
@@ -101,7 +101,7 @@ const CARE = [
           <option value="">Choose a starting point</option><option>Baptism</option><option>Matrimony</option><option>Bereavement</option><option>Confession or spiritual counsel</option><option>Something else</option>
         </select></label>
         <label class="full-field">What would be helpful for us to know?<textarea name="message" rows="4" placeholder="Share only what feels comfortable. This preview does not send your note."></textarea></label>
-        <div class="form-actions"><button type="submit">Request a conversation <span aria-hidden="true">↗</span></button><span class="form-safe">Your note stays on this screen</span></div>
+        <div class="form-actions"><button type="submit" disabled>Request a conversation <span aria-hidden="true">↗</span></button><span class="form-safe">Your note stays on this screen</span></div>
         <p class="form-status" data-community-status role="status">This form is a visual preview. It does not send or store your information yet.</p>
       </form>
     </section>
@@ -117,6 +117,9 @@ const CARE = [
       const status = form.querySelector<HTMLElement>('[data-community-status]');
       if (status) status.textContent = 'Not sent. This form is a design preview and has no destination yet. Please call the parish office if you need to reach someone now.';
     });
+    // Disabled in the markup so that, without this script, nothing typed can
+    // be submitted into the page address.
+    form.querySelector<HTMLButtonElement>('button[type="submit"]')?.removeAttribute('disabled');
   });
 </script>
 

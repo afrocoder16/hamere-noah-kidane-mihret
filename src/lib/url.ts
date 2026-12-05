@@ -15,3 +15,12 @@ export function u(path: string): string {
   if (!path.startsWith('/')) return path;      // external, mailto:, tel:, #anchor
   return BASE + path;
 }
+
+/**
+ * The reverse of u(), for comparing the current page with a hand-written link:
+ * drops the base path and any trailing slash from a request pathname.
+ */
+export function stripBase(pathname: string): string {
+  const underBase = BASE !== '' && (pathname === BASE || pathname.startsWith(`${BASE}/`));
+  return (underBase ? pathname.slice(BASE.length) : pathname).replace(/\/+$/, '') || '/';
+}

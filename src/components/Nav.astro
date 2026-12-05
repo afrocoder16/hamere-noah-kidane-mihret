@@ -1,6 +1,6 @@
 ---
 import { PARISH } from '../lib/parish';
-import { u } from '../lib/url';
+import { stripBase, u } from '../lib/url';
 
 interface Props {
   /** the page opens on a dark hero, so the bar must read light until it scrolls */
@@ -8,7 +8,7 @@ interface Props {
 }
 const { overHero = false } = Astro.props;
 
-const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const path = stripBase(Astro.url.pathname);
 interface NavLink {
   href: string;
   en: string;
@@ -269,11 +269,21 @@ const isLinkActive = (link: NavLink) =>
 </style>
 
 <script>
-  const btn = document.querySelector('[data-menu-btn]');
-  const menu = document.querySelector('[data-menu]') as HTMLElement | null;
-  btn?.addEventListener('click', () => {
-    const open = btn.getAttribute('aria-expanded') === 'true';
-    btn.setAttribute('aria-expanded', String(!open));
-    if (menu) menu.hidden = open;
+  const btn = document.querySelector<HTMLButtonElement>('[data-menu-btn]');
+  const menu = document.querySelector<HTMLElement>('[data-menu]');
+
+  const setMenu = (open: boolean) => {
+    btn?.setAttribute('aria-expanded', String(open));
+    if (menu) menu.hidden = !open;
+  };
+
+  btn?.addEventListener('click', () => setMenu(btn.getAttribute('aria-expanded') !== 'true'));
+  menu?.addEventListener('click', (event) => {
+    if ((event.target as Element).closest('a')) setMenu(false);
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || !menu || menu.hidden) return;
+    setMenu(false);
+    btn?.focus();
   });
 </script>

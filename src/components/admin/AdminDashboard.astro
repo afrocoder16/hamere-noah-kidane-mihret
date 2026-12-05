@@ -194,9 +194,9 @@ const navItems = [
             {(latestTitleAmharic || latestTitleEnglish) ? (
               <div class="grid grid-cols-[4.5rem_1fr] gap-4 p-5 sm:grid-cols-[5.5rem_1fr_auto] sm:items-center sm:px-6">
                 {latestImage?.startsWith('https://drive.usercontent.google.com/') ? (
-                  <Image src={latestImage} alt={latestTitleEnglish || latestTitleAmharic} width={160} height={160} class="aspect-square h-full w-full object-cover" />
+                  <Image src={latestImage} alt={latestTitleEnglish || latestTitleAmharic || ''} width={160} height={160} class="aspect-square h-full w-full object-cover" />
                 ) : (
-                  <img src={u(latestImage ?? '/images/parish/church/hero-church.png')} alt={latestTitleEnglish || latestTitleAmharic} class="aspect-square h-full w-full object-cover" />
+                  <img src={u(latestImage ?? '/images/parish/church/hero-church.webp')} alt={latestTitleEnglish || latestTitleAmharic} class="aspect-square h-full w-full object-cover" />
                 )}
                 <div class="min-w-0">
                   {latestTitleAmharic && <p lang="am" class="geez truncate text-[1rem] font-medium text-madder-900">{latestTitleAmharic}</p>}
@@ -257,7 +257,7 @@ const navItems = [
                 </label>
                 <label class="block">
                   <span class="admin-label">Publication date</span>
-                  <input name="publicationDate" type="date" class="admin-field" value="2026-09-10" required />
+                  <input name="publicationDate" type="date" class="admin-field" required />
                 </label>
                 <label class="block sm:col-span-2">
                   <span class="admin-label">Amharic title · የአማርኛ ርዕስ</span>
@@ -293,7 +293,7 @@ const navItems = [
                 </div>
                 <span class="font-ui text-[.58rem] tracking-[.12em] text-ink-400 uppercase">Up to 12 images</span>
               </div>
-              <label class="mt-5 grid cursor-pointer place-items-center border border-dashed border-lapis-700/30 bg-lapis-950/[.025] px-6 py-10 text-center transition hover:border-gold-700/55 hover:bg-gold-300/10">
+              <label data-drop-zone class="mt-5 grid cursor-pointer place-items-center border border-dashed border-lapis-700/30 bg-lapis-950/[.025] px-6 py-10 text-center transition hover:border-gold-700/55 hover:bg-gold-300/10">
                 <span class="grid h-11 w-11 place-items-center rounded-full bg-lapis-950 text-xl text-gold-300" aria-hidden="true">+</span>
                 <span class="mt-3 font-ui text-[.75rem] font-medium text-lapis-950">Choose photographs</span>
                 <span class="mt-1 text-[.82rem] text-ink-500">or drag them here</span>
@@ -318,7 +318,7 @@ const navItems = [
               <p class="admin-label">Post preview</p>
               <div class="mt-4 overflow-hidden border border-black/8 bg-vellum-50">
                 <div class="relative aspect-[16/10] bg-lapis-950">
-                  <img data-preview-image src={u('/images/parish/church/hero-church.png')} alt="" class="h-full w-full object-cover opacity-80" />
+                  <img data-preview-image src={u('/images/parish/church/hero-church.webp')} alt="" class="h-full w-full object-cover opacity-80" />
                   <span data-preview-kind class="absolute top-3 left-3 bg-madder-800 px-2.5 py-1 font-ui text-[.56rem] tracking-[.12em] text-vellum-50 uppercase">News</span>
                 </div>
                 <div class="p-5">
@@ -339,6 +339,14 @@ const navItems = [
               </div>
               <p class="mt-3 text-center font-ui text-[.58rem] leading-relaxed tracking-[.08em] text-gold-800 uppercase">Check Publish in Google Sheets to show a post on the website</p>
             </section>
+
+            {!adminApiConfigured && (
+              <section class="border border-black/8 bg-white p-5">
+                <p class="admin-label">Browser drafts</p>
+                <p data-draft-empty class="mt-3 text-[.85rem] leading-relaxed text-ink-500">No drafts are saved in this browser yet.</p>
+                <ul data-draft-list class="mt-3 max-h-80 divide-y divide-black/8 overflow-y-auto"></ul>
+              </section>
+            )}
           </aside>
         </form>
       </section>
@@ -354,10 +362,10 @@ const navItems = [
           {[
             ['/images/parish/community/running.jpg', 'Annual parish run'],
             ['/images/parish/community/running2.jpg', 'Community at the starting line'],
-            ['/images/parish/church/church1.png', 'Hamere Noah Kidane Mihret Church'],
+            ['/images/parish/church/church1.webp', 'Hamere Noah Kidane Mihret Church'],
             ['/images/parish/church/inside church.jpg', 'Inside the sanctuary'],
             ['/images/parish/clergy/church-father-together.jpg', 'Parish clergy together'],
-            ['/images/parish/decorative/kidane_meheret-new.jpg', 'Kidane Mihret icon'],
+            ['/images/parish/decorative/kidane_meheret-new.webp', 'Kidane Mihret icon'],
           ].map(([src, label]) => (
             <figure class="group overflow-hidden border border-black/8 bg-white p-2">
               <div class="overflow-hidden bg-lapis-950">
@@ -434,6 +442,20 @@ const navItems = [
     uploadAdminMedia,
   } from '../../lib/admin/client';
   import type { AdminContentInput, AdminContentKind, AdminContentStatus } from '../../lib/admin/types';
+  import { u } from '../../lib/url';
+
+  type Draft = AdminContentInput & {
+    id: string;
+    status: 'draft';
+    savedAt: string;
+    photoNames: string[];
+    mediaAltEnglish?: string;
+    mediaAltAmharic?: string;
+  };
+
+  const MAX_DRAFTS = 30;
+  const MAX_PHOTOS = 12;
+  const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
   const DRAFT_STORAGE_KEY = 'hamere-noah.admin-drafts.v1';
   const sections = [...document.querySelectorAll<HTMLElement>('[data-admin-view]')];
@@ -443,6 +465,13 @@ const navItems = [
   const photoInput = document.querySelector<HTMLInputElement>('[data-photo-input]');
   const photoList = document.querySelector<HTMLElement>('[data-photo-list]');
   const draftCount = document.querySelector<HTMLElement>('[data-draft-count]');
+  const draftList = document.querySelector<HTMLElement>('[data-draft-list]');
+  const draftEmpty = document.querySelector<HTMLElement>('[data-draft-empty]');
+  const dropZone = document.querySelector<HTMLElement>('[data-drop-zone]');
+  const previewImage = document.querySelector<HTMLImageElement>('[data-preview-image]');
+  const defaultPreview = previewImage?.getAttribute('src') ?? '';
+  let editingDraftId: string | null = null;
+  let photoUrls: string[] = [];
   let toastTimer = 0;
 
   const today = document.querySelector<HTMLElement>('[data-today]');
@@ -457,7 +486,7 @@ const navItems = [
   if (adminApiConfigured) {
     getAdminSession().catch((error) => {
       if (error instanceof AdminApiError && error.status === 401) {
-        window.location.assign(`${import.meta.env.BASE_URL}admin/login`);
+        window.location.assign(u('/admin/login'));
         return;
       }
       showToast('The admin service could not be reached. Your browser drafts are still available.', true);
@@ -489,6 +518,8 @@ const navItems = [
   document.querySelectorAll<HTMLButtonElement>('[data-open-editor]').forEach((button) => {
     button.addEventListener('click', () => {
       setView('editor');
+      // "New post" must not overwrite the draft that happens to be open.
+      if (editingDraftId) resetEditor();
       const kind = form?.elements.namedItem('kind');
       if (kind instanceof HTMLSelectElement) kind.value = button.dataset.openEditor ?? 'news';
       updatePreview();
@@ -500,21 +531,130 @@ const navItems = [
     try {
       await deleteAdminSession();
     } finally {
-      window.location.assign(`${import.meta.env.BASE_URL}admin/login`);
+      window.location.assign(u('/admin/login'));
     }
   });
 
-  function getDrafts(): unknown[] {
+  function getDrafts(): Draft[] {
     try {
       const parsed = JSON.parse(localStorage.getItem(DRAFT_STORAGE_KEY) ?? '[]');
-      return Array.isArray(parsed) ? parsed : [];
+      return Array.isArray(parsed) ? parsed.filter((item): item is Draft => Boolean(item?.id)) : [];
     } catch {
       return [];
     }
   }
 
-  function refreshDraftCount() {
-    if (draftCount) draftCount.textContent = String(getDrafts().length);
+  function storeDrafts(drafts: Draft[]) {
+    localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(drafts));
+    refreshDrafts();
+  }
+
+  function draftButton(label: string, className: string, onClick: () => void) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = `font-ui text-[.62rem] tracking-[.1em] uppercase ${className}`;
+    button.textContent = label;
+    button.addEventListener('click', onClick);
+    return button;
+  }
+
+  function refreshDrafts() {
+    const drafts = getDrafts();
+    if (draftCount) draftCount.textContent = String(drafts.length);
+    if (draftEmpty) draftEmpty.hidden = drafts.length > 0;
+    draftList?.replaceChildren(...drafts.map((draft) => {
+      const item = document.createElement('li');
+      item.className = 'flex items-center gap-3 py-3';
+      const text = document.createElement('div');
+      text.className = 'min-w-0 flex-1';
+      const title = document.createElement('p');
+      title.className = 'truncate text-[.9rem] text-ink-800';
+      title.textContent = draft.titleEnglish || draft.titleAmharic || 'Untitled draft';
+      const saved = document.createElement('p');
+      saved.className = 'font-ui text-[.62rem] text-ink-500';
+      saved.textContent = `Saved ${new Date(draft.savedAt).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}`;
+      text.append(title, saved);
+      item.append(
+        text,
+        draftButton('Open', 'text-madder-800', () => openDraft(draft)),
+        draftButton('Delete', 'text-ink-500', () => {
+          if (!window.confirm(`Delete the draft "${title.textContent}"?`)) return;
+          if (editingDraftId === draft.id) editingDraftId = null;
+          storeDrafts(getDrafts().filter((other) => other.id !== draft.id));
+        }),
+      );
+      return item;
+    }));
+  }
+
+  function setFormDate() {
+    const input = form?.elements.namedItem('publicationDate');
+    if (!(input instanceof HTMLInputElement)) return;
+    const now = new Date();
+    const pad = (value: number) => String(value).padStart(2, '0');
+    // As the default value, today also survives form.reset().
+    input.defaultValue = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+  }
+
+  function showPhotos(note = '') {
+    const files = [...(photoInput?.files ?? [])];
+    photoUrls.forEach((url) => URL.revokeObjectURL(url));
+    photoUrls = files.map((file) => URL.createObjectURL(file));
+    const items = files.map((file, index) => {
+      const item = document.createElement('div');
+      item.className = 'flex min-w-0 items-center gap-3 border border-black/8 bg-[#fcfcfa] p-2.5';
+      const preview = document.createElement('img');
+      preview.className = 'h-10 w-10 shrink-0 object-cover';
+      preview.src = photoUrls[index];
+      preview.alt = '';
+      const name = document.createElement('span');
+      name.className = 'min-w-0 truncate font-ui text-[.68rem] text-ink-700';
+      name.textContent = file.name;
+      item.append(preview, name);
+      return item;
+    });
+    if (note) {
+      const line = document.createElement('p');
+      line.className = 'text-[.82rem] text-ink-500 sm:col-span-2';
+      line.textContent = note;
+      items.push(line);
+    }
+    photoList?.replaceChildren(...items);
+    if (previewImage) previewImage.src = photoUrls[0] ?? defaultPreview;
+  }
+
+  function choosePhotos(files: File[]) {
+    if (!photoInput) return;
+    const images = files.filter((file) => PHOTO_TYPES.includes(file.type));
+    const chosen = new DataTransfer();
+    images.slice(0, MAX_PHOTOS).forEach((file) => chosen.items.add(file));
+    photoInput.files = chosen.files;
+    showPhotos();
+    if (images.length < files.length) showToast('Only JPEG, PNG, and WebP images can be added.', true);
+    else if (images.length > MAX_PHOTOS) showToast(`The first ${MAX_PHOTOS} photographs were kept.`, true);
+  }
+
+  function resetEditor() {
+    editingDraftId = null;
+    form?.reset();
+    showPhotos();
+    updatePreview();
+  }
+
+  function openDraft(draft: Draft) {
+    if (!form) return;
+    resetEditor();
+    editingDraftId = draft.id;
+    const names = ['kind', 'publicationDate', 'titleAmharic', 'titleEnglish', 'eventDate', 'bodyAmharic', 'bodyEnglish', 'mediaAltEnglish', 'mediaAltAmharic'] as const;
+    for (const name of names) {
+      const field = form.elements.namedItem(name);
+      if (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement || field instanceof HTMLSelectElement) {
+        field.value = draft[name] ?? '';
+      }
+    }
+    showPhotos(draft.photoNames?.length ? `Photos are not kept in the browser. Choose them again: ${draft.photoNames.join(', ')}` : '');
+    updatePreview();
+    setView('editor');
   }
 
   function updatePreview() {
@@ -537,36 +677,14 @@ const navItems = [
 
   form?.addEventListener('input', updatePreview);
 
-  photoInput?.addEventListener('change', () => {
-    const files = [...(photoInput.files ?? [])].slice(0, 12);
-    if (photoList) {
-      photoList.innerHTML = '';
-      for (const file of files) {
-        const item = document.createElement('div');
-        item.className = 'flex min-w-0 items-center gap-3 border border-black/8 bg-[#fcfcfa] p-2.5';
-        const preview = document.createElement('img');
-        preview.className = 'h-10 w-10 shrink-0 object-cover';
-        preview.src = URL.createObjectURL(file);
-        preview.alt = '';
-        const name = document.createElement('span');
-        name.className = 'min-w-0 truncate font-ui text-[.68rem] text-ink-700';
-        name.textContent = file.name;
-        item.append(preview, name);
-        photoList.append(item);
-      }
-    }
-    const first = files[0];
-    const preview = document.querySelector<HTMLImageElement>('[data-preview-image]');
-    if (first && preview) preview.src = URL.createObjectURL(first);
+  photoInput?.addEventListener('change', () => choosePhotos([...(photoInput.files ?? [])]));
+  dropZone?.addEventListener('dragover', (event) => event.preventDefault());
+  dropZone?.addEventListener('drop', (event) => {
+    event.preventDefault();
+    choosePhotos([...(event.dataTransfer?.files ?? [])]);
   });
 
-  document.querySelector<HTMLButtonElement>('[data-clear-editor]')?.addEventListener('click', () => {
-    form?.reset();
-    if (photoList) photoList.innerHTML = '';
-    const preview = document.querySelector<HTMLImageElement>('[data-preview-image]');
-    if (preview) preview.src = `${import.meta.env.BASE_URL}pics/hero-church.png`;
-    updatePreview();
-  });
+  document.querySelector<HTMLButtonElement>('[data-clear-editor]')?.addEventListener('click', resetEditor);
 
   form?.addEventListener('submit', async (event) => {
     event.preventDefault();
@@ -594,16 +712,21 @@ const navItems = [
       if (!adminApiConfigured) {
         if (status === 'published') throw new Error('Connect the Phase Two API before publishing.');
         const drafts = getDrafts();
-        drafts.unshift({
-          id: crypto.randomUUID(),
+        const open = drafts.find((draft) => draft.id === editingDraftId);
+        if (!open && drafts.length >= MAX_DRAFTS) throw new Error(`This browser already holds ${MAX_DRAFTS} drafts. Delete one before saving another.`);
+        const photoNames = [...(photoInput?.files ?? [])].map((file) => file.name);
+        const draft: Draft = {
           ...input,
+          id: open?.id ?? crypto.randomUUID(),
           status: 'draft',
           savedAt: new Date().toISOString(),
-          photoNames: [...(photoInput?.files ?? [])].map((file) => file.name),
-        });
-        localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(drafts.slice(0, 30)));
-        refreshDraftCount();
-        showToast('Draft saved safely in this browser. Photos will upload when the Phase Two API is connected.');
+          photoNames: photoNames.length ? photoNames : open?.photoNames ?? [],
+          mediaAltEnglish: String(values.get('mediaAltEnglish') ?? '').trim(),
+          mediaAltAmharic: String(values.get('mediaAltAmharic') ?? '').trim(),
+        };
+        storeDrafts([draft, ...drafts.filter((other) => other.id !== draft.id)]);
+        editingDraftId = draft.id;
+        showToast('Draft saved in this browser. Photos will upload when the Phase Two API is connected.');
       } else {
         const files = [...(photoInput?.files ?? [])];
         if (files.length) {
@@ -626,6 +749,7 @@ const navItems = [
     }
   });
 
-  refreshDraftCount();
+  setFormDate();
+  refreshDrafts();
   updatePreview();
 </script>

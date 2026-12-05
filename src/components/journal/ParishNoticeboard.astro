@@ -1,22 +1,28 @@
 ---
 import type { JournalUpdate } from '../../lib/parish-journal';
+import { u } from '../../lib/url';
 import ParishUpdateCard from './ParishUpdateCard.astro';
 
 interface Props {
   updates: JournalUpdate[];
+  /** the journal's own page: every post, under the page heading */
+  archive?: boolean;
 }
 
-const { updates } = Astro.props;
+const { updates, archive = false } = Astro.props;
+const HOME_LIMIT = 3;
+const shown = archive ? updates : updates.slice(0, HOME_LIMIT);
+const Heading = archive ? 'h1' : 'h2';
 ---
 
-{updates.length > 0 && (
+{(archive || updates.length > 0) && (
   <section id="parish-news" class="parish-announcements" aria-labelledby="parish-news-title">
     <div class="announcements-top-rule" aria-hidden="true"></div>
     <div class="announcements-inner">
       <header class="announcements-heading" data-reveal>
         <div class="journal-heading-copy">
           <p class="journal-kicker"><span></span> Parish life · Stories · Gatherings</p>
-          <h2 id="parish-news-title">Parish journal <span class="journal-divider" aria-hidden="true">·</span><span class="journal-geez geez">የደብሩ ዜና</span></h2>
+          <Heading id="parish-news-title">Parish journal <span class="journal-divider" aria-hidden="true">·</span><span class="journal-geez geez">የደብሩ ዜና</span></Heading>
           <p class="journal-intro">A living record of the people, worship, and moments that make our parish home.</p>
           <div class="announcements-heading-rule" aria-hidden="true"></div>
         </div>
@@ -26,17 +32,24 @@ const { updates } = Astro.props;
           </span>
           <span class="journal-note-label">The parish record</span>
           <span class="journal-note-value">Sioux Falls · South Dakota</span>
-          <span class="journal-source is-connected">
-            <i aria-hidden="true"></i>Google Sheets · synced
-          </span>
         </aside>
       </header>
 
-      <div class="announcement-grid">
-        {updates.slice(0, 3).map((update) => (
-          <ParishUpdateCard update={update} pinned={update.data.pinned} />
-        ))}
-      </div>
+      {shown.length > 0 ? (
+        <div class="announcement-grid">
+          {shown.map((update) => (
+            <ParishUpdateCard update={update} pinned={update.data.pinned} />
+          ))}
+        </div>
+      ) : (
+        <p class="journal-empty">No parish news has been posted yet.</p>
+      )}
+
+      {updates.length > shown.length && (
+        <p class="journal-all">
+          <a href={u('/journal')}><span>See all parish news</span> <span aria-hidden="true">→</span></a>
+        </p>
+      )}
     </div>
   </section>
 )}
@@ -87,7 +100,7 @@ const { updates } = Astro.props;
 
   .journal-kicker span { width: 27px; height: 1px; background: var(--color-gold-400); }
 
-  .announcements-heading h2 {
+  .announcements-heading :is(h1, h2) {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
@@ -101,8 +114,8 @@ const { updates } = Astro.props;
     line-height: 1.05;
   }
 
-  .announcements-heading h2 .journal-geez { color: var(--color-gold-300); font-size: .65em; font-weight: 400; letter-spacing: 0; }
-  .announcements-heading h2 .journal-divider { color: var(--color-gold-500); font-size: .72em; font-weight: 400; }
+  .announcements-heading :is(h1, h2) .journal-geez { color: var(--color-gold-300); font-size: .65em; font-weight: 400; letter-spacing: 0; }
+  .announcements-heading :is(h1, h2) .journal-divider { color: var(--color-gold-500); font-size: .72em; font-weight: 400; }
 
   .journal-intro { max-width: 39rem; margin: 17px 0 0; color: color-mix(in oklab, var(--color-vellum-200) 78%, transparent); font: 400 .98rem/1.7 var(--font-ui); }
 
@@ -128,9 +141,10 @@ const { updates } = Astro.props;
   .journal-note-mark svg { display: block; width: 100%; height: 100%; }
   .journal-note-label { color: var(--color-vellum-100); font: 500 .82rem/1.4 var(--font-serif); }
   .journal-note-value { color: color-mix(in oklab, var(--color-vellum-200) 58%, transparent); font: 500 .56rem/1.4 var(--font-ui); letter-spacing: .14em; text-transform: uppercase; }
-  .journal-source { display: inline-flex; align-items: center; gap: 7px; margin-top: 7px; color: var(--color-gold-300); font: 600 .54rem/1.4 var(--font-ui); letter-spacing: .13em; text-transform: uppercase; }
-  .journal-source i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
-  .journal-source.is-connected { color: #b8d4bc; }
+  .journal-empty { margin-top: 42px; color: color-mix(in oklab, var(--color-vellum-200) 78%, transparent); }
+  .journal-all { margin-top: 40px; text-align: center; }
+  .journal-all a { display: inline-flex; align-items: center; gap: 12px; border: 1px solid rgba(227, 190, 99, .55); padding: 13px 22px; color: var(--color-gold-300); font: 600 .72rem/1.4 var(--font-ui); letter-spacing: .14em; text-transform: uppercase; transition: background .2s, color .2s; }
+  .journal-all a:hover { background: var(--color-gold-400); color: var(--color-ink-950); }
 
   .announcement-grid {
     display: grid;
@@ -155,8 +169,8 @@ const { updates } = Astro.props;
   @media (max-width: 700px) {
     .announcements-heading { align-items: start; }
     .journal-note { display: none; }
-    .announcements-heading h2 { display: block; }
-    .announcements-heading h2 .journal-geez { display: block; margin-top: .35em; }
+    .announcements-heading :is(h1, h2) { display: block; }
+    .announcements-heading :is(h1, h2) .journal-geez { display: block; margin-top: .35em; }
     .journal-intro { font-size: .9rem; }
   }
 </style>

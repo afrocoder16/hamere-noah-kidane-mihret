@@ -44,7 +44,7 @@ const previewSummaries = flowingSummaries.map(({ lang, text }) => {
         height={540}
         style={`object-position:${photo.position ?? 'center center'}`}
         loading="lazy"
-        data-fallback-src={u('/images/parish/church/hero-church.png')}
+        data-fallback-src={u('/images/parish/church/hero-church.webp')}
       />
     ) : (
       <img
@@ -52,7 +52,7 @@ const previewSummaries = flowingSummaries.map(({ lang, text }) => {
         alt={photo.alt}
         style={`object-position:${photo.position ?? 'center center'}`}
         loading="lazy"
-        data-fallback-src={u('/images/parish/church/hero-church.png')}
+        data-fallback-src={u('/images/parish/church/hero-church.webp')}
       />
     )}
     {photo.caption && <figcaption>{photo.caption}</figcaption>}

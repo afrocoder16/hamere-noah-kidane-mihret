@@ -8,7 +8,8 @@ import { u } from '../lib/url';
 
 const items = (credits as ImageCredit[]).map((c) => ({
   ...c,
-  artist: c.artist.replace(/(.+?)\1$/, '$1').trim() || 'Unknown',
+  // some Commons records repeat the whole name: "NameName"
+  artist: c.artist.replace(/^(.+)\1$/, '$1').trim() || 'Unknown',
   displayFile: c.file === 'ceiling-angels.jpg' ? '/images/parish/decorative/hero-angels.webp' : `/images/heritage/${c.file}`,
 }));
 
@@ -37,9 +38,14 @@ const LICENCES: Record<string, string> = {
       <div class="reading text-[1.04rem] leading-[1.75] text-ink-700" data-reveal>
         <p>
           The Wikimedia photographs retained as backgrounds and gallery pieces are credited
-          below. The Gondar ceiling image is displayed as a crop on this site. Photographs of
-          our parish come from the parish collection or its own announcements. Parish photographs
-          should be shared with consent, especially when children or sensitive pastoral events are shown.
+          below. Photographs of our parish come from the parish collection or its own
+          announcements. Parish photographs should be shared with consent, especially when
+          children or sensitive pastoral events are shown.
+        </p>
+        <p>
+          Some images have been enhanced with AI tools: the Gondar ceiling, the home page view
+          of our sanctuary, the picture of our church interior, and the Kidane Mihret icon. The
+          altered Gondar ceiling is shared under the same licence as the original photograph.
         </p>
         <p>
           All ornament — the interlaced harag bands, the processional cross, the frieze of
@@ -61,6 +67,7 @@ const LICENCES: Record<string, string> = {
               <p class="mt-1 text-[.9rem] text-ink-600">
                 <span class="text-ink-500">by</span> {c.artist}
               </p>
+              {c.changes && <p class="mt-1 text-[.86rem] text-ink-600">{c.changes}</p>}
               <p class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 font-ui text-[.7rem] tracking-[.06em] text-ink-500">
                 {LICENCES[c.license]
                   ? <a href={LICENCES[c.license]} class="text-madder-700 underline underline-offset-2">{c.license}</a>

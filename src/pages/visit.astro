@@ -17,7 +17,7 @@ const CONTACTS = [
   { label: 'Telephone', geez: 'ስልክ', value: [PARISH.phone], href: PARISH.phoneHref, cta: 'Call the office',
     icon: 'M3 5h4l2 5-2.5 1.5a11 11 0 005 5L13 14l5 2v4a1 1 0 01-1 1C9 21 3 15 3 6a1 1 0 011-1z' },
   { label: 'Email', geez: 'ኢሜይል', value: [PARISH.email], href: `mailto:${PARISH.email}`, cta: 'Write to us',
-    note: 'TODO — parish office to confirm',
+    note: 'Awaiting confirmation from the parish office',
     icon: 'M4 5h16v14H4z|M4 7l8 6 8-6' },
 ];
 ---
@@ -118,6 +118,7 @@ const CONTACTS = [
       <div class="mx-auto mb-12 max-w-2xl text-center" data-reveal>
         <p class="rubric">When · መቼ</p>
         <h2 class="mt-4 text-[clamp(1.7rem,3.4vw,2.3rem)]">Times at a glance</h2>
+        <p class="mt-4 text-[.98rem] leading-relaxed text-ink-600">These times are still being confirmed. Please call the parish office before your first visit.</p>
       </div>
 
       <ul class="mx-auto grid max-w-4xl gap-px border border-[var(--rule)] bg-[var(--rule)] sm:grid-cols-2 lg:grid-cols-3">

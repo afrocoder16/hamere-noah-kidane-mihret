@@ -19,8 +19,6 @@ const amharicOverrides: Record<string, string> = {
   'We confess one baptism for the remission of sins. We look for the resurrection of the dead, and the life of the age to come.':
     'ኃጢአት በሚሠረይባት በአንዲት ጥምቀት እናምናለን። የሙታንንም መነሣት ተስፋ እናደርጋለን። የሚመጣውንም ሕይወት ለዘላለሙ።',
   'Amen.': 'አሜን።',
-  'An eighteenth-century Ethiopian illuminated manuscript with a sacred illustration and Ge’ez text': 'የቅዱስ ሥዕልና የግዕዝ ጽሑፍ ያለበት የ18ኛው መቶ ዘመን የኢትዮጵያ የብራና መጽሐፍ',
-  'Ethiopian illuminated manuscript, 18th century ↗': 'የኢትዮጵያ የብራና መጽሐፍ፣ 18ኛው መቶ ዘመን ↗',
   'The Resurrection ↗': 'ትንሣኤ ↗',
   'An eighteenth-century Ethiopian illuminated manuscript with a sacred illustration and Ge’ez text': 'የቅዱስ ሥዕልና የግዕዝ ጽሑፍ ያለበት የ18ኛው መቶ ዘመን የኢትዮጵያ የብራና መጽሐፍ',
   'Ethiopian illuminated manuscript, 18th century ↗': 'የኢትዮጵያ የብራና መጽሐፍ፣ 18ኛው መቶ ዘመን ↗',
@@ -30,16 +28,12 @@ const amharicOverrides: Record<string, string> = {
   'Mystery of the Holy Trinity': 'ምሥጢረ ሥላሴ',
   'At the heart of our faith is the mystery of the Holy Trinity: one God in three persons - Father, Son, and Holy Spirit who are co-eternal, co-equal and consubstantial. God is eternal, creator, and sustainer of all, existing beyond time and space. We believe in One divine essence in Three Persons, each with distinct roles but united in Their nature. The Holy Trinity works inseparably in all divine actions, revealing the profound mystery of our faith.':
     '«መቅድመ ኩሉ ንሰብክ ሥላሴ ዕሩየ ወቅዱስ ዘውእቶሙ አብ ወወልድ ወመንፈስ ቅዱስ፤ ከሁሉ አስቀድመን በአካል ልዩ በቅድስና (በክብር) አንድ የሆነውን ሦስትነት እንሰብካለን። ይኸውም አብ ወልድ መንፈስ ቅዱስ ናቸው» ሲል ጎርጎርዮስ ነባቤ መለኮት (ታኦሎጎስ) አስተምሮአል (ሃይማኖተ አበው፣ጎርጎርዮስ፣ ገጽ ፪፻፲)። የምስጢረ ሥላሴ መሠረቱና ምንጩ ቅዱስ መጽሐፍ ነው። የምስጢረ ሥላሴ ትምህርት በሚገባ ጐልቶ የተገለጸው፣ ጌታችን ኢየሱስ ክርስቶስ ባለመለወጥ ፍጹም ስው ከሆነ ወዲህ ነው። በመለኮት፣ በባህርይ (በህላዌ)፣ በፈቃድና በሥልጣን አንድ የሆነው እግዚአብሔር፣ የአካል፣ የገጽ፣ የስምና የግብር ሦስትነት እንዳለው የምናምነው እምነት ምስጢረ ሥላሴ ይባላል። በመለኮት አንድ የሆነው እግዚአብሔር፣ የአካል ሦስትነት አለው ማለት፣ አብ፣ ወልድ፣ መንፈስ ቅዱስ ይባላል ማለት ነው። በሌላም አነጋገር፣ ለአብ ፍጹም አካል፣ ፍጹም ገጽ፣ ፍጹም መልክ ለወልድም ፍጹም አካል፣ ፍጹም ገጽ፣ ፍጹም መልክ፣ ለመንፈስ ቅዱስም ፍጹም አካል፣ ፍጹም ገጽ፣ ፍጹም መልክ እንዳለው የምናምነው እምነት ምስጢረ ሥላሴ ይባላል። የሦስቱም (የሥላሴም) የስም ሦስትነት አብ፣ ወልድ፣ መንፈስ ቅዱስ ነው። የግብር ሦስትነታቸውም አብ ወላዲ፣ ወልድ ተወላዲ፣ መንፈስ ቅዱስ ሠራፂ ነው። ይኸውም፣ ወላዲነት፣ ተወላዲነት፣ ሠራፂነት ማለት ነው።',
-  'Mystery of the Incarnation': 'ምሥጢረ ሥጋዌ',
   'The Lord Jesus Christ, the Son of God, was born from the Holy Virgin Mary while remaining fully divine to save humanity from sin and reconcile us with God. In His life, the Lord Jesus demonstrated divine power by performing miracles and healing, yet also experienced human vulnerabilities like hunger and suffering. His sinless life and sacrificial death on the cross defeated sin and death, opening the way for eternal life. His resurrection affirms the promise of victory over death, emphasizing that through Him, believers are called to share in divine life forever.':
     'ጌታ ኢየሱስ ክርስቶስ፣ የእግዚአብሔር ልጅ፣ መለኮቱን ሙሉ በሙሉ ጠብቆ የሰውን ዘር ከኃጢአት ለማዳንና ከእግዚአብሔር ጋር ለማስታረቅ ከቅድስት ድንግል ማርያም ተወለደ። በሕይወቱ ጊዜ ተአምራትን በማድረግና በመፈወስ መለኮታዊ ኃይሉን ገለጠ፤ እንዲሁም እንደ ረሃብና መከራ ያሉ የሰው ድካሞችን ተቀበለ። ኃጢአት የሌለበት ሕይወቱና በመስቀል ላይ የከፈለው መሥዋዕት ኃጢአትንና ሞትን ድል አድርገው ወደ ዘላለም ሕይወት መንገድ ከፈቱ። ትንሣኤውም የሞትን ድል ተስፋ ያረጋግጣል፤ በእርሱም ምእመናን ለዘላለም በመለኮታዊ ሕይወት እንዲካፈሉ ተጠርተዋል።',
-  'Mystery of Baptism': 'ምሥጢረ ጥምቀት',
   'Baptism is the spiritual rebirth and initiation into the Christian life and is necessary for one’s salvation. Baptism unites us with Christ’s death and resurrection, giving us new life in Him and making us members of His Church. Baptism is a one-time, permanent sacrament that signifies our entrance into the community of believers and our participation in Christ’s saving work.':
     'ጥምቀት መንፈሳዊ ዳግም ልደትና ወደ ክርስቲያናዊ ሕይወት መግቢያ ነው፤ ለድኅነታችንም አስፈላጊ ነው። ጥምቀት ከክርስቶስ ሞትና ትንሣኤ ጋር ያዋሕደናል፣ በእርሱም አዲስ ሕይወት ይሰጠናል፤ የቤተ ክርስቲያኑም አባላት ያደርገናል። አንድ ጊዜ የሚፈጸምና ዘላቂ ምሥጢር ነው፤ ወደ ምእመናን ማኅበር መግባታችንንና በክርስቶስ የድኅነት ሥራ መካፈላችንን ያመለክታል።',
-  'Mystery of Holy Communion': 'ምሥጢረ ቁርባን',
   'Holy Communion, or the Eucharist, is the most sacred sacrament, where believers receive the true Body and Blood of Jesus Christ in the form of bread and wine. Instituted by the Lord Jesus Christ at the Last Supper, this sacrament unites us with Christ and with each other, offering spiritual nourishment and eternal life. The Church teaches that through the Holy Spirit, the Priesthood, and the Prayer of the Liturgy, the bread and wine become the actual flesh and blood of Christ, not merely symbols. Participating worthily in this mystery brings forgiveness, spiritual growth, and unity with Christ and His Church.':
     'ቅዱስ ቁርባን ወይም ቁርባን በቅዱስ ቁርባን ምሥጢር ምእመናን እውነተኛውን የኢየሱስ ክርስቶስ ሥጋና ደም በኅብስትና በወይን መልክ የሚቀበሉበት እጅግ ቅዱስ ምሥጢር ነው። በመጨረሻው እራት በጌታ ኢየሱስ ክርስቶስ የተመሠረተው ይህ ምሥጢር ከክርስቶስና እርስ በርሳችን ያዋሕደናል፤ መንፈሳዊ ምግብና ዘላለማዊ ሕይወትም ይሰጣል። ቤተ ክርስቲያን በመንፈስ ቅዱስ፣ በክህነትና በቅዳሴ ጸሎት ኅብስትና ወይኑ ምሳሌ ብቻ ሳይሆኑ እውነተኛ የክርስቶስ ሥጋና ደም እንደሚሆኑ ታስተምራለች። ይህን ምሥጢር በተገቢው ሁኔታ መካፈል ስርየትን፣ መንፈሳዊ ዕድገትንና ከክርስቶስና ከቤተ ክርስቲያኑ ጋር አንድነትን ያስገኛል።',
-  'Mystery of the Resurrection of the Dead': 'ምሥጢረ ትንሣኤ ሙታን',
   'Our faith teaches that all people will be resurrected at Christ’s second coming, with spirit, soul and body reunited. Those who have lived righteously will inherit eternal life in the Kingdom of Heaven, forever enjoying everlasting joy and peace with God. Those who reject God’s grace face eternal separation from Him in Gehenna (Hell). The doctrine of the resurrection affirms the sacredness of our bodies, and the final judgment will determine our eternal destiny based on how we lived. This hope encourages us to live faithfully and in repentance.':
     'በክርስቶስ ዳግመኛ ምጽአት መንፈስ፣ ነፍስና ሥጋ ተዋሕደው ሰዎች ሁሉ እንደሚነሡ እምነታችን ያስተምራል። በጽድቅ የኖሩ በሰማያዊት መንግሥት ዘላለማዊ ሕይወትን ይወርሳሉ፤ ለዘላለምም ከእግዚአብሔር ጋር በደስታና በሰላም ይኖራሉ። የእግዚአብሔርን ጸጋ የሚክዱ ግን በገሃነም ከእርሱ ለዘላለም ይለያሉ። የትንሣኤ ትምህርት የሰውነታችንን ቅድስና ያረጋግጣል፤ የመጨረሻው ፍርድም በኖርንበት ሕይወት መሠረት ዘላለማዊ ዕጣ ፈንታችንን ይወስናል። ይህ ተስፋ በእምነትና በንስሐ እንድንኖር ያበረታታናል።',
   'Mystery of the Incarnation': 'ምሥጢረ ሥጋዌ',
@@ -108,7 +102,6 @@ const amharicOverrides: Record<string, string> = {
   'The work we share': 'በጋራ የምናከናውነው አገልግሎት',
   'Meet the people who care for the parish, teach our children, and carry our prayer in song.':
     'ደብሩን የሚንከባከቡትን፣ ልጆቻችንን የሚያስተምሩትንና ጸሎታችንን በዝማሬ የሚያቀርቡትን ያግኙ።',
-  'Parish life · የደብሩ ሕይወት': 'የደብሩ ሕይወት',
   'Find your place in parish life': 'በደብሩ ሕይወት ውስጥ የእርስዎን ቦታ ያግኙ',
   'Three ministries, each serving the same community in a different way. Explore their work and how to take part.':
     'እነዚህ ሦስት አገልግሎቶች አንድን ማኅበረሰብ በተለያዩ መንገዶች ያገለግላሉ። ሥራቸውንና እንዴት መሳተፍ እንደሚችሉ ይወቁ።',

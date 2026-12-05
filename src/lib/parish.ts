@@ -39,6 +39,17 @@ export const PARISH = {
   diocese: 'Ethiopian Orthodox Tewahedo Church — Archdiocese of the United States of America',
 } as const;
 
+/* ── online giving ──────────────────────────────────────────────────── */
+
+// Leave a handle empty until the parish council has confirmed it. While it is
+// empty the Give page shows "To be confirmed" and offers nothing to copy.
+// TODO — parish council: confirm each of these before filling it in.
+export const GIVING_HANDLES: Record<'zelle' | 'cashapp' | 'venmo', string> = {
+  zelle: '',
+  cashapp: '',
+  venmo: '',
+};
+
 /* ── the name, unfolded ─────────────────────────────────────────────── */
 
 export const NAME_MEANING = [

@@ -183,7 +183,7 @@
     if (monthFeasts) {
       const listed = feasts.filter((o) => o.kind === 'feast' || o.kind === 'patronal');
       const elements: HTMLElement[] = [];
-      for (const feast of listed.slice(0, 4)) {
+      for (const feast of listed) {
         const item = document.createElement('p'); item.className = 'month-feast'; item.textContent = feastName(feast);
         const date = document.createElement('span'); date.className = 'month-feast-date'; date.textContent = `${monthName(view.month)} ${dayNumber(toEthiopic(feast.date).day)}`;
         item.append(date); elements.push(item);

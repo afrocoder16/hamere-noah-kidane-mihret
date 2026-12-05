@@ -5,7 +5,7 @@ import { u } from '../../lib/url';
 ---
 
 <AdminLayout title="Sign in">
-  <main class="relative grid min-h-screen place-items-center overflow-hidden bg-lapis-950 px-5 py-12">
+  <main id="admin-main" class="relative grid min-h-screen place-items-center overflow-hidden bg-lapis-950 px-5 py-12">
     <img src={u('/images/parish/church/inside church.jpg')} alt="" aria-hidden="true" class="absolute inset-0 h-full w-full object-cover opacity-[.12]" />
     <div class="absolute inset-0 bg-gradient-to-br from-lapis-950 via-lapis-950/95 to-madder-950/90"></div>
     <div class="absolute inset-8 border border-gold-400/10" aria-hidden="true"></div>
@@ -49,6 +49,7 @@ import { u } from '../../lib/url';
 
   <script>
     import { createAdminSession } from '../../lib/admin/client';
+    import { u } from '../../lib/url';
 
     const form = document.querySelector<HTMLFormElement>('[data-login-form]');
     const errorBox = document.querySelector<HTMLElement>('[data-login-error]');
@@ -64,7 +65,7 @@ import { u } from '../../lib/url';
 
       try {
         await createAdminSession(String(values.get('email')), String(values.get('password')));
-        window.location.assign(`${import.meta.env.BASE_URL}admin`);
+        window.location.assign(u('/admin'));
       } catch (error) {
         if (errorBox) {
           errorBox.textContent = error instanceof Error ? error.message : 'Unable to sign in.';

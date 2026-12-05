@@ -33,7 +33,29 @@ const legacyPathToFolder = new Map<string, string>(
     files.map((file) => [file, folder] as const)),
 );
 
+/** Heavy originals now published as WebP. Sheet rows may still name them. */
+const resaved: Record<string, string> = {
+  '/images/parish/church/hero-church.png': '/images/parish/church/hero-church.webp',
+  '/images/parish/church/church1.png': '/images/parish/church/church1.webp',
+  '/images/parish/decorative/9af15841-4cc0-4c87-8725-72c2e3d98189.png': '/images/parish/decorative/hero-angels.webp',
+  '/images/parish/decorative/angels winged cherub faces-Photoroom.png': '/images/parish/decorative/angels winged cherub faces-Photoroom.webp',
+  '/images/parish/decorative/image-Photoroom (25).png': '/images/parish/decorative/image-Photoroom (25).webp',
+  '/images/parish/decorative/kidane_meheret-new.jpg': '/images/parish/decorative/kidane_meheret-new.webp',
+};
+
+/** The path a site image is published at today, whichever older form is given. */
 export function currentPublicImagePath(path: string): string {
+  const moved = movedPath(path);
+  const [, file = moved, suffix = ''] = /^([^?#]+)([?#].*)?$/.exec(moved) ?? [];
+  try {
+    const current = resaved[decodeURIComponent(file)];
+    return current ? current + suffix : moved;
+  } catch {
+    return moved;
+  }
+}
+
+function movedPath(path: string): string {
   const heritage = /^\/art\/([^?#]+)([?#].*)?$/.exec(path);
   if (heritage) return `/images/heritage/${heritage[1]}${heritage[2] ?? ''}`;
 

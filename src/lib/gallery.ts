@@ -22,6 +22,8 @@ export interface ImageCredit {
   license: string;
   artist: string;
   source: string;
+  /** how the copy on this site differs from the source, as CC licences require */
+  changes?: string;
 }
 
 export const PIECES: Piece[] = [

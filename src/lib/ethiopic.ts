@@ -108,6 +108,12 @@ export function fromEthiopic(e: EthDate): Date {
 /** Pagume carries a sixth day in the year before a Gregorian leap year. */
 export const isEthiopicLeap = (year: number) => mod(year, 4) === 3;
 
+/**
+ * Genna keeps the same winter day. In the year that follows a six-day Pagume
+ * the calendar has slipped by one, so the feast is Tahsas 28 rather than 29.
+ */
+export const gennaDay = (ethYear: number) => (mod(ethYear, 4) === 0 ? 28 : 29);
+
 export function formatEth(e: EthDate, style: 'geez' | 'tr' | 'both' = 'both'): string {
   const m = MONTHS[e.month - 1];
   if (style === 'geez') return `${m.geez} ${e.day} ቀን ${e.year} ዓ.ም.`;
@@ -116,7 +122,7 @@ export function formatEth(e: EthDate, style: 'geez' | 'tr' | 'both' = 'both'): s
 }
 
 /* ─────────────────────────  the hours of the day  ─────────────────────────
- * Ethiopian time counts from dawn: 6:00 AM is "1 o'clock in the morning."
+ * Ethiopian time counts from dawn: 7:00 AM is "1 o'clock in the morning."
  * The clock turns twice — ጠዋት/ከሰዓት by day, ማታ/ለሊት by night.
  */
 
@@ -202,20 +208,23 @@ export function movableFeasts(gYear: number): Observance[] {
 }
 
 /** Fixed feasts, given in the Ethiopian calendar and resolved per year. */
-const FIXED: Array<[number, number, string, string, string, Observance['kind'], Observance['rank'], string?]> = [
+type DayOfMonth = number | ((ethYear: number) => number);
+
+const FIXED: Array<[number, DayOfMonth, string, string, string, Observance['kind'], Observance['rank'], string?]> = [
   [1,  1,  'እንቁጣጣሽ',        'Enkutatash',       'Ethiopian New Year',           'feast', 'great', 'Meskerem 1 — the rains end and the meskel daisies open.'],
   [1,  17, 'መስቀል',          'Meskel',           'Finding of the True Cross',    'feast', 'great', 'The Demera bonfire is lit on the eve.'],
   [2,  10, 'በዓለ መስቀል',      'Ba’ale Meskel',    'Commemoration of the Cross',   'feast', 'minor'],
   [3,  15, 'ጾመ ነቢያት',       'Tsome Nebiyat',    'Advent Fast begins',           'fast-start', 'major', 'Forty-three days of preparation for the Nativity.'],
   [3,  21, 'ማርያም ጽዮን',      'Mariam Tsion',     'Our Lady of Zion, Axum',       'feast', 'major'],
-  [4,  29, 'ልደት / ገና',      'Ledet · Genna',    'Nativity of Our Lord',         'feast', 'great', 'The liturgy begins on the eve and runs through the night.'],
+  [4,  gennaDay, 'ልደት / ገና', 'Ledet · Genna',   'Nativity of Our Lord',         'feast', 'great', 'The liturgy begins on the eve and runs through the night.'],
+  [5,  10, 'ጾመ ገሀድ',        'Tsome Gahad',      'Fast on the eve of Timket',    'fast', 'minor'],
   [5,  11, 'ጥምቀት',          'Timket',           'Theophany — Baptism of Christ','feast', 'great', 'The tabot is carried out in procession to the water.'],
   [5,  12, 'ቃና ዘገሊላ',       'Kana Zegelila',    'Wedding at Cana',              'feast', 'minor'],
   [6,  16, 'ኪዳነ ምሕረት',      'Kidane Mihret',    'The Covenant of Mercy',        'patronal', 'great', 'The patronal feast of this parish — the day Our Lady received the covenant.'],
-  [7,  29, 'መድኃኔ ዓለም',      'Medhane Alem',     'Saviour of the World',         'feast', 'major'],
+  [7,  27, 'መድኃኔ ዓለም',      'Medhane Alem',     'Saviour of the World',         'feast', 'major'],
   [8,  23, 'ቅዱስ ጊዮርጊስ',     'Kidus Giorgis',    'St George the Martyr',         'feast', 'major'],
   [9,  1,  'ልደታ ለማርያም',     'Lideta LeMariam',  'Nativity of Our Lady',         'feast', 'major'],
-  [10, 30, 'ቅዱስ ዮሐንስ',      'Kidus Yohannes',   'Beheading of St John',         'feast', 'minor'],
+  [10, 30, 'ቅዱስ ዮሐንስ',      'Kidus Yohannes',   'Birth of St John the Baptist', 'feast', 'minor'],
   [11, 19, 'ቅዱስ ገብርኤል',     'Kidus Gabriel',    'St Gabriel the Archangel',     'feast', 'major'],
   [12, 1,  'ጾመ ፍልሰታ',       'Tsome Filseta',    'Fast of the Assumption',       'fast-start', 'major', 'Sixteen days kept strictly, in love for the Mother of God.'],
   [12, 16, 'ፍልሰታ ለማርያም',    'Filseta',          'Assumption of Our Lady',       'feast', 'great', 'The falling-asleep and assumption of the Theotokos.'],
@@ -225,7 +234,7 @@ export function fixedFeasts(ethYear: number): Observance[] {
   return FIXED.map(([m, d, geez, tr, en, kind, rank, note]) => ({
     key: `${tr.toLowerCase().replace(/\W+/g, '-')}-${ethYear}`,
     geez, tr, en, kind, rank, note,
-    date: fromEthiopic({ year: ethYear, month: m, day: d }),
+    date: fromEthiopic({ year: ethYear, month: m, day: typeof d === 'function' ? d(ethYear) : d }),
   }));
 }
 
@@ -243,6 +252,19 @@ export function upcomingObservances(from = new Date(), count = 8): Observance[] 
     .sort((a, b) => +a.date - +b.date)
     .slice(0, count);
 }
+
+/** The next feast on or after `from`. Fasts, and the days they begin, are passed over. */
+export const nextFeast = (from = new Date()) =>
+  upcomingObservances(from, Infinity).find((o) => o.kind === 'feast' || o.kind === 'patronal');
+
+/** Whole calendar days between two dates, whatever the time of day. */
+export function daysUntil(date: Date, from = new Date()): number {
+  const jdn = (d: Date) => gregorianToJDN(d.getFullYear(), d.getMonth() + 1, d.getDate());
+  return jdn(date) - jdn(from);
+}
+
+export const countdownLabel = (days: number) =>
+  days === 0 ? 'today' : days === 1 ? 'tomorrow' : `in ${days} days`;
 
 /* ─────────────────────────  the monthly commemorations  ─────────────────────────
  * Every day of every Ethiopian month keeps its own remembrance. The 16th is
@@ -292,6 +314,8 @@ export interface FastStatus {
   reason: string;
 }
 
+const NOT_FASTING = { fasting: false, geez: 'የጾም ቀን አይደለም', tr: 'Not a fast day' } as const;
+
 export function fastStatus(date = new Date()): FastStatus {
   const d = new Date(date); d.setHours(0, 0, 0, 0);
   const dow = d.getDay();
@@ -318,8 +342,18 @@ export function fastStatus(date = new Date()): FastStatus {
   if (eth.month === 12 && eth.day <= 16)
     return { fasting: true, geez: 'ጾመ ፍልሰታ', tr: 'Tsome Filseta', reason: 'The Fast of the Assumption of Our Lady.' };
 
-  // Advent — Hidar 15 through Tahsas 28.
-  if ((eth.month === 3 && eth.day >= 15) || eth.month === 4 && eth.day <= 28)
+  // Genna and Timket lift the fast, even when they fall on a Wednesday or Friday.
+  if (eth.month === 4 && eth.day === gennaDay(eth.year))
+    return { ...NOT_FASTING, reason: 'Genna: the feast of the Nativity lifts the fast.' };
+  if (eth.month === 5 && eth.day === 11)
+    return { ...NOT_FASTING, reason: 'Timket: the feast of the Theophany lifts the fast.' };
+
+  // Gahad — the eve of Timket. (The eve of Genna already falls within Advent.)
+  if (eth.month === 5 && eth.day === 10)
+    return { fasting: true, geez: 'ጾመ ገሀድ', tr: 'Tsome Gahad', reason: 'Gahad, the fast on the eve of Timket.' };
+
+  // Advent — Hidar 15 up to the eve of Genna.
+  if ((eth.month === 3 && eth.day >= 15) || (eth.month === 4 && eth.day < gennaDay(eth.year)))
     return { fasting: true, geez: 'ጾመ ነቢያት', tr: 'Tsome Nebiyat', reason: 'The Fast of the Prophets, before the Nativity.' };
 
   // The weekly fast.
@@ -328,7 +362,7 @@ export function fastStatus(date = new Date()): FastStatus {
       ? 'Wednesday — the day the counsel was taken against Our Lord.'
       : 'Friday — the day of the Crucifixion.' };
 
-  return { fasting: false, geez: 'የጾም ቀን አይደለም', tr: 'Not a fast day', reason: 'No fast is appointed today.' };
+  return { ...NOT_FASTING, reason: 'No fast is appointed today.' };
 }
 
 /** The whole picture of a single day, as the Church reckons it. */

@@ -1,0 +1,14 @@
+---
+import Base from '../layouts/Base.astro';
+import ParishNoticeboard from '../components/journal/ParishNoticeboard.astro';
+import { loadParishJournal } from '../lib/parish-journal';
+
+const journal = await loadParishJournal();
+---
+
+<Base
+  title="Parish journal"
+  description="News, celebrations, and gatherings from Hamere Noah Kidane Mihret in Sioux Falls."
+>
+  <ParishNoticeboard updates={journal.updates} archive />
+</Base>

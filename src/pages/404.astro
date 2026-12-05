@@ -1,0 +1,31 @@
+---
+import Base from '../layouts/Base.astro';
+import MeskelCross from '../components/ornament/MeskelCross.astro';
+import { u } from '../lib/url';
+
+const LINKS = [
+  ['/', 'Home'],
+  ['/visit', 'Visit'],
+  ['/journal', 'Parish journal'],
+];
+---
+
+<Base title="Page not found" description="This page could not be found." noindex>
+  <section class="mx-auto max-w-2xl px-6 py-28 text-center lg:py-36">
+    <div class="flex justify-center">
+      <MeskelCross size={64} stroke="var(--color-madder-800)" accent="var(--color-gold-500)" />
+    </div>
+    <p class="rubric mt-8">Page not found</p>
+    <h1 class="mt-4 text-[clamp(1.8rem,4vw,2.6rem)]">This page is not here</h1>
+    <p class="mx-auto mt-5 max-w-md text-[1.05rem] leading-relaxed text-ink-600">
+      The address may be mistyped, or the page may have moved.
+    </p>
+    <ul class="mt-10 flex flex-wrap justify-center gap-3">
+      {LINKS.map(([href, label]) => (
+        <li>
+          <a href={u(href)} class="inline-block border border-madder-800 px-6 py-3 font-ui text-[.74rem] tracking-[.14em] text-madder-800 uppercase transition-colors hover:bg-madder-800 hover:text-vellum-50">{label}</a>
+        </li>
+      ))}
+    </ul>
+  </section>
+</Base>

@@ -10,14 +10,19 @@ interface Props {
   description?: string;
   /** hero pages handle their own top spacing */
   bleed?: boolean;
+  /** keep the page out of search results */
+  noindex?: boolean;
 }
 const {
   title,
   description = `${PARISH.nameFull} — an Ethiopian Orthodox Tewahedo parish in ${PARISH.city}, ${PARISH.state}.`,
   bleed = false,
+  noindex = false,
 } = Astro.props;
 
 const full = `${title} · ${PARISH.name} | ${PARISH.geez}`;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const shareImage = new URL(u('/images/parish/church/share-card.jpg'), Astro.site).href;
 ---
 
 <!doctype html>
@@ -30,7 +35,28 @@ const full = `${title} · ${PARISH.name} | ${PARISH.geez}`;
     <meta property="og:title" content={full} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
+    <meta property="og:image" content={shareImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    {noindex ? (
+      <meta name="robots" content="noindex" />
+    ) : (
+      <>
+        <link rel="canonical" href={canonical} />
+        <meta property="og:url" content={canonical} />
+      </>
+    )}
     <meta name="theme-color" content="#F3E9D2" />
+
+    <script is:inline>
+      // [data-reveal] content starts hidden only when scripts run. If the page
+      // script never arrives, show everything again.
+      document.documentElement.classList.add('js');
+      setTimeout(function () {
+        if (!window.revealReady) document.documentElement.classList.remove('js');
+      }, 4000);
+    </script>
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -90,6 +116,7 @@ const full = `${title} · ${PARISH.name} | ${PARISH.geez}`;
         { rootMargin: '0px 0px -8% 0px', threshold: 0.06 }
       );
       document.querySelectorAll('[data-reveal]').forEach((el) => io.observe(el));
+      window.revealReady = true;
 
       // The header takes on a rule and a ground once the page has moved.
       const header = document.querySelector('[data-header]');

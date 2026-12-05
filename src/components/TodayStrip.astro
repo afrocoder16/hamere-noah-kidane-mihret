@@ -1,5 +1,5 @@
 ---
-import { dayReport, upcomingObservances, toGeez } from '../lib/ethiopic';
+import { dayReport, nextFeast, daysUntil, countdownLabel } from '../lib/ethiopic';
 
 /**
  * The day, as the Church reckons it. Rendered at build time and then corrected
@@ -10,7 +10,7 @@ interface Props { class?: string; tone?: 'dark' | 'light' }
 const { class: cls = '', tone = 'dark' } = Astro.props;
 
 const d = dayReport();
-const next = upcomingObservances(new Date(), 1)[0];
+const next = nextFeast();
 const dark = tone === 'dark';
 ---
 
@@ -87,7 +87,7 @@ const dark = tone === 'dark';
         </p>
         <p class="geez mt-1 text-[.9rem] leading-tight sm:text-[1.02rem]" data-t-next-geez>{next?.geez}</p>
         <p class:list={['mt-0.5 text-[.72rem] leading-snug sm:text-[.82rem]', dark ? 'text-vellum-200/60' : 'text-ink-600']} data-t-next-en>
-          {next?.tr} · <span data-t-next-in>in {Math.max(0, Math.round((+next.date - Date.now()) / 864e5))} days</span>
+          <span data-t-next-tr>{next?.tr}</span> · <span data-t-next-in>{next && countdownLabel(daysUntil(next.date))}</span>
         </p>
       </div>
     </div>
@@ -95,7 +95,7 @@ const dark = tone === 'dark';
 </section>
 
 <script>
-  import { dayReport, upcomingObservances } from '../lib/ethiopic';
+  import { dayReport, nextFeast, daysUntil, countdownLabel } from '../lib/ethiopic';
 
   // Recompute for the visitor's own local date — the build may be days old.
   const root = document.querySelector('[data-today]');
@@ -104,8 +104,9 @@ const dark = tone === 'dark';
       const el = root.querySelector(sel);
       if (el && text) el.textContent = text;
     };
-    const d = dayReport(new Date());
-    const next = upcomingObservances(new Date(), 1)[0];
+    const now = new Date();
+    const d = dayReport(now);
+    const next = nextFeast(now);
 
     set('[data-t-geezday]', d.geezDay);
     set('[data-t-geez]', `${d.month.geez} ${d.geezDay} ቀን`);
@@ -120,16 +121,9 @@ const dark = tone === 'dark';
     dot?.classList.toggle('bg-gold-400', !d.fast.fasting);
 
     if (next) {
-      const days = Math.max(0, Math.round((+next.date - Date.now()) / 864e5));
       set('[data-t-next-geez]', next.geez);
-      const nextEn = root.querySelector('[data-t-next-en]');
-      if (nextEn) {
-        nextEn.textContent = `${next.tr} · `;
-        const inEl = document.createElement('span');
-        inEl.dataset.tNextIn = '';
-        inEl.textContent = days === 0 ? 'today' : days === 1 ? 'tomorrow' : `in ${days} days`;
-        nextEn.append(inEl);
-      }
+      set('[data-t-next-tr]', next.tr);
+      set('[data-t-next-in]', countdownLabel(daysUntil(next.date, now)));
     }
   }
 </script>

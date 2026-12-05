@@ -32,16 +32,37 @@ jobs:
       - name: Install
         run: npm ci
 
+      - name: Type check
+        run: npm run check
+
+      - name: Test
+        run: npm test
+
+      # Fails if the sheet is configured but cannot be read, so the published
+      # site stays as it was instead of losing the journal.
       - name: Build
         run: npm run build
         env:
           PARISH_JOURNAL_SHEET_CSV_URL: ${{ vars.PARISH_JOURNAL_SHEET_CSV_URL }}
+          PUBLIC_ADMIN_API_URL: ${{ vars.PUBLIC_ADMIN_API_URL }}
 
       - uses: actions/configure-pages@v5
 
       - uses: actions/upload-pages-artifact@v3
         with:
           path: ./dist
+
+  # GitHub switches off scheduled workflows in a public repository after 60 days
+  # without activity. Re-enabling this one through the API keeps it counted as live.
+  keep-schedule-alive:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - run: gh api --method PUT "repos/$GITHUB_REPOSITORY/actions/workflows/deploy.yml/enable"
+        env:
+          GH_TOKEN: ${{ github.token }}
 
   deploy:
     needs: build

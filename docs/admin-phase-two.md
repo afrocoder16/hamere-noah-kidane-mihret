@@ -6,7 +6,7 @@ The admin interface lives at `/admin` and is deliberately provider-agnostic. The
 
 - A responsive dashboard for parish news, celebrations, blog stories, and photographs.
 - Bilingual Amharic/English fields and multi-photo selection.
-- Browser-only draft saving while the API is disconnected.
+- Browser-only drafts that can be saved, reopened, and deleted while the API is disconnected.
 - A secure sign-in screen and session check that activate automatically when `PUBLIC_ADMIN_API_URL` is present.
 - Typed content, media, and session contracts in `src/lib/admin/types.ts`.
 - One API client in `src/lib/admin/client.ts`; the UI does not depend on a particular database or cloud vendor.
