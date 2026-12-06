@@ -1,0 +1,23 @@
+---
+/** A page that only forwards an old address to its new one, so saved links keep working. */
+import { u } from '../../lib/url';
+
+interface Props {
+  /** site path of the new page, such as '/departments/sebeka-gubae' */
+  to: string;
+  /** the name of the new page */
+  title: string;
+}
+const { to, title } = Astro.props;
+const destination = u(to);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="refresh" content={`0;url=${destination}`} />
+    <title>{title}</title>
+  </head>
+  <body><p><a href={destination}>Continue to {title}</a></p></body>
+</html>

@@ -1,0 +1,21 @@
+---
+import AdminLayout from '../../layouts/Admin.astro';
+import AdminDashboard from '../../components/admin/AdminDashboard.astro';
+import { loadParishJournal } from '../../lib/journal/load';
+
+const posts = await loadParishJournal();
+const latest = posts[0];
+const sheetConfigured = Boolean(import.meta.env.PARISH_JOURNAL_SHEET_CSV_URL?.trim());
+---
+
+<AdminLayout title="Dashboard">
+  <AdminDashboard
+    publishedCount={posts.length}
+    latestTitleAmharic={latest?.data.titleAmharic}
+    latestTitleEnglish={latest?.data.titleEnglish}
+    latestDate={latest?.data.publicationDate}
+    latestImage={latest?.data.photos[0]?.src}
+    journalSource={posts.length > 0 ? 'google-sheets' : 'unavailable'}
+    sheetConfigured={sheetConfigured}
+  />
+</AdminLayout>

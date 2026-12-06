@@ -1,0 +1,133 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/layout/PageHeader.astro';
+import DepartmentPreview from '../components/departments/DepartmentPreview.astro';
+import Divider from '../components/ornament/Divider.astro';
+import { DEPARTMENTS } from '../data/parish';
+import { u } from '../lib/url';
+
+/** How each department is introduced here, in the same order as DEPARTMENTS. */
+const FEATURES = [
+  {
+    theme: 'council',
+    eyebrow: 'Stewardship · ሰበካ ጉባኤ',
+    description: 'The parish council helps care for the church’s administration, resources, and shared responsibilities. Read about its work, building and repair, and documents made available to the community.',
+    image: '/images/parish/church/sanctuary.jpg',
+    imageAlt: 'The parish church interior',
+    imageNote: 'Sebeka Gubae photo coming soon',
+  },
+  {
+    theme: 'gospel',
+    eyebrow: 'The word of God · ቃለ እግዚአብሔር',
+    description: 'The department for the preaching of the Gospel looks after teaching: on Sundays and holy days, in the study of Holy Scripture, and in words the listeners can understand.',
+    image: '/images/parish/church/congregation-in-worship.jpg',
+    imageAlt: 'A large congregation dressed in white, seated and listening',
+  },
+  {
+    theme: 'school',
+    eyebrow: 'The next generation · ቀጣዩ ትውልድ',
+    description: 'Sunday school, where young people learn the order of the Church, Holy Scripture, and its hymns together. The Mezemeran, who lead sacred song, serve within it.',
+    image: '/images/parish/ministries/sunday-school-2.jpg',
+    imageAlt: 'Sunday School children at a parish gathering',
+  },
+  {
+    theme: 'children',
+    eyebrow: 'The youngest members · ሕፃናት',
+    description: 'The children’s department gives the youngest members of the parish a first home in the Church, with reading, the foundations of the faith, and Christian conduct.',
+    image: '/images/parish/ministries/sunday-school-4.jpg',
+    imageAlt: 'Children in blue vestments taking part in an outdoor parish procession',
+  },
+] as const;
+
+const departments = DEPARTMENTS.map((department, i) => ({
+  ...department,
+  ...FEATURES[i],
+  id: department.href.split('/').pop()!,
+  number: String(i + 1).padStart(2, '0'),
+}));
+const total = String(departments.length).padStart(2, '0');
+---
+
+<Base
+  title="Church Departments"
+  description="The Sebeka Gubae, Sebkete Wengel, Senbet Timhirt Bet, and Hisanat Kifel departments of Hamere Noah Kidane Mihret."
+>
+  <PageHeader
+    eyebrow="Church departments · የቤተ ክርስቲያን ክፍሎች"
+    geez="የቤተ ክርስቲያን ክፍሎች"
+    title="Church Departments"
+    lede="Meet the departments that care for the parish, preach the Gospel, and bring up its children and young people."
+    image={u('/images/heritage/ura-interior.jpg')}
+    imageAlt=""
+  />
+
+  <section class="relative overflow-hidden border-b border-gold-700/30 bg-vellum-50/90" aria-labelledby="departments-title">
+    <span class="geez pointer-events-none absolute -right-8 top-0 text-[clamp(8rem,25vw,22rem)] leading-none text-gold-700/[.055] select-none" aria-hidden="true">ክፍሎች</span>
+    <div class="relative mx-auto grid max-w-[1240px] gap-12 px-5 py-20 lg:grid-cols-[1.05fr_.95fr] lg:items-center lg:gap-24 lg:px-8 lg:py-28">
+      <div data-reveal>
+        <p class="rubric">Parish life · የደብሩ ሕይወት</p>
+        <h2 id="departments-title" class="mt-5 max-w-[11ch] text-[clamp(2.4rem,5vw,4.6rem)] leading-[1.08]">Find your place in parish life</h2>
+        <p class="mt-7 max-w-[34rem] text-[1.12rem] leading-[1.8] text-ink-700">
+          Four departments, each serving the same community in a different way. Explore their work and how to take part.
+        </p>
+      </div>
+      <nav aria-label="Explore departments" class="relative divide-y divide-gold-700/25 border-y border-gold-700/35" data-reveal style="--reveal-delay:120ms">
+        {departments.map((d) => (
+          <a href={`#${d.id}`} class="group flex items-center gap-5 py-5 transition-colors hover:bg-gold-200/30">
+            <span class="font-ui text-[.72rem] text-gold-700">{d.number}</span>
+            <span class="min-w-0 flex-1 font-display text-[clamp(1.1rem,2vw,1.5rem)] text-madder-900">{d.name}</span>
+            <span class="text-gold-700 transition-transform group-hover:translate-x-1" aria-hidden="true">↘</span>
+          </a>
+        ))}
+      </nav>
+    </div>
+  </section>
+
+  {departments.map((d, i) => (
+    <DepartmentPreview
+      id={d.id}
+      number={d.number}
+      total={total}
+      theme={d.theme}
+      eyebrow={d.eyebrow}
+      title={d.name}
+      geez={d.geez}
+      description={d.description}
+      href={d.href}
+      cta={`Explore ${d.name}`}
+      image={d.image}
+      imageAlt={d.imageAlt}
+      imageNote={'imageNote' in d ? d.imageNote : undefined}
+      reverse={i % 2 === 1}
+    />
+  ))}
+
+  <Divider />
+
+  <!-- ══════════ closing ══════════ -->
+  <section class="relative overflow-hidden">
+    <img src={u('/images/heritage/bete-giyorgis.jpg')} alt="" aria-hidden="true"
+         class="absolute inset-0 h-full w-full object-cover" loading="lazy" />
+    <div class="absolute inset-0 bg-ink-950/80"></div>
+    <div class="pointer-events-none absolute inset-6 border border-gold-500/22"></div>
+
+    <div class="relative mx-auto max-w-2xl px-6 py-24 text-center lg:py-28">
+      <p class="geez text-[clamp(1.4rem,4vw,2.2rem)] leading-snug text-gold-300" data-reveal>
+        ቤትየ ቤተ ጸሎት ይሰመይ ለኵሉ አሕዛብ
+      </p>
+      <p class="mt-4 font-display text-[1.2rem] text-vellum-100" data-reveal>
+        “My house shall be called a house of prayer for all peoples.”
+      </p>
+      <div class="mt-9 flex flex-wrap justify-center gap-4" data-reveal>
+        <a href={u('/visit')}
+           class="border border-gold-500 bg-gold-500 px-7 py-3.5 font-ui text-[.8rem] tracking-[.14em] text-ink-950 uppercase transition-colors duration-300 hover:bg-gold-400">
+          Directions &amp; contact
+        </a>
+        <a href={u('/faith#calendar')}
+           class="border border-vellum-200/35 px-7 py-3.5 font-ui text-[.8rem] tracking-[.14em] text-vellum-100 uppercase transition-colors duration-300 hover:border-gold-400 hover:text-gold-300">
+          Feasts &amp; fasts
+        </a>
+      </div>
+    </div>
+  </section>
+</Base>

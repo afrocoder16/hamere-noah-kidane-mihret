@@ -1,17 +1,63 @@
-# Archived website images
+# Archived images
 
-These 26 images were moved from `public/art/` on October 8, 2026. They remain in the project for reference, but this directory is outside `public/` and is not served by Astro.
+## `originals/`
 
-- `art/` preserves each image's former path relative to `public/`.
-- `credits-before-archive.json` preserves the original source and licence records for all 27 credited images.
-- `gallery-before-archive.ts.txt` preserves the original Sacred Art gallery descriptions.
+Full-size files that were replaced by WebP copies on 3 December 2026, under the names they had then.
 
-The site still uses seven Wikimedia images as page backgrounds or gallery pieces. They now live in `public/images/heritage/`, and their active credit records are in `src/data/image-credits.json`. The original Gondar ceiling photograph is archived, while a cropped, AI-enhanced version remains in `public/images/parish/decorative/` as a background; its source record also remains on the Credits page.
+| Original here (`originals/parish/…`) | Published as (`public/images/parish/…`) |
+| --- | --- |
+| `church/hero-church.png` | `church/hero-church.webp` |
+| `church/church1.png` | `church/nave.webp` |
+| `decorative/9af15841-4cc0-4c87-8725-72c2e3d98189.png` | `decorative/gondar-ceiling.webp` |
+| `decorative/kidane_meheret-new.jpg` | `decorative/kidane-mihret-icon.webp` |
+| `decorative/angels winged cherub faces-Photoroom.png` | `decorative/cherub.webp` |
+| `decorative/image-Photoroom (25).png` | `decorative/cherub-frieze.webp` |
 
-The original Astro starter favicon files are preserved in `starter-icons/`. The site now serves its parish cross icon from `public/icons/`.
+The church emblem in the header was added on 5 December 2026. Its full-size file, delivered as `image-Photoroom.png`, is `originals/parish/brand/church-emblem.png`; the published copy is `parish/brand/church-emblem.webp`.
 
-Parish photographs, the Google Sheets announcement image, and the home page Kidane Mihret image were not moved.
+## `unused/`
 
-## Originals of lighter copies
+Photographs that no page showed on 5 December 2026.
 
-`originals/` holds the full-size files that were replaced by WebP copies on December 3, 2026, under their former paths relative to `public/images/`.
+- Fifteen under their former names: one clergy-folder photograph of deacons, ten community pictures, and four ministry pictures. Most are small thumbnails of 206 × 206 pixels.
+- Three full-size pictures that only the [archived admin dashboard](../code/admin/README.md) showed: `clergy/clergy-together.jpg`, `community/parish-run-finish.jpg`, and `community/parish-run-gathering.jpg`. They would suit the public pages if the parish wants them there.
+
+## `art/`
+
+26 third-party pictures moved out of the website on 8 October 2026, keeping their former paths relative to `public/`.
+
+- `credits-before-archive.json` preserves the source and licence records of all 27 pictures credited at that time.
+- `gallery-before-archive.ts.txt` preserves the earlier Sacred Art descriptions.
+
+Seven Wikimedia pictures stayed in use, in `public/images/heritage/`, with their records in `src/data/image-credits.json`. The original Gondar ceiling photograph is here; an AI-enhanced crop of it is published as `decorative/gondar-ceiling.webp` and remains credited on the site.
+
+## `starter-icons/`
+
+The favicon files that came with the Astro starter project.
+
+## Renamed images
+
+On 5 December 2026 the published parish pictures were given descriptive names.
+
+| Former name (`public/images/parish/…`) | Current name |
+| --- | --- |
+| `church/church-pic.jpg` | `church/church-service.jpg` |
+| `church/church-pic2.jpg` | `church/congregation-in-worship.jpg` |
+| `church/church-pic3.jpg` | `church/outdoor-procession.jpg` |
+| `church/church-pic4.jpg` | `church/community-before-sanctuary-1.jpg` |
+| `church/church-pic5.jpg` | `church/community-before-sanctuary-2.jpg` |
+| `church/church1.webp` | `church/nave.webp` |
+| `church/inside church.jpg` | `church/sanctuary.jpg` |
+| `clergy/main-church-father.jpg` | `clergy/kesis-abebe-lamesgin.jpg` |
+| `clergy/church-father2.jpg` | `clergy/kesis-getu-hailemariam.jpg` |
+| `clergy/church-father3.jpg` | `clergy/kesis-ermiyas-sahilu.jpg` |
+| `clergy/church-father-together.jpg` | `clergy/clergy-together.jpg` |
+| `community/running.jpg` | `community/parish-run-finish.jpg` |
+| `community/running2.jpg` | `community/parish-run-gathering.jpg` |
+| `decorative/angels winged cherub faces-Photoroom.webp` | `decorative/cherub.webp` |
+| `decorative/image-Photoroom (25).webp` | `decorative/cherub-frieze.webp` |
+| `decorative/hero-angels.webp` | `decorative/gondar-ceiling.webp` |
+| `decorative/kidane_meheret-new.webp` | `decorative/kidane-mihret-icon.webp` |
+| `ministries/Mahlet.jpg`, `Mahlet2`–`4` | `ministries/mahlet-1.jpg` to `mahlet-4.jpg` |
+| `ministries/Sunday School.jpg`, `Sunday School2` | `ministries/sunday-school-1.jpg`, `sunday-school-2.jpg` |
+| `ministries/Sunday School6.jpg`, `Sunday School7` | `ministries/sunday-school-3.jpg`, `sunday-school-4.jpg` |

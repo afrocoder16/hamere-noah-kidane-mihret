@@ -1,0 +1,47 @@
+/*
+ * Styles removed because nothing used them.
+ * The blocks below came from src/styles/global.css; the last rule came
+ * from src/components/faith/FiveMysteries.astro.
+ */
+
+/* the double rule that frames a manuscript page */
+@utility framed {
+  position: relative;
+}
+
+@utility ink-rule {
+  border-color: var(--rule);
+}
+
+@keyframes ink-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes lamp {
+  0%, 100% { opacity: .55; }
+  50%      { opacity: 1; }
+}
+
+@keyframes censer {
+  0%   { transform: translateY(0)    scale(1);   opacity: 0; }
+  18%  { opacity: .5; }
+  100% { transform: translateY(-90px) scale(2.1); opacity: 0; }
+}
+
+/* the Aksumite arch — the stepped keyhole window of the old churches */
+@utility arch-mask {
+  clip-path: path("M 0 100 L 0 34 Q 0 0 50 0 Q 100 0 100 34 L 100 100 Z");
+}
+
+/* a quotation set as it would be in the margin of a gospel book */
+.marginal {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  line-height: 1.4;
+  color: var(--color-madder-800);
+  border-left: 2px solid var(--rule-gold);
+  padding-left: 1.35rem;
+}
+
+.leaf-reflection { margin-top: .8rem; }

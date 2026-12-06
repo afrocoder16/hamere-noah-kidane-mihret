@@ -1,47 +1,93 @@
-# Parish journal Google Sheets connection
+# Parish journal and Google Sheets
 
-The website uses a compact nine-column sheet. Editors add one row for each post and check `Publish` when it is ready. They can paste a Facebook post link when one is available. The website reads published rows during the next site build.
+News on the website comes from one Google Sheet. Each row is one post. The first part of this guide is for editors; the last two sections are for whoever sets up or maintains the connection.
+
+## Posting news
+
+1. Add a new row.
+2. Fill in the date, at least one title, and any summary, image, and Facebook link.
+3. Tick `Publish`.
+4. The post appears at the next rebuild. See [When it appears](#when-it-appears).
+
+To hide a post, untick `Publish`.
 
 ## The nine columns
 
 | Column | How to fill it |
 | --- | --- |
-| `Publish` | Checkbox. Turn on when the post is ready for the website. |
-| `Date` | Publication date. `YYYY-MM-DD` is safest; `Oct 5, 2026` and `10/5/2026` also work. |
-| `Title (Amharic)` | Amharic title. At least one of the two title columns must be filled in. |
-| `Title (English)` | English title. Both titles appear on every card when filled in; one title is enough for a post. |
-| `Summary (Amharic)` | Amharic text for the card. |
-| `Summary (English)` | English text for the card. Both summaries appear when filled in. |
-| `Image URL` | Optional. Paste a public image URL, a site path such as `/images/parish/church/hero-church.webp`, or the full Google Drive **Copy link** URL. A filename alone cannot load an image. A blank or broken image uses `/images/parish/church/hero-church.webp`. For Drive images, set General access to **Anyone with the link**. |
-| `Facebook Post URL` | Optional link to the full post on the parish Facebook page. **Read more** appears only when this link is filled in. |
-| `Pinned` | Checkbox. Turn on for the lead story. If several are checked, the newest one leads. |
+| `Publish` | Checkbox. Tick when the post is ready for the website. |
+| `Date` | Publication date. `YYYY-MM-DD` is safest; `Oct 5, 2026` and `10/5/2026` (month first) also work. |
+| `Title (Amharic)` | At least one of the two titles must be filled in. |
+| `Title (English)` | Both titles appear on the card when both are filled in. |
+| `Summary (Amharic)` | Optional text for the card. |
+| `Summary (English)` | Optional text for the card. |
+| `Image URL` | Optional. See [Images](#images). |
+| `Facebook Post URL` | Optional link to the full post. **Read more** appears only when it is filled in. |
+| `Pinned` | Checkbox. Tick to make this the lead story. If several are ticked, the newest one leads. |
 
-The date and at least one title are needed for a row to appear. Posts are ordered by date, newest first, wherever the row sits in the sheet, and the pinned post comes before the rest. The home page shows three; **See all parish news** opens `/journal`, which lists every published row. When a row needs attention (no title, an unreadable date, or an image or Facebook cell that cannot be used), the build log names the sheet row. Rows can appear without an image or Facebook URL. Every card shows the Amharic and English titles and summaries when those cells are filled in; an empty language cell is omitted. Preview words flow naturally, even when a sheet cell contains line breaks. Combined summaries longer than 320 characters show a short excerpt of each language so both are visible, and **Show more** reveals the full text in both languages, including the original line breaks. **Read more** opens the Facebook post link in a new tab when one is provided.
+## How posts are shown
 
-Use **Insert → Checkbox** on the `Publish` and `Pinned` columns after importing the template. The sheet currently supports one image per post. External image links must be public. Google Drive images need **Anyone with the link** access so visitors can see them.
+- The pinned post comes first, then the others by date, newest first. The order of rows in the sheet does not matter. Posts with the same date show the lower row first.
+- The home page shows three. **See all parish news** opens the `/journal` page, which lists every published post.
+- A card shows both languages when both are filled in, and leaves out an empty one.
+- When the summaries together run longer than 320 characters, the card shows the beginning of each and a **Show more** button that reveals the full text with its line breaks.
+- Each post has one image.
 
-The site downloads linked Drive images during each build and serves them from the website, so visitors do not need to load images directly from Drive. Existing Sheet cells with older site paths such as `/pics/running.jpg`, `/pics/community/running.jpg`, or `/art/gondar-wall.jpg` are mapped to the new image folders automatically.
+## Images
 
-## Publish and connect
+The `Image URL` cell accepts:
 
-1. Create a Google Sheet and import [`parish-journal-template.csv`](./parish-journal-template.csv). Keep the nine headers in row 1.
-2. Add posts as rows. Publish each full post on Facebook and paste its Facebook post URL into `Facebook Post URL`.
-3. In Google Sheets, choose **File → Share → Publish to web**. Publish this sheet as **Comma-separated values (.csv)** and copy the published CSV URL.
-4. For local development, add `PARISH_JOURNAL_SHEET_CSV_URL=<published CSV URL>` to `.env`.
-5. For GitHub Pages, add a repository Actions variable named `PARISH_JOURNAL_SHEET_CSV_URL` with the same URL. The deploy workflow reads it on each build.
-6. The site is scheduled to rebuild every hour, but GitHub delays scheduled runs: in November 2026 they came about every 8 hours, sometimes a day apart. For a prompt update, open the repository's **Actions** tab, choose **Deploy to GitHub Pages**, and select **Run workflow**. Allow a few minutes for Google to refresh its published copy first.
+- **A Google Drive link.** In Drive, set the file's **General access** to **Anyone with the link**, then paste the **Copy link** address. This is the usual choice.
+- **A public web address** beginning with `https://` that points to an image.
+- **A photograph already on the website**, such as `/images/parish/church/hero-church.webp`.
 
-If the sheet cannot be read during a build on GitHub, the build fails and the website keeps its last published version.
+A file name on its own, such as `IMG_2041.jpg`, cannot be loaded. When the cell is empty, or the image cannot be used, the card shows the parish's sanctuary photograph.
 
-The published sheet is public on the web. Put only public announcements, summaries, image URLs, and Facebook post links in it. Editors continue to manage the spreadsheet itself; the website stores no Google credentials.
+Drive images are copied into the website during each build, so visitors do not load them from Drive.
 
-## Optional: a "Publish now" button in the sheet
+## When it appears
 
-This adds a **Website** menu to the sheet that starts a rebuild, so editors do not need a GitHub account.
+The website reads the sheet only when it is rebuilt. A rebuild is scheduled every hour, but GitHub often delays it: in practice rebuilds have come several hours apart, sometimes a day.
 
-1. In GitHub, create a fine-grained personal access token limited to this repository, with **Actions: Read and write**.
-2. In the sheet, open **Extensions → Apps Script**. Under **Project Settings → Script properties**, add `GITHUB_TOKEN` with that token. Anyone who can edit the script can read the token, so keep sheet editors to trusted people.
-3. Paste this into the script editor, save, and reload the sheet.
+For a prompt update:
+
+1. Wait a few minutes for Google to refresh the published copy of the sheet.
+2. On GitHub, open the **Actions** tab, choose **Deploy to GitHub Pages**, and select **Run workflow**.
+
+Editors without a GitHub account can use the [Publish now button](#optional-a-publish-now-button-in-the-sheet).
+
+## When something does not show
+
+Open the latest run in the **Actions** tab, open the **build** job, and read the **Build** step. Rows that need attention are named there, for example `Sheet row 4: Image URL "photo.jpg" is not a link or site path`.
+
+| Problem | Cause |
+| --- | --- |
+| A post is missing | `Publish` is not ticked, both titles are empty, or the date cannot be read. |
+| The default photograph appears | The image cell is empty, is only a file name, or the Drive file is not shared with anyone who has the link. |
+| No **Read more** button | The link is empty or is not an `https://` Facebook address. |
+| Nothing has changed | The site has not rebuilt since you edited the sheet. |
+
+## Connecting the sheet
+
+This is needed once.
+
+1. Create a Google Sheet and import [`parish-journal-template.csv`](parish-journal-template.csv). Keep the nine headings in row 1.
+2. Select the `Publish` and `Pinned` columns and choose **Insert → Checkbox**.
+3. Choose **File → Share → Publish to web**, publish the sheet as **Comma-separated values (.csv)**, and copy the address.
+4. For work on your own computer, add `PARISH_JOURNAL_SHEET_CSV_URL=<address>` to the `.env` file.
+5. For the live website, add a repository **Actions variable** named `PARISH_JOURNAL_SHEET_CSV_URL` with the same address (**Settings → Secrets and variables → Actions → Variables**).
+
+The published sheet can be read by anyone who has its address. Put only public announcements in it. The website stores no Google password or credential.
+
+If the sheet cannot be read during a build on GitHub, the build fails on purpose and the website keeps its last published version.
+
+## Optional: a “Publish now” button in the sheet
+
+This adds a **Website** menu to the sheet that starts a rebuild.
+
+1. In GitHub, create a fine-grained personal access token limited to the website repository, with the permission **Actions: Read and write**. Note its expiry date; the button stops working then.
+2. In the sheet, open **Extensions → Apps Script**. Under **Project Settings → Script properties**, add `GITHUB_TOKEN` with that token. Anyone who can edit the script can read the token, so limit sheet editors to trusted people.
+3. Paste the code below into the script editor, save, and reload the sheet.
 
 ```js
 function onOpen() {

@@ -1,0 +1,59 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/layout/PageHeader.astro';
+import { PARISH } from '../../data/parish';
+import { u } from '../../lib/url';
+
+const LEARNING = [
+  { title: 'Letters & reading', body: 'Starting from the alphabet, so that children can take part in the Church’s learning.' },
+  { title: 'The foundations of faith', body: 'The first things of Orthodox Christian belief, taught at a level that fits each age.' },
+  { title: 'Christian conduct', body: 'Growing in good character, respect, and care for others.' },
+  { title: 'The order of the Church', body: 'Learning how to take part in prayer and worship, and why things are done as they are.' },
+];
+const PHOTOS = [
+  { src: '/images/parish/ministries/sunday-school-4.jpg', alt: 'Children in blue vestments taking part in an outdoor parish procession' },
+  { src: '/images/parish/ministries/sunday-school-1.jpg', alt: 'Sunday School students gathered in graduation robes' },
+];
+---
+<Base title="Hisanat Kifel" description="Hisanat Kifel, the children’s department of Hamere Noah Kidane Mihret: reading, the foundations of the faith, and Christian conduct.">
+  <PageHeader eyebrow="Departments · Hisanat Kifel" geez="ሕፃናት ክፍል" title="Where faith begins early" lede="The children’s department: a first home in the Church for the youngest members of the parish." image={u('/images/parish/church/church-service.jpg')} imageAlt="Young servers holding crosses and candles during a church service" />
+
+  <section class="mx-auto grid max-w-[1240px] items-center gap-14 px-5 py-20 lg:grid-cols-[1.15fr_.85fr] lg:gap-20 lg:px-8 lg:py-28">
+    <div data-reveal>
+      <p class="rubric">Hisanat Kifel · ሕፃናት ክፍል</p>
+      <h2 class="mt-4 text-[clamp(1.8rem,4vw,2.6rem)]">The children’s department</h2>
+      <div class="reading mt-7 text-[1.04rem] leading-[1.8] text-ink-700">
+        <p>Hisanat Kifel (ሕፃናት ክፍል) means the children’s department. It cares for the youngest members of the parish as they begin to know God, the Church, and its way of life.</p>
+        <p>The Church’s parish council regulation, the Qale Awadi, welcomes children into Sunday school from the age of four, with lessons that follow their age, and asks that they grow up knowing and respecting the order of the Church, and firm in the faith.</p>
+      </div>
+      <p class="mt-6 text-[.9rem] leading-relaxed text-ink-600">Age groups, class times, and teachers are set by the parish. Ask the parish office about current classes for your child.</p>
+      <a href={PARISH.phoneHref} class="mt-7 inline-flex border border-madder-800 px-6 py-3 font-ui text-[.7rem] tracking-[.14em] text-madder-800 uppercase transition hover:bg-madder-800 hover:text-vellum-50">Ask about children’s classes</a>
+    </div>
+    <!-- the pictures are small originals, so the frame keeps them near their own size -->
+    <div class="mx-auto grid w-full max-w-[27rem] grid-cols-2 gap-3" data-reveal style="--reveal-delay:100ms">
+      {PHOTOS.map((photo) => <img src={u(photo.src)} alt={photo.alt} class="aspect-square w-full border border-gold-700/25 object-cover shadow-panel" loading="lazy" />)}
+    </div>
+  </section>
+
+  <section class="border-y border-[var(--rule)] bg-vellum-100/70">
+    <div class="mx-auto max-w-[1240px] px-5 py-20 lg:px-8 lg:py-24">
+      <div class="mx-auto mb-12 max-w-2xl text-center" data-reveal>
+        <p class="rubric">Growing up in the Church</p>
+        <h2 class="mt-4 text-[clamp(1.75rem,3.6vw,2.5rem)]">What children can learn</h2>
+      </div>
+      <div class="grid gap-px border border-[var(--rule)] bg-[var(--rule)] sm:grid-cols-2 lg:grid-cols-4">
+        {LEARNING.map((item, i) => <article class="bg-vellum-50 p-7" data-reveal style={`--reveal-delay:${i * 70}ms`}><h3 class="font-display text-[1.12rem] text-madder-900">{item.title}</h3><p class="mt-3 text-[.94rem] leading-relaxed text-ink-600">{item.body}</p></article>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-3xl px-5 py-16 text-center lg:py-20" data-reveal>
+    <p class="rubric">For families</p>
+    <h2 class="mt-3 text-[1.8rem]">Bring your children as they are</h2>
+    <p class="mt-4 text-[1rem] leading-relaxed text-ink-600">Talk with a teacher or call the parish office. As children grow, their learning continues in Senbet Timhirt Bet.</p>
+    <div class="mt-7 flex flex-wrap items-center justify-center gap-x-8 gap-y-4 font-ui text-[.75rem] tracking-[.13em] text-madder-800">
+      <a href={PARISH.phoneHref} class="underline underline-offset-4">{PARISH.phone}</a>
+      <a href={u('/departments/senbet-timhirt-bet')} class="uppercase underline underline-offset-4">Senbet Timhirt Bet →</a>
+    </div>
+  </section>
+</Base>

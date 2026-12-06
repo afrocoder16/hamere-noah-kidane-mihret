@@ -1,8 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
-import PageHeader from '../components/PageHeader.astro';
+import PageHeader from '../components/layout/PageHeader.astro';
 import Divider from '../components/ornament/Divider.astro';
-import { PARISH } from '../lib/parish';
+import { CLERGY, PARISH } from '../data/parish';
 import { u } from '../lib/url';
 
 const TIMELINE = [
@@ -65,33 +65,6 @@ const TIMELINE = [
       'continues the worship and sacramental life of the Ethiopian Orthodox Tewahedo Church.',
   },
 ];
-
-const CLERGY = [
-  {
-    name: 'Melake Berhan Kesis Abebe Lamesgin',
-    nameAm: 'መልአከ ብርሃን ቀሲስ አበበ ላመስግን',
-    role: 'Head Priest',
-    roleAm: 'አስተዳዳሪ',
-    image: '/images/parish/clergy/main-church-father.jpg',
-    alt: 'Portrait of Melake Berhan Kesis Abebe Lamesgin',
-  },
-  {
-    name: 'Like Berhanat Kesis Ermiyas Sahilu',
-    nameAm: 'ሊቀ ብርሃናት ቀሲስ ኤርምያስ ሳህሉ',
-    role: 'Director of Evangelism',
-    roleAm: 'የስብከተ ወንጌል ኃላፊ',
-    image: '/images/parish/clergy/church-father3.jpg',
-    alt: 'Portrait of Like Berhanat Kesis Ermiyas Sahilu',
-  },
-  {
-    name: 'Megabe Serat Kesis Getu Hailemariam',
-    nameAm: 'መጋቤ ሥርዓት ቀሲስ ጌቱ ሃይለማርያም',
-    role: 'Manager of Sacred Vessels',
-    roleAm: 'ቄሰ ገበዝ',
-    image: '/images/parish/clergy/church-father2.jpg',
-    alt: 'Portrait of Megabe Serat Kesis Getu Hailemariam',
-  },
-] as const;
 ---
 
 <Base
@@ -141,7 +114,7 @@ const CLERGY = [
         <div class="relative bg-ink-950 p-2.5 shadow-lifted sm:p-3">
           <picture>
             <img
-              src={u('/images/parish/church/church1.webp')}
+              src={u('/images/parish/church/nave.webp')}
               alt="The nave and sanctuary of Hamere Noah Kidane Mihret Church in Sioux Falls"
               width="1086"
               height="1448"
@@ -323,7 +296,7 @@ const CLERGY = [
         <div class="grid gap-2.5 lg:grid-cols-12 lg:gap-3">
           <figure class="group relative overflow-hidden bg-ink-950 lg:col-span-7 lg:row-span-2">
             <img
-              src={u('/images/parish/church/church-pic3.jpg')}
+              src={u('/images/parish/church/outdoor-procession.jpg')}
               alt="Clergy and faithful taking part in an outdoor church procession"
               width="2048"
               height="1365"
@@ -334,7 +307,7 @@ const CLERGY = [
 
           <figure class="group relative overflow-hidden bg-ink-950 lg:col-span-5">
             <img
-              src={u('/images/parish/church/church-pic.jpg')}
+              src={u('/images/parish/church/church-service.jpg')}
               alt="Clergy and faithful gathered during a church service"
               width="2000"
               height="924"
@@ -345,7 +318,7 @@ const CLERGY = [
 
           <figure class="group relative overflow-hidden bg-ink-950 lg:col-span-5">
             <img
-              src={u('/images/parish/church/church-pic2.jpg')}
+              src={u('/images/parish/church/congregation-in-worship.jpg')}
               alt="The congregation gathered for worship beneath an Ethiopian flag"
               width="2000"
               height="924"
@@ -358,7 +331,7 @@ const CLERGY = [
         <div class="mt-2.5 grid gap-2.5 sm:grid-cols-2 lg:mt-3 lg:gap-3">
           <figure class="group relative overflow-hidden bg-ink-950">
             <img
-              src={u('/images/parish/church/church-pic4.jpg')}
+              src={u('/images/parish/church/community-before-sanctuary-1.jpg')}
               alt="Clergy, young people, and parishioners gathered before the sanctuary"
               width="2048"
               height="1365"
@@ -369,7 +342,7 @@ const CLERGY = [
 
           <figure class="group relative overflow-hidden bg-ink-950">
             <img
-              src={u('/images/parish/church/church-pic5.jpg')}
+              src={u('/images/parish/church/community-before-sanctuary-2.jpg')}
               alt="The parish community gathered before the painted sanctuary"
               width="2048"
               height="1365"

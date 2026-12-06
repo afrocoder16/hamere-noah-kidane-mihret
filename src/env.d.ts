@@ -2,7 +2,6 @@
 
 interface ImportMetaEnv {
   readonly PARISH_JOURNAL_SHEET_CSV_URL?: string;
-  readonly PUBLIC_ADMIN_API_URL?: string;
 }
 
 interface ImportMeta {

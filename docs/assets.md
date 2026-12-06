@@ -1,28 +1,60 @@
-# Images, icons, and documents
+# Images and documents
 
-Astro copies `public/` into the built site. Files here are public URLs, so source code passes their paths through `u()` from `src/lib/url.ts` to account for the GitHub Pages base path.
+Everything in `public/` is copied into the website unchanged, and anyone can download it. Keep private, draft, and retired files out of it.
 
-| Location | Use |
+## Locations
+
+| Folder | Use |
 | --- | --- |
-| `public/images/parish/church/` | Church building and interior photos, including the home hero. |
-| `public/images/parish/clergy/` | Clergy portraits and group photos. |
-| `public/images/parish/community/` | Parish gatherings and run photos. |
-| `public/images/parish/ministries/` | Deacons, Mahlet, and Sunday School photos. |
-| `public/images/parish/decorative/` | Artwork and decorative backgrounds used on parish pages. |
-| `public/images/heritage/` | Retained third-party art used on the website. |
-| `public/icons/` | The parish favicon. |
-| `public/documents/` | Approved parish council PDFs exposed for download. |
-| `src/data/image-credits.json` | Source and licence records for heritage art and the altered Gondar ceiling. |
-| `archive/images/` | Retired images and unused starter icons, outside the published website. |
+| `public/images/parish/brand/` | The church emblem shown in the header. |
+| `public/images/parish/church/` | The building, services, and congregation. Includes the home hero and the social sharing card. |
+| `public/images/parish/clergy/` | Clergy portraits and group photographs. |
+| `public/images/parish/community/` | Parish gatherings and events. |
+| `public/images/parish/ministries/` | Mahlet and Sunday School. |
+| `public/images/parish/decorative/` | Artwork used as decoration or background. |
+| `public/images/heritage/` | Third-party photographs from Wikimedia Commons. |
+| `public/icons/` | The browser tab icon. |
+| `public/documents/` | Approved parish council PDFs. |
 
-For new images, use a descriptive lowercase filename with hyphens, such as `parish-run-2026.jpg`, and place it in the matching folder. Existing image filenames were preserved during the move to avoid changing their identity. Publish large images as WebP and keep the original in `archive/images/originals/`. Add a source and licence record for any new third-party art. Keep private, draft, and retired files outside `public/`.
+## Adding images
 
-The journal's `Image URL` cell can use a current site path such as `/images/parish/community/running.jpg`, a public image URL, or a Google Drive sharing link. A blank or failed image uses `/images/parish/church/hero-church.webp`. The loader maps old `/pics/filename`, `/pics/folder/filename`, and `/art/filename` values in Sheet rows to their current folders. New rows should use current paths. Direct links to the old URLs are not served by the site. See [parish-journal-google-sheets.md](parish-journal-google-sheets.md) for editor instructions.
+- Use a lowercase, hyphenated name that describes the picture, such as `parish-run-2027.jpg`.
+- Aim for at least 1600 pixels on the longer side and under about 500 KB. WebP gives the smallest files.
+- In source code, pass the path through `u()` from `src/lib/url.ts`.
+- Publish photographs of parishioners only with permission, and take particular care with children.
+- For any third-party picture, add its source and licence to `src/data/image-credits.json` before publishing it.
+
+`npm test` fails if the source names an image that is not in `public/`.
+
+## Special files
+
+| File | Role |
+| --- | --- |
+| `parish/church/hero-church.webp` | Home hero, and the default picture for news posts. Keep this name. |
+| `parish/church/share-card.jpg` | Shown when a page is shared on social media. 1200 × 630 pixels. |
+| `parish/brand/church-emblem.webp` | The header emblem, 228 × 256 pixels with a transparent background, made from the full-size file in [`archive/images/originals/`](../archive/images/README.md). The wording beside it is `PARISH.brandName` in `src/data/parish.ts`. |
 
 ## AI-enhanced images
 
-These were enhanced with AI tools: the home hero (`church/hero-church.webp`), the church interior (`church/church1.webp`), the Kidane Mihret icon (`decorative/kidane_meheret-new.webp`), and the Gondar ceiling (`decorative/hero-angels.webp`). The Credits page says so; keep it current when adding another. A changed third-party image also needs a `changes` note in `image-credits.json`, and a share-alike licence applies to the changed copy too. The untouched files, including any content credentials embedded in them, are in `archive/images/originals/`; the WebP copies do not carry that metadata.
+These pictures were enhanced with AI tools:
 
-## Publishing and retiring
+| Published file | Picture |
+| --- | --- |
+| `parish/church/hero-church.webp` | Home view of the sanctuary |
+| `parish/church/nave.webp` | Church interior |
+| `parish/decorative/kidane-mihret-icon.webp` | Kidane Mihret icon |
+| `parish/decorative/gondar-ceiling.webp` | Gondar church ceiling |
 
-Before publishing photos of parishioners, especially children, confirm that sharing is permitted. For retired assets, move the file to `archive/images/` and record its former path and credits there. Update site references before moving it. The [archive inventory](../archive/images/README.md) records the earlier third-party art cleanup.
+The Credits page says so. Keep it up to date when adding another. A changed third-party image also needs a `changes` note in `image-credits.json`, and a share-alike licence applies to the changed copy as well.
+
+The untouched files, with any content credentials embedded in them, are in [`archive/images/originals/`](../archive/images/README.md). The published WebP copies do not carry that information.
+
+## Retiring images
+
+1. Remove every reference in `src/`.
+2. Move the file to `archive/images/`.
+3. Record it in the [archive inventory](../archive/README.md).
+
+## News post images
+
+These come from the journal sheet, not from this folder. See the [journal guide](parish-journal-google-sheets.md#images).

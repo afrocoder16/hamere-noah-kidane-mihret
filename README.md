@@ -1,73 +1,96 @@
 # Hamere Noah Kidane Mihret
 
-Astro website for the Hamere Noah Kidane Mihret Ethiopian Orthodox Tewahedo parish in Sioux Falls, South Dakota.
+The website of Hamere Noah Kidane Mihret Ethiopian Orthodox Tewahedo Church in Sioux Falls, South Dakota.
 
-## Local development
+**Current address:** <https://afrocoder16.github.io/hamere-noah-kidane-mihret/>
 
-Use Node.js 22.22 or newer.
+The site introduces the parish, its faith, and its services, shows the day in the Ethiopian Orthodox calendar, and publishes parish news written in a Google Sheet. Visitors can switch the interface between English and Amharic.
+
+## Find what you need
+
+| I want to… | Read |
+| --- | --- |
+| Post parish news | [Parish journal and Google Sheets](docs/parish-journal-google-sheets.md) |
+| Change service times, contact details, clergy, photos, or documents | [Content guide](docs/content-guide.md) |
+| See what must be confirmed before the site launches | [Launch checklist](docs/launch-checklist.md) |
+| Run the site on my computer | [Development guide](docs/development.md) |
+| Understand how the code fits together | [Architecture](docs/architecture.md) |
+| Publish, roll back, or move to a domain name | [Deployment](docs/deployment.md) |
+| See what changed recently | [Changelog](docs/changelog.md) |
+| Fix or add Amharic wording | [Translations](docs/translations.md) |
+| Check or change feast and fast dates | [Church calendar](docs/calendar.md) |
+
+All guides are listed in [docs/](docs/README.md).
+
+## Pages
+
+| Address | Page | State |
+| --- | --- | --- |
+| `/` | Home: welcome, today's calendar, name, latest news, the order of Sunday | Live |
+| `/about` | The parish, its clergy, and Church history | Live |
+| `/faith` | Creed, five mysteries, sacraments, monthly calendar | Live |
+| `/services` | Pastoral care, sacraments, and a first visit | Live; its two forms are previews |
+| `/departments` | The church departments, with a page each for the Sebeka Gubae, Sebkete Wengel, Senbet Timhirt Bet (with the Mezemeran), and Hisanat Kifel | Live; descriptions await parish confirmation |
+| `/visit` | Address, contacts, and service times | Live; times and email await confirmation |
+| `/journal` | Every published news post | Live |
+| `/membership` | Becoming a member | Live; its form is a preview |
+| `/give` | Giving and tithe | Preview only; no payment is taken |
+| `/sacred-art` | Ethiopian Orthodox sacred art | Live |
+| `/credits` | Image sources and licences | Live |
+| `/calendar`, `/gallery`, `/community`, `/services/…` | Old addresses that forward to their new pages | Redirects |
+
+A "preview" looks complete but sends and stores nothing on any server.
+
+## Quick start
+
+You need [Node.js](https://nodejs.org/) 22.22 or newer.
 
 ```bash
-npm ci
-npx astro dev --background
-npx astro dev status
-npx astro dev logs
-npx astro dev stop
-npm run check
-npm test
-npm run build
+npm ci                       # install the exact locked versions
+cp .env.example .env         # then add the journal sheet address
+npx astro dev --background   # start the site at http://localhost:4321/
+npx astro dev stop           # stop it
 ```
 
-The development site runs at `http://localhost:4321/`. The static build is written to `dist/`.
+Before sending a change:
 
-Copy `.env.example` to `.env` and set `PARISH_JOURNAL_SHEET_CSV_URL` to the published Google Sheets CSV URL. `.env` is ignored by Git.
+```bash
+npm run check   # type check
+npm test        # calendar, journal, and image tests
+npm run build   # production build into dist/
+```
 
-## Project layout
+The site runs without the sheet address; the journal is simply empty. See the [development guide](docs/development.md).
 
-| Path | Purpose |
-| --- | --- |
-| `src/pages/` | Public and admin routes. |
-| `src/components/` | Shared page sections and UI; `journal/`, `admin/`, and `ornament/` group related components. |
-| `src/layouts/` | Public and admin page shells. |
-| `src/lib/parish.ts` | Parish details, service information, and page content. |
-| `src/lib/ethiopic.ts` | Ethiopian calendar and clock calculations. |
-| `src/lib/parish-journal.ts` | Reads the published Google Sheets CSV during the build. |
-| `src/lib/journal-csv.ts` | Turns sheet rows into posts: dates, ordering, and image links. |
-| `src/lib/gallery.ts` | Sacred Art gallery entries and image credit type. |
-| `src/data/image-credits.json` | Source and licence records for credited art. |
-| `src/i18n/` and `src/scripts/` | Amharic translations and the language switch. |
-| `src/styles/` | Global styles and design tokens. |
-| `public/images/parish/` | Parish images grouped into `church/`, `clergy/`, `community/`, `ministries/`, and `decorative/`. |
-| `public/images/heritage/` | Retained third-party art used in the site. |
-| `public/icons/` | The parish favicon. |
-| `public/documents/` | Public parish council PDFs. |
-| `archive/` | Previous content and images retained outside the public site. |
-| `tests/` | Calendar and journal tests (`npm test`). |
-| `docs/` | Editing and development guides. |
+## Project structure
 
-Astro serves `public/` files without processing them. Source references use the new folders; the journal loader also recognizes older `/pics/` and `/art/` paths in Google Sheets rows.
+```text
+.
+├── src/
+│   ├── pages/          one file per web page; the file path is the address
+│   ├── layouts/        the shell shared by every page
+│   ├── components/     page building blocks, grouped by feature
+│   ├── data/           parish facts, gallery text, and image credits
+│   ├── lib/            calendar arithmetic, journal loading, link helpers
+│   ├── i18n/           Amharic dictionaries and the language switch
+│   └── styles/         colours, type, and shared styles
+├── public/             files published exactly as they are
+│   ├── images/         parish photographs and third-party art
+│   ├── documents/      parish council PDFs
+│   └── icons/
+├── tests/              automated tests
+├── docs/               guides
+├── archive/            retired material, not published
+└── .github/workflows/  automatic build and publishing
+```
 
-See the [project guides](docs/README.md) for the architecture and asset conventions.
+## How it works
 
-## Parish journal
+- The site is built with [Astro](https://astro.build/) and Tailwind CSS into plain files. There is no server or database.
+- GitHub Actions builds it and publishes it to GitHub Pages after every change to the `main` branch, and again several times a day.
+- Parish news is read from a published Google Sheet during each build.
+- Feasts, fasts, and the Ethiopian date are calculated by the site itself, then refreshed in the visitor's browser.
 
-Google Sheets is the public journal's source of truth. Editors add one row per post and check `Publish`. Posts are ordered by date, with the pinned post first. The home page shows three; `/journal` lists them all. Amharic and English titles and summaries come from their respective cells. `Show more` expands long summaries; `Read more` opens the Facebook post link when supplied.
+## Credits
 
-The site reads the published CSV during each build. Local development also reads it when rendering the page. GitHub Actions rebuilds the deployed site on pushes to `main`, on manual runs, and on a schedule that GitHub runs a few times a day. If the sheet cannot be read there, the build fails and the last published site stays online. See [the Google Sheets guide](docs/parish-journal-google-sheets.md) and its [nine-column template](docs/parish-journal-template.csv).
-
-The `/admin` interface currently saves browser drafts. It does not publish to the public journal. The proposed future API is described in [the admin handoff](docs/admin-phase-two.md).
-
-## Images and credits
-
-Parish photographs are grouped in `public/images/parish/`. Seven Wikimedia images remain in `public/images/heritage/` for backgrounds and the Sacred Art gallery. The [Credits page](src/pages/credits.astro) reads their source and licence records from `src/data/image-credits.json`, and says which images were enhanced with AI tools. Earlier images and their original metadata are preserved in [the image archive](archive/images/README.md).
-
-Approved council PDFs can be placed in `public/documents/`; see [the document guide](docs/sebeka-gubae-document-library.md).
-
-## Deployment and content review
-
-The [GitHub Pages workflow](.github/workflows/deploy.yml) type checks, tests, builds, and publishes `dist/`. Set the repository Actions variable `PARISH_JOURNAL_SHEET_CSV_URL` to the same published CSV URL used locally. `astro.config.mjs` sets the GitHub Pages base path during Actions builds.
-
-Before publishing parish details, review the `TODO` values in `src/lib/parish.ts`. Several service and contact details still need confirmation from the parish office.
-
-Online giving is a preview: card fields are switched off and nothing is sent. Zelle, Cash App, and Venmo show "To be confirmed" until their confirmed handles are entered in `GIVING_HANDLES` in `src/lib/parish.ts`.
-
-Astro is pinned to 7.4.1 because later 7.4 releases need Node.js 22.23.4 or newer. After upgrading Node, run `npm install astro@latest` to pick up its newer fixes, and raise `engines` in `package.json`.
+Sources and licences for third-party images are shown on the site's Credits page and recorded in [`src/data/image-credits.json`](src/data/image-credits.json). Images enhanced with AI tools are named there and in [the asset guide](docs/assets.md#ai-enhanced-images). Site crafted by [Midvora](https://midvora.com).

@@ -1,0 +1,211 @@
+<div class="calendar-layout" data-faith-calendar>
+  <div class="calendar-main">
+    <div class="calendar-head">
+      <div>
+        <p class="calendar-kicker" data-calendar-label>Monthly calendar</p>
+        <h3 data-calendar-title></h3>
+      </div>
+      <div class="calendar-controls">
+        <button type="button" data-calendar-prev aria-label="Previous month">‹</button>
+        <button type="button" data-calendar-today>Today</button>
+        <button type="button" data-calendar-next aria-label="Next month">›</button>
+      </div>
+    </div>
+    <div class="calendar-scroll" role="region" aria-label="Ethiopian monthly calendar" tabindex="0">
+      <div class="calendar-weekdays" data-calendar-weekdays></div>
+      <div class="calendar-days" data-calendar-days></div>
+    </div>
+    <p class="calendar-swipe">Swipe sideways to see the full week →</p>
+  </div>
+  <aside class="calendar-aside">
+    <div class="calendar-panel selected-panel">
+      <p class="panel-kicker"><span aria-hidden="true">▦</span><span data-selected-label>Selected day</span></p>
+      <h4 data-selected-title></h4>
+      <p class="gregorian-date" data-selected-gregorian></p>
+      <div class="selected-observance" data-selected-observance></div>
+    </div>
+    <div class="calendar-panel month-panel">
+      <p class="panel-kicker"><span aria-hidden="true">✧</span><span data-month-label>This month</span></p>
+      <div data-month-feasts></div>
+    </div>
+  </aside>
+  <noscript>Enable JavaScript to view the monthly calendar.</noscript>
+</div>
+
+<style>
+  .calendar-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(16rem, 20rem); gap: 2rem; align-items: start; }
+  .calendar-main { overflow: hidden; border: 1px solid rgb(138 98 26 / 36%); background: var(--color-vellum-50); box-shadow: 0 16px 42px -28px rgb(20 16 12 / 34%); }
+  .calendar-head { display: flex; align-items: end; justify-content: space-between; gap: 1.5rem; min-height: 7.5rem; padding: 1.5rem 1.7rem; background: color-mix(in oklab, var(--color-malachite-700) 9%, var(--color-vellum-50)); }
+  .calendar-kicker, .panel-kicker { font-family: var(--font-ui); font-size: .7rem; font-weight: 600; letter-spacing: .19em; text-transform: uppercase; color: var(--color-malachite-800); }
+  .calendar-head h3 { margin-top: .45rem; color: var(--color-ink-900); font-size: clamp(1.8rem, 3vw, 2.7rem); font-weight: 500; }
+  .calendar-controls { display: flex; gap: .4rem; flex-shrink: 0; }
+  .calendar-controls button { min-width: 2.4rem; min-height: 2.25rem; padding: 0 .6rem; border: 1px solid rgb(30 92 74 / 30%); background: var(--color-vellum-50); color: var(--color-ink-800); font-family: var(--font-ui); font-size: .72rem; font-weight: 600; cursor: pointer; box-shadow: 0 2px 5px rgb(20 16 12 / 7%); }
+  .calendar-controls button:hover { background: var(--color-gold-200); }
+  .calendar-scroll { overflow-x: auto; }
+  .calendar-swipe { display: none; padding: .55rem 1rem; color: var(--color-ink-600); font-family: var(--font-ui); font-size: .68rem; letter-spacing: .04em; }
+  .calendar-weekdays, .calendar-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); min-width: 45rem; }
+  .calendar-weekdays { border-top: 1px solid rgb(30 92 74 / 20%); border-bottom: 1px solid rgb(30 92 74 / 20%); }
+  .calendar-weekdays :global(span) { padding: .65rem .25rem; border-right: 1px solid rgb(30 92 74 / 15%); color: var(--color-ink-600); font-family: var(--font-ui); font-size: .62rem; font-weight: 600; letter-spacing: .13em; text-align: center; text-transform: uppercase; }
+  .calendar-weekdays :global(span:last-child) { border-right: 0; }
+  .calendar-days { grid-auto-rows: minmax(7.1rem, auto); }
+  .calendar-days :global(.calendar-empty) { background: color-mix(in oklab, var(--color-malachite-700) 10%, var(--color-vellum-50)); }
+  .calendar-days :global(.calendar-day) { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; padding: .55rem .55rem .45rem; border: 1px solid transparent; background: transparent; color: var(--color-ink-800); text-align: left; cursor: pointer; }
+  .calendar-days :global(.calendar-day:hover) { background: var(--color-gold-200); }
+  .calendar-days :global(.calendar-day.is-selected) { border-color: var(--color-malachite-700); background: color-mix(in oklab, var(--color-malachite-400) 23%, var(--color-vellum-50)); }
+  .calendar-days :global(.calendar-day.is-today .day-number) { color: var(--color-madder-800); text-decoration: underline; text-underline-offset: .18em; }
+  .calendar-days :global(.day-number) { font-family: var(--font-display); font-size: 1.25rem; line-height: 1.25; }
+  .calendar-days :global(.day-gregorian) { margin-top: .2rem; color: var(--color-ink-600); font-family: var(--font-ui); font-size: .62rem; line-height: 1.4; }
+  .calendar-days :global(.day-event) { display: -webkit-box; overflow: hidden; margin-top: auto; padding-top: .6rem; color: var(--color-malachite-800); font-family: var(--font-ui); font-size: .65rem; line-height: 1.3; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .calendar-days :global(.day-fast) { color: var(--color-madder-700); }
+  .calendar-aside { display: grid; gap: 1.25rem; }
+  .calendar-panel { min-height: 8rem; padding: 1.3rem 1.4rem; border: 1px solid rgb(30 92 74 / 28%); background: var(--color-vellum-50); }
+  .selected-panel { min-height: 12rem; background: color-mix(in oklab, var(--color-malachite-700) 8%, var(--color-vellum-50)); }
+  .panel-kicker { display: flex; align-items: center; gap: .7rem; }
+  .panel-kicker > span:first-child { color: var(--color-gold-700); font-size: 1.2rem; line-height: 1; }
+  .calendar-panel h4 { margin-top: 1.35rem; color: var(--color-ink-900); font-family: var(--font-display); font-size: 1.45rem; font-weight: 500; }
+  .gregorian-date { margin-top: .45rem; color: var(--color-ink-600); font-family: var(--font-ui); font-size: .72rem; }
+  .selected-observance { margin-top: 1.4rem; color: var(--color-ink-700); font-family: var(--font-ui); font-size: .78rem; line-height: 1.6; }
+  .selected-observance :global(.selected-feast) { margin-bottom: .55rem; color: var(--color-malachite-800); font-weight: 600; }
+  .selected-observance :global(.selected-fast) { color: var(--color-madder-700); }
+  .month-panel :global(.month-feast) { padding-top: 1.3rem; color: var(--color-ink-900); font-family: var(--font-ui); font-size: .8rem; font-weight: 600; line-height: 1.4; }
+  .month-panel :global(.month-feast-date) { display: block; margin-top: .25rem; color: var(--color-ink-600); font-size: .72rem; font-weight: 400; }
+  .month-panel :global(.month-empty) { margin-top: 1.2rem; color: var(--color-ink-600); font-family: var(--font-ui); font-size: .76rem; }
+  @media (max-width: 1000px) { .calendar-layout { grid-template-columns: 1fr; } .calendar-aside { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 600px) { .calendar-head { align-items: flex-start; flex-direction: column; min-height: 0; } .calendar-aside { grid-template-columns: 1fr; } .calendar-days { grid-auto-rows: minmax(6.5rem, auto); } .calendar-swipe { display: block; } }
+</style>
+
+<script>
+  import { MONTHS, WEEKDAYS, fixedFeasts, movableFeasts, fromEthiopic, toEthiopic, isEthiopicLeap, fastStatus, toGeez, type EthDate, type Observance } from '../../lib/ethiopic';
+
+  const root = document.querySelector<HTMLElement>('[data-faith-calendar]');
+  const today = new Date();
+  const todayEth = toEthiopic(today);
+  let view = { year: todayEth.year, month: todayEth.month };
+  let selected: EthDate = { ...todayEth };
+
+  const el = (selector: string) => root?.querySelector<HTMLElement>(selector) ?? null;
+  const am = () => document.documentElement.lang === 'am';
+  const dateKey = (date: Date) => `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
+  const gregorian = (date: Date) => date.toLocaleDateString(am() ? 'am-ET-u-ca-gregory' : 'en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  const monthName = (month: number) => am() ? MONTHS[month - 1].geez : MONTHS[month - 1].tr;
+  const dayNumber = (day: number) => am() ? toGeez(day) : String(day);
+  const feastName = (feast: Observance) => am() ? feast.geez : feast.en;
+
+  function observances() {
+    const first = fromEthiopic({ year: view.year, month: view.month, day: 1 });
+    const years = [first.getFullYear() - 1, first.getFullYear(), first.getFullYear() + 1];
+    return [...fixedFeasts(view.year), ...years.flatMap(movableFeasts)].filter((o) => {
+      const e = toEthiopic(o.date);
+      return e.year === view.year && e.month === view.month;
+    }).sort((a, b) => +a.date - +b.date);
+  }
+
+  function render() {
+    if (!root) return;
+    const title = el('[data-calendar-title]');
+    if (title) title.textContent = `${monthName(view.month)} ${am() ? toGeez(view.year) : view.year}`;
+    const labels: Record<string, string> = {
+      '[data-calendar-label]': am() ? 'የወሩ ቀን መቁጠሪያ' : 'Monthly calendar',
+      '[data-selected-label]': am() ? 'የተመረጠ ቀን' : 'Selected day',
+      '[data-month-label]': am() ? 'የወሩ በዓላት' : 'This month',
+      '[data-calendar-today]': am() ? 'ዛሬ' : 'Today',
+    };
+    for (const [selector, value] of Object.entries(labels)) { const node = el(selector); if (node) node.textContent = value; }
+    const weekdays = el('[data-calendar-weekdays]');
+    if (weekdays) {
+      weekdays.replaceChildren(...WEEKDAYS.map((d) => {
+        const span = document.createElement('span');
+        span.textContent = am() ? d.geez : d.en.slice(0, 3);
+        return span;
+      }));
+    }
+
+    const feasts = observances();
+    const byDay = new Map<number, Observance[]>();
+    for (const feast of feasts) {
+      const day = toEthiopic(feast.date).day;
+      byDay.set(day, [...(byDay.get(day) ?? []), feast]);
+    }
+    const first = fromEthiopic({ year: view.year, month: view.month, day: 1 });
+    const days = view.month === 13 ? (isEthiopicLeap(view.year) ? 6 : 5) : 30;
+    const grid = el('[data-calendar-days]');
+    if (grid) {
+      const cells: HTMLElement[] = [];
+      for (let i = 0; i < first.getDay(); i++) {
+        const empty = document.createElement('div');
+        empty.className = 'calendar-empty';
+        empty.setAttribute('aria-hidden', 'true');
+        cells.push(empty);
+      }
+      for (let day = 1; day <= days; day++) {
+        const date = fromEthiopic({ year: view.year, month: view.month, day });
+        const event = byDay.get(day)?.[0];
+        const fast = fastStatus(date).fasting;
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'calendar-day';
+        if (selected.year === view.year && selected.month === view.month && selected.day === day) button.classList.add('is-selected');
+        if (dateKey(date) === dateKey(today)) button.classList.add('is-today');
+        button.setAttribute('aria-label', `${monthName(view.month)} ${dayNumber(day)}, ${am() ? toGeez(view.year) : view.year}; ${gregorian(date)}${event ? '; ' + feastName(event) : ''}`);
+        const number = document.createElement('span'); number.className = 'day-number'; number.textContent = dayNumber(day);
+        const gDate = document.createElement('span'); gDate.className = 'day-gregorian'; gDate.textContent = gregorian(date);
+        button.append(number, gDate);
+        if (event || fast) {
+          const label = document.createElement('span');
+          label.className = `day-event${event ? '' : ' day-fast'}`;
+          label.textContent = event ? feastName(event) : (am() ? '• ጾም' : '• Fast');
+          button.append(label);
+        }
+        button.addEventListener('click', () => { selected = { year: view.year, month: view.month, day }; render(); });
+        cells.push(button);
+      }
+      grid.replaceChildren(...cells);
+    }
+
+    const selectedDate = fromEthiopic(selected);
+    const selectedTitle = el('[data-selected-title]');
+    if (selectedTitle) selectedTitle.textContent = `${monthName(selected.month)} ${dayNumber(selected.day)}`;
+    const selectedGregorian = el('[data-selected-gregorian]');
+    if (selectedGregorian) selectedGregorian.textContent = gregorian(selectedDate);
+    const selectedBox = el('[data-selected-observance]');
+    if (selectedBox) {
+      const selectedEvents = byDay.get(selected.day) ?? [];
+      const fragments: HTMLElement[] = [];
+      if (selectedEvents.length) for (const event of selectedEvents) {
+        const line = document.createElement('p'); line.className = 'selected-feast'; line.textContent = feastName(event); fragments.push(line);
+      }
+      else { const line = document.createElement('p'); line.textContent = am() ? 'ለዚህ ቀን የተዘረዘረ በዓል የለም።' : 'No feast is listed for this date.'; fragments.push(line); }
+      const fast = fastStatus(selectedDate);
+      if (fast.fasting) { const line = document.createElement('p'); line.className = 'selected-fast'; line.textContent = am() ? `ጾም · ${fast.geez}` : `Fast · ${fast.tr}`; fragments.push(line); }
+      selectedBox.replaceChildren(...fragments);
+    }
+    const monthFeasts = el('[data-month-feasts]');
+    if (monthFeasts) {
+      const listed = feasts.filter((o) => o.kind === 'feast' || o.kind === 'patronal');
+      const elements: HTMLElement[] = [];
+      for (const feast of listed) {
+        const item = document.createElement('p'); item.className = 'month-feast'; item.textContent = feastName(feast);
+        const date = document.createElement('span'); date.className = 'month-feast-date'; date.textContent = `${monthName(view.month)} ${dayNumber(toEthiopic(feast.date).day)}`;
+        item.append(date); elements.push(item);
+      }
+      if (!elements.length) { const item = document.createElement('p'); item.className = 'month-empty'; item.textContent = am() ? 'በዚህ ወር የተዘረዘረ በዓል የለም።' : 'No feast is listed this month.'; elements.push(item); }
+      monthFeasts.replaceChildren(...elements);
+    }
+  }
+
+  function shift(delta: number) {
+    let month = view.month + delta;
+    let year = view.year;
+    if (month < 1) { month = 13; year--; }
+    if (month > 13) { month = 1; year++; }
+    view = { year, month };
+    selected = { year, month, day: 1 };
+    render();
+  }
+
+  root?.querySelector('[data-calendar-prev]')?.addEventListener('click', () => shift(-1));
+  root?.querySelector('[data-calendar-next]')?.addEventListener('click', () => shift(1));
+  root?.querySelector('[data-calendar-today]')?.addEventListener('click', () => { view = { year: todayEth.year, month: todayEth.month }; selected = { ...todayEth }; render(); });
+  new MutationObserver(() => render()).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+  render();
+</script>

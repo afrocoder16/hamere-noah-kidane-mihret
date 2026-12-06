@@ -1,4 +1,5 @@
-@import "tailwindcss";
+/* Class names are collected from src/ only, so docs/ and archive/ add no CSS. */
+@import "tailwindcss" source("../");
 
 /* ═══════════════════════════════════════════════════════════════════════
    ሐመረ ኖኅ ኪዳነ ምሕረት — design system
@@ -64,6 +65,7 @@
 
   --font-display: "Cinzel", "Cormorant Garamond", Georgia, serif;
   --font-serif: "EB Garamond", Georgia, "Times New Roman", serif;
+  --font-brand: "Instrument Serif", "EB Garamond", Georgia, serif;
   --font-geez: "Noto Serif Ethiopic", "Abyssinica SIL", serif;
   --font-ui: "Jost", ui-sans-serif, system-ui, sans-serif;
 
@@ -168,15 +170,6 @@
   box-shadow: var(--shadow-panel);
 }
 
-/* the double rule that frames a manuscript page */
-@utility framed {
-  position: relative;
-}
-
-@utility ink-rule {
-  border-color: var(--rule);
-}
-
 /* small caps label, like a rubric written in red */
 @utility rubric {
   font-family: var(--font-ui);
@@ -204,25 +197,9 @@
 
 /* ═══════════════════  motion  ═══════════════════ */
 
-@keyframes ink-in {
-  from { opacity: 0; transform: translateY(14px); }
-  to   { opacity: 1; transform: none; }
-}
-
 @keyframes draw {
   from { stroke-dashoffset: var(--dash, 1200); }
   to   { stroke-dashoffset: 0; }
-}
-
-@keyframes lamp {
-  0%, 100% { opacity: .55; }
-  50%      { opacity: 1; }
-}
-
-@keyframes censer {
-  0%   { transform: translateY(0)    scale(1);   opacity: 0; }
-  18%  { opacity: .5; }
-  100% { transform: translateY(-90px) scale(2.1); opacity: 0; }
 }
 
 /* elements marked [data-reveal] fade up as they enter the page.
@@ -240,11 +217,6 @@ html.js [data-reveal].revealed { opacity: 1; transform: none; }
 }
 
 /* ═══════════════════  ornament helpers  ═══════════════════ */
-
-/* the Aksumite arch — the stepped keyhole window of the old churches */
-@utility arch-mask {
-  clip-path: path("M 0 100 L 0 34 Q 0 0 50 0 Q 100 0 100 34 L 100 100 Z");
-}
 
 @utility tilet-band {
   background-image: repeating-linear-gradient(
@@ -267,35 +239,29 @@ html.js [data-reveal].revealed { opacity: 1; transform: none; }
  */
 
 [data-header][data-over-hero]:not(.is-scrolled) {
-  --brand-en: var(--color-vellum-50);
-  --brand-geez: var(--color-gold-300);
+  --brand-name: var(--color-vellum-50);
+  --brand-kind: var(--color-gold-300);
   --nav-fg: color-mix(in oklab, var(--color-vellum-100) 82%, transparent);
   --nav-fg-hover: var(--color-gold-300);
   --nav-sub: color-mix(in oklab, var(--color-gold-300) 62%, transparent);
-  --nav-mark: var(--color-gold-400);
-  --nav-mark-ring: color-mix(in oklab, var(--color-gold-400) 55%, transparent);
   --nav-burger: var(--color-vellum-100);
 }
 [data-header] {
-  --brand-en: var(--color-madder-900);
-  --brand-geez: var(--color-gold-700);
+  /* the two colours of the parish's logo lettering */
+  --brand-name: #162824;
+  --brand-kind: #A88741;
   --nav-fg: var(--color-ink-700);
   --nav-fg-hover: var(--color-madder-800);
   --nav-sub: color-mix(in oklab, var(--color-gold-700) 78%, transparent);
-  --nav-mark: var(--color-madder-800);
-  --nav-mark-ring: color-mix(in oklab, var(--color-gold-600) 65%, transparent);
   --nav-burger: var(--color-ink-800);
 }
 
-[data-header] .nav-brand-en   { color: var(--brand-en); }
-[data-header] .nav-brand-geez { color: var(--brand-geez); }
+[data-header] .nav-brand-name { color: var(--brand-name); }
+[data-header] .nav-brand-kind { color: var(--brand-kind); }
 [data-header] .nav-link       { color: var(--nav-fg); }
 [data-header] .nav-link:hover,
 [data-header] .nav-link[aria-current='page'] { color: var(--nav-fg-hover); }
 [data-header] .nav-link-sub   { color: var(--nav-sub); }
-[data-header] .nav-mark-cross { stroke: var(--nav-mark); }
-[data-header] .nav-mark-ring  { stroke: var(--nav-mark-ring); }
-[data-header] .nav-mark-dot   { fill: var(--nav-mark-ring); }
 [data-header] .nav-burger     { color: var(--nav-burger); border-color: color-mix(in oklab, var(--nav-burger) 32%, transparent); }
 
 /* the "Give" button inverts too, so it stays legible either way */
@@ -317,21 +283,12 @@ html.js [data-reveal].revealed { opacity: 1; transform: none; }
 .reading a { color: var(--color-madder-700); text-underline-offset: .2em; text-decoration-thickness: 1px; }
 .reading a:hover { color: var(--color-madder-900); }
 
-/* a quotation set as it would be in the margin of a gospel book */
-.marginal {
-  font-family: var(--font-display);
-  font-size: 1.35rem;
-  line-height: 1.4;
-  color: var(--color-madder-800);
-  border-left: 2px solid var(--rule-gold);
-  padding-left: 1.35rem;
-}
-
 /* Amharic uses the same left-to-right reading direction, with Ethiopic glyphs. */
 html[lang='am'] body,
 html[lang='am'] .font-display,
 html[lang='am'] .font-ui,
-html[lang='am'] .font-serif {
+html[lang='am'] .font-serif,
+html[lang='am'] .font-brand {
   font-family: var(--font-geez);
   letter-spacing: normal;
 }

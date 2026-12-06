@@ -44,7 +44,6 @@ jobs:
         run: npm run build
         env:
           PARISH_JOURNAL_SHEET_CSV_URL: ${{ vars.PARISH_JOURNAL_SHEET_CSV_URL }}
-          PUBLIC_ADMIN_API_URL: ${{ vars.PUBLIC_ADMIN_API_URL }}
 
       - uses: actions/configure-pages@v5
 

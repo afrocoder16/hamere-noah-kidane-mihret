@@ -1,17 +1,26 @@
-# Project guides
+# Guides
 
-## Developer reference
+## For the parish office and editors
 
-- [Site architecture](architecture.md): routes, shared modules, publishing flow, and deployment.
-- [Images and documents](assets.md): public asset locations, naming, credits, and archive rules.
+| Guide | Covers |
+| --- | --- |
+| [Parish journal and Google Sheets](parish-journal-google-sheets.md) | Posting news, images, publishing times, connecting the sheet |
+| [Content guide](content-guide.md) | Service times, contacts, clergy, photographs, documents, page text |
+| [Translations](translations.md) | Finding and fixing Amharic wording |
+| [Church calendar](calendar.md) | How feasts and fasts are calculated, and what the clergy should check |
+| [Launch checklist](launch-checklist.md) | What is still open before launch |
+| [Changelog](changelog.md) | What changed, and when |
 
-## Current editing workflows
+## For developers
 
-- [Parish journal and Google Sheets](parish-journal-google-sheets.md): nine-column template, image links, and publishing schedule.
-- [Parish council documents](sebeka-gubae-document-library.md): how to add approved PDFs.
+| Guide | Covers |
+| --- | --- |
+| [Development](development.md) | Setup, commands, tests, conventions, troubleshooting |
+| [Architecture](architecture.md) | How the code is organised and how data flows |
+| [Deployment](deployment.md) | The publishing workflow, settings, rollback, domain names |
+| [Images and documents](assets.md) | Public files, naming, credits, retiring files |
 
-## Future development
+## Reference files
 
-- [Admin API handoff](admin-phase-two.md): proposed authenticated API and deployment integration. The current public journal still publishes from Google Sheets.
-
-Historical Markdown publishing instructions are kept in [`archive/docs/`](../archive/docs/).
+- [`parish-journal-template.csv`](parish-journal-template.csv): the nine headings for a new journal sheet.
+- [Archive inventory](../archive/README.md): retired material and what may be deleted.

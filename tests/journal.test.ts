@@ -1,8 +1,6 @@
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
 import { test } from 'node:test';
-import { DEFAULT_JOURNAL_IMAGE, imageSource, parseJournalCsv, parseJournalDate } from '../src/lib/journal-csv.ts';
-import { currentPublicImagePath } from '../src/lib/public-images.ts';
+import { DEFAULT_JOURNAL_IMAGE, imageSource, parseJournalCsv, parseJournalDate } from '../src/lib/journal/parse-csv.ts';
 
 const HEADER = 'Publish,Date,Title (Amharic),Title (English),Summary (Amharic),Summary (English),Image URL,Facebook Post URL,Pinned';
 const row = (date: string, title: string, { publish = 'TRUE', image = '', pinned = 'FALSE' } = {}) =>
@@ -69,18 +67,8 @@ test('Drive share links become image links', () => {
   assert.equal(imageSource('http://example.org/a.jpg'), null);
 });
 
-test('older image paths in the sheet still reach a real file', () => {
-  for (const old of [
-    '/pics/hero-church.png',
-    '/images/parish/church/hero-church.png',
-    '/images/parish/church/church1.png',
-    '/pics/kidane_meheret-new.jpg',
-    '/images/parish/decorative/angels%20winged%20cherub%20faces-Photoroom.png',
-    '/pics/running.jpg',
-    '/art/gondar-wall.jpg',
-    DEFAULT_JOURNAL_IMAGE,
-  ]) {
-    const current = currentPublicImagePath(old);
-    assert.ok(existsSync(`public${decodeURIComponent(current)}`), `${old} -> ${current}`);
-  }
+test('a site image path is used as typed, and other site paths are refused', () => {
+  assert.equal(imageSource('/images/parish/church/nave.webp'), '/images/parish/church/nave.webp');
+  assert.equal(imageSource('/pics/running.jpg'), null);
+  assert.equal(imageSource('/documents/report.pdf'), null);
 });

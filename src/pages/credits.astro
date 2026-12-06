@@ -1,16 +1,16 @@
 ---
 import Base from '../layouts/Base.astro';
-import PageHeader from '../components/PageHeader.astro';
+import PageHeader from '../components/layout/PageHeader.astro';
 import Divider from '../components/ornament/Divider.astro';
 import credits from '../data/image-credits.json';
-import type { ImageCredit } from '../lib/gallery';
+import type { ImageCredit } from '../data/gallery';
 import { u } from '../lib/url';
 
 const items = (credits as ImageCredit[]).map((c) => ({
   ...c,
   // some Commons records repeat the whole name: "NameName"
   artist: c.artist.replace(/^(.+)\1$/, '$1').trim() || 'Unknown',
-  displayFile: c.file === 'ceiling-angels.jpg' ? '/images/parish/decorative/hero-angels.webp' : `/images/heritage/${c.file}`,
+  displayFile: c.file === 'ceiling-angels.jpg' ? '/images/parish/decorative/gondar-ceiling.webp' : `/images/heritage/${c.file}`,
 }));
 
 const LICENCES: Record<string, string> = {

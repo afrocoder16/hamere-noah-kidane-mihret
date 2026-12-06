@@ -1,0 +1,99 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/layout/PageHeader.astro';
+import MeskelCross from '../../components/ornament/MeskelCross.astro';
+import { PARISH } from '../../data/parish';
+import { u } from '../../lib/url';
+
+const LEARNING = [
+  { title: 'Scripture & the life of Christ', body: 'Children learn the stories, prayers, and teachings that shape Orthodox Christian life.' },
+  { title: "Ge'ez, Amharic & English", body: 'Lessons can connect the liturgical language with the languages children use at home and school.' },
+  { title: 'Worship, feasts & service', body: 'Church seasons and feast days become part of learning through participation, music, and service.' },
+  { title: 'Community & belonging', body: 'Students learn alongside peers, teachers, clergy, and families across generations.' },
+];
+const PHOTOS = [
+  { src: '/images/parish/ministries/sunday-school-1.jpg', alt: 'Sunday School students gathered in graduation robes' },
+  { src: '/images/parish/ministries/sunday-school-2.jpg', alt: 'Sunday School students and teachers gathered inside the church' },
+  { src: '/images/parish/ministries/sunday-school-3.jpg', alt: 'Young parishioners participating in worship with the congregation' },
+  { src: '/images/parish/ministries/sunday-school-4.jpg', alt: 'Children taking part in an outdoor parish procession' },
+];
+const MEZEMERAN_PHOTOS = [
+  { src: '/images/parish/ministries/mahlet-1.jpg', alt: 'Mahlet singers gathered with prayer staffs inside the church' },
+  { src: '/images/parish/ministries/mahlet-2.jpg', alt: 'The Mahlet group standing together before the sanctuary' },
+  { src: '/images/parish/ministries/mahlet-3.jpg', alt: 'Parish singers participating in Mahlet' },
+  { src: '/images/parish/ministries/mahlet-4.jpg', alt: 'The Mahlet choir during worship' },
+];
+---
+<Base title="Senbet Timhirt Bet" description="Senbet Timhirt Bet, the Sunday school of Hamere Noah Kidane Mihret, and its Mezemeran: faith, language, worship, and sacred song for the next generation.">
+  <PageHeader eyebrow="Departments · Senbet Timhirt Bet" geez="ሰንበት ትምህርት ቤት" title="The generation that will keep this" lede="A living faith is handed on through prayer, learning, and the people who make room for children to grow." image={u('/images/parish/ministries/sunday-school-2.jpg')} imageAlt="Sunday School students and teachers gathered inside the church" />
+
+  <section class="mx-auto grid max-w-[1240px] gap-14 px-5 py-20 lg:grid-cols-[1fr_.9fr] lg:px-8 lg:py-28">
+    <div data-reveal>
+      <p class="rubric">Learning in the life of the Church</p>
+      <h2 class="mt-4 text-[clamp(1.8rem,4vw,2.6rem)]">Faith taught with care</h2>
+      <div class="reading mt-7 text-[1.04rem] leading-[1.8] text-ink-700">
+        <p>Senbet Timhirt Bet (ሰንበት ትምህርት ቤት) means Sunday school. Under the Church’s parish council regulation, the Qale Awadi, its members are children and young people between four and thirty-five years of age, with lessons arranged by age in the order of the Church, Holy Scripture, and its hymns.</p>
+        <p>A diaspora parish has one problem that a parish in Addis does not: the children. They are American. They dream in English. The liturgy that holds their parents will not hold them by inheritance alone; it has to be taught, deliberately, in a language they actually think in.</p>
+        <p>Sunday School can bring Amharic and English together with Ge'ez, the language of the liturgy. Children learn the faith as a life: its prayers and stories, its fasts and feasts, its songs and service to one another.</p>
+      </div>
+      <p class="mt-6 text-[.9rem] leading-relaxed text-ink-600">The exact class schedule and age groups are set by the parish. Ask the parish office about enrollment and current classes.</p>
+      <div class="mt-7 flex flex-wrap items-center gap-x-7 gap-y-4">
+        <a href={PARISH.phoneHref} class="inline-flex border border-madder-800 px-6 py-3 font-ui text-[.7rem] tracking-[.14em] text-madder-800 uppercase transition hover:bg-madder-800 hover:text-vellum-50">Ask about Sunday School</a>
+        <a href="#mezemeran" class="font-ui text-[.7rem] tracking-[.14em] text-madder-800 uppercase underline underline-offset-4">Meet the Mezemeran ↓</a>
+      </div>
+    </div>
+    <div class="grid grid-cols-2 gap-3 self-start" data-reveal style="--reveal-delay:100ms">
+      {PHOTOS.map((photo) => <img src={u(photo.src)} alt={photo.alt} class="aspect-square w-full border border-gold-700/25 object-cover" loading="lazy" />)}
+    </div>
+  </section>
+
+  <section class="border-y border-[var(--rule)] bg-vellum-100/70">
+    <div class="mx-auto max-w-[1240px] px-5 py-20 lg:px-8 lg:py-24">
+      <div class="mx-auto mb-12 max-w-2xl text-center" data-reveal>
+        <p class="rubric">A strong foundation</p>
+        <h2 class="mt-4 text-[clamp(1.75rem,3.6vw,2.5rem)]">What children can grow into</h2>
+      </div>
+      <div class="grid gap-px border border-[var(--rule)] bg-[var(--rule)] sm:grid-cols-2 lg:grid-cols-4">
+        {LEARNING.map((item, i) => <article class="bg-vellum-50 p-7" data-reveal style={`--reveal-delay:${i * 70}ms`}><p class="font-display text-[1.12rem] text-madder-900">{item.title}</p><p class="mt-3 text-[.94rem] leading-relaxed text-ink-600">{item.body}</p></article>)}
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ the Mezemeran, a section of Sunday school ══════════ -->
+  <section id="mezemeran" class="relative scroll-mt-20 overflow-hidden bg-[radial-gradient(circle_at_76%_40%,#29446a_0%,#142b47_42%,#0d1b30_100%)] text-vellum-100" aria-labelledby="mezemeran-title">
+    <span class="geez pointer-events-none absolute -top-2 -right-6 text-[clamp(6rem,20vw,17rem)] leading-none text-gold-300/[.06] select-none" aria-hidden="true">መዘምራን</span>
+    <div class="pointer-events-none absolute inset-3 border border-gold-500/25 sm:inset-6"></div>
+
+    <div class="relative mx-auto grid max-w-[1180px] items-center gap-14 px-8 py-24 sm:px-12 lg:grid-cols-[1.15fr_.85fr] lg:gap-20 lg:py-32">
+      <div data-reveal>
+        <MeskelCross size={44} stroke="var(--color-gold-400)" accent="var(--color-madder-500)" />
+        <p class="rubric mt-6 !text-gold-400">Mezemeran · መዘምራን</p>
+        <h2 id="mezemeran-title" class="mt-4 text-[clamp(2.2rem,5vw,3.8rem)] text-vellum-50">The prayer carried in song</h2>
+        <p class="mt-3 font-display text-[1.08rem] text-gold-300">A section of Senbet Timhirt Bet</p>
+        <div class="mt-7 max-w-[62ch] space-y-4 text-[1.04rem] leading-[1.8] text-vellum-200/85">
+          <p>Mezemeran are gospel singers and chanters who serve the worship of the Ethiopian Orthodox Tewahedo Church. Their singing carries hymns, responses, and praise through the liturgical year.</p>
+          <p>The Church's zema tradition is associated with Saint Yared and is transmitted through attentive practice and memorization. Singers learn with experienced teachers, keeping the melody, words, rhythm, and movement of each service together.</p>
+          <p>In parish life, this ministry belongs to the whole community: singers prepare, serve during worship, and help young people learn the songs.</p>
+          <p>Within Sunday school, members study spiritual songs and chants that the Church has reviewed and approved.</p>
+        </div>
+        <p class="mt-7 max-w-[56ch] border-l border-gold-500/60 pl-5 text-[.96rem] leading-relaxed text-vellum-200/75">Interested in singing or learning the chants? Contact the parish to ask about rehearsals, instruction, and feast-day service.</p>
+        <a href={PARISH.phoneHref} class="mt-8 inline-flex border border-gold-500 bg-gold-500 px-6 py-3 font-ui text-[.7rem] tracking-[.14em] text-ink-950 uppercase transition-colors hover:border-gold-400 hover:bg-gold-400">Ask about joining</a>
+      </div>
+
+      <!-- the pictures are small originals, so the frame keeps them near their own size -->
+      <figure class="mx-auto w-full max-w-[27rem]" data-reveal style="--reveal-delay:120ms">
+        <div class="grid grid-cols-2 gap-2 border border-gold-500/40 p-2 shadow-lifted">
+          {MEZEMERAN_PHOTOS.map((photo) => <img src={u(photo.src)} alt={photo.alt} class="aspect-square w-full object-cover" loading="lazy" />)}
+        </div>
+        <figcaption class="mt-4 text-center font-ui text-[.62rem] tracking-[.14em] text-gold-300 uppercase">The singers of Hamere Noah · Sioux Falls</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-3xl px-5 py-16 text-center lg:py-20" data-reveal>
+    <p class="rubric">For families</p>
+    <h2 class="mt-3 text-[1.8rem]">Every child is welcome to begin</h2>
+    <p class="mt-4 text-[1rem] leading-relaxed text-ink-600">Talk with a teacher or call the parish office. No prior knowledge of Ge'ez or Amharic is needed to ask about joining.</p>
+    <a href={PARISH.phoneHref} class="mt-7 inline-block font-ui text-[.75rem] tracking-[.13em] text-madder-800 underline underline-offset-4">{PARISH.phone}</a>
+  </section>
+</Base>

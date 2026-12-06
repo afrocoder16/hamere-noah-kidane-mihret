@@ -1,0 +1,129 @@
+---
+import { dayReport, nextFeast, daysUntil, countdownLabel } from '../../lib/ethiopic';
+
+/**
+ * The day, as the Church reckons it. Rendered at build time and then corrected
+ * in the browser to the visitor's own date — so it is right at midnight
+ * wherever they are, without a server.
+ */
+interface Props { class?: string; tone?: 'dark' | 'light' }
+const { class: cls = '', tone = 'dark' } = Astro.props;
+
+const d = dayReport();
+const next = nextFeast();
+const dark = tone === 'dark';
+---
+
+<section
+  data-today
+  class:list={[
+    'relative overflow-hidden border-y',
+    dark ? 'border-gold-700/25 bg-ink-950 text-vellum-200' : 'border-[var(--rule)] bg-vellum-100/60',
+    cls,
+  ]}
+  aria-label="Today in the Ethiopian Orthodox calendar"
+>
+  <div class="mx-auto grid max-w-[1240px] grid-cols-2 px-4 sm:px-5 lg:grid-cols-4 lg:px-8">
+    <!-- ── the date ── -->
+    <div class="flex min-w-0 items-center gap-3 py-5 pr-3 sm:gap-4 sm:py-6 sm:pr-5 lg:py-7 lg:pr-0">
+      <div
+        class:list={[
+          'grid h-11 w-11 shrink-0 place-items-center border sm:h-14 sm:w-14',
+          dark ? 'border-gold-600/45 text-gold-300' : 'border-gold-700/45 text-madder-800',
+        ]}
+      >
+        <span class="geez text-[1.25rem] leading-none sm:text-[1.5rem]" data-t-geezday>{d.geezDay}</span>
+      </div>
+      <div class="min-w-0">
+        <p class:list={['font-ui text-[.58rem] font-600 tracking-[.17em] uppercase sm:text-[.62rem] sm:tracking-[.24em]', dark ? 'text-gold-400/80' : 'text-madder-700']}>
+          Today
+        </p>
+        <p class="geez mt-1 text-[.9rem] leading-tight sm:text-[1.02rem]" data-t-geez>
+          {d.month.geez} {d.geezDay} ቀን
+        </p>
+        <p class:list={['mt-0.5 text-[.72rem] leading-snug sm:text-[.82rem]', dark ? 'text-vellum-200/60' : 'text-ink-600']} data-t-tr>
+          {d.month.tr} {d.eth.day}, {d.eth.year} E.C. · {d.weekday.tr}
+        </p>
+      </div>
+    </div>
+
+    <!-- ── the commemoration ── -->
+    <div class:list={['flex min-w-0 items-center border-l py-5 pl-4 sm:py-6 sm:pl-6 lg:py-7 lg:pl-8', dark ? 'border-vellum-200/12' : 'border-[var(--rule)]']}>
+      <div class="min-w-0">
+        <p class:list={['font-ui text-[.58rem] font-600 tracking-[.14em] uppercase sm:text-[.62rem] sm:tracking-[.24em]', dark ? 'text-gold-400/80' : 'text-madder-700']}>
+          Commemoration
+        </p>
+        <p class="geez mt-1 text-[.9rem] leading-tight sm:text-[1.02rem]" data-t-comm-geez>{d.commemoration?.geez}</p>
+        <p class:list={['mt-0.5 text-[.72rem] leading-snug sm:text-[.82rem]', dark ? 'text-vellum-200/60' : 'text-ink-600']} data-t-comm-en>
+          {d.commemoration?.en}
+        </p>
+      </div>
+    </div>
+
+    <!-- ── the fast ── -->
+    <div class:list={['flex min-w-0 items-center border-t py-5 pr-3 sm:py-6 sm:pr-5 lg:border-l lg:border-t-0 lg:py-7 lg:pr-0 lg:pl-8', dark ? 'border-vellum-200/12' : 'border-[var(--rule)]']}>
+      <div class="min-w-0">
+        <p class:list={['font-ui text-[.58rem] font-600 tracking-[.17em] uppercase sm:text-[.62rem] sm:tracking-[.24em]', dark ? 'text-gold-400/80' : 'text-madder-700']}>
+          The fast
+        </p>
+        <p class="mt-1 flex items-center gap-2">
+          <span
+            data-t-dot
+            class:list={['inline-block h-2 w-2 shrink-0 rounded-full', d.fast.fasting ? 'bg-malachite-400' : 'bg-gold-400']}
+          ></span>
+          <span class="geez text-[.9rem] leading-tight sm:text-[1.02rem]" data-t-fast-geez>{d.fast.geez}</span>
+        </p>
+        <p class:list={['mt-0.5 text-[.72rem] sm:text-[.82rem]', dark ? 'text-vellum-200/60' : 'text-ink-600']} data-t-fast-tr>
+          {d.fast.tr}
+        </p>
+      </div>
+    </div>
+
+    <!-- ── what comes next ── -->
+    <div class:list={['flex min-w-0 items-center border-t border-l py-5 pl-4 sm:py-6 sm:pl-6 lg:border-t-0 lg:py-7 lg:pl-8', dark ? 'border-vellum-200/12' : 'border-[var(--rule)]']}>
+      <div class="min-w-0">
+        <p class:list={['font-ui text-[.58rem] font-600 tracking-[.17em] uppercase sm:text-[.62rem] sm:tracking-[.24em]', dark ? 'text-gold-400/80' : 'text-madder-700']}>
+          Next feast
+        </p>
+        <p class="geez mt-1 text-[.9rem] leading-tight sm:text-[1.02rem]" data-t-next-geez>{next?.geez}</p>
+        <p class:list={['mt-0.5 text-[.72rem] leading-snug sm:text-[.82rem]', dark ? 'text-vellum-200/60' : 'text-ink-600']} data-t-next-en>
+          <span data-t-next-tr>{next?.tr}</span> · <span data-t-next-in>{next && countdownLabel(daysUntil(next.date))}</span>
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { dayReport, nextFeast, daysUntil, countdownLabel } from '../../lib/ethiopic';
+
+  // Recompute for the visitor's own local date — the build may be days old.
+  const root = document.querySelector('[data-today]');
+  if (root) {
+    const set = (sel: string, text: string | undefined) => {
+      const el = root.querySelector(sel);
+      if (el && text) el.textContent = text;
+    };
+    const now = new Date();
+    const d = dayReport(now);
+    const next = nextFeast(now);
+
+    set('[data-t-geezday]', d.geezDay);
+    set('[data-t-geez]', `${d.month.geez} ${d.geezDay} ቀን`);
+    set('[data-t-tr]', `${d.month.tr} ${d.eth.day}, ${d.eth.year} E.C. · ${d.weekday.tr}`);
+    set('[data-t-comm-geez]', d.commemoration?.geez);
+    set('[data-t-comm-en]', d.commemoration?.en);
+    set('[data-t-fast-geez]', d.fast.geez);
+    set('[data-t-fast-tr]', d.fast.tr);
+
+    const dot = root.querySelector('[data-t-dot]');
+    dot?.classList.toggle('bg-malachite-400', d.fast.fasting);
+    dot?.classList.toggle('bg-gold-400', !d.fast.fasting);
+
+    if (next) {
+      set('[data-t-next-geez]', next.geez);
+      set('[data-t-next-tr]', next.tr);
+      set('[data-t-next-in]', countdownLabel(daysUntil(next.date, now)));
+    }
+  }
+</script>
