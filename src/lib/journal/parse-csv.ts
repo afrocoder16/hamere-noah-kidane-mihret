@@ -15,7 +15,8 @@ export interface JournalUpdate {
     summaryAmharic?: string;
     summaryEnglish?: string;
     photos: Array<{ src: string; alt: string; caption?: string; position?: string }>;
-    facebookUrl?: string;
+    /** Where Read more goes: a Facebook post or a Google Doc. */
+    link?: string;
     pinned: boolean;
   };
 }
@@ -85,7 +86,10 @@ export function parseJournalDate(text: string): Date | null {
   return new Date(Date.UTC(local.getFullYear(), local.getMonth(), local.getDate()));
 }
 
-/** Newest first. The newest row with Pinned checked leads, and only it is labelled. */
+/**
+ * Newest first. Pinned is an optional column: when it exists, the newest row with it
+ * checked leads, and only that row is labelled.
+ */
 export function orderUpdates(updates: JournalUpdate[]): JournalUpdate[] {
   // Reversed first, so that on equal dates the row added later comes first.
   const newestFirst = [...updates]
@@ -96,11 +100,12 @@ export function orderUpdates(updates: JournalUpdate[]): JournalUpdate[] {
   return [...marked.filter((entry) => entry.data.pinned), ...marked.filter((entry) => !entry.data.pinned)];
 }
 
-function isFacebookPostUrl(value: string): boolean {
+/** A link a post may point to: a Facebook post, or a Google Doc, Drive file or Site. */
+export function isPostLink(value: string): boolean {
   try {
-    const url = new URL(value);
+    const url = new URL(value.trim());
     return url.protocol === 'https:'
-      && (/(^|\.)facebook\.com$/i.test(url.hostname) || /(^|\.)fb\.watch$/i.test(url.hostname));
+      && /(^|\.)(facebook\.com|fb\.watch|docs\.google\.com|drive\.google\.com|sites\.google\.com)$/i.test(url.hostname);
   } catch {
     return false;
   }
@@ -138,17 +143,21 @@ export function parseJournalCsv(csv: string): ParsedJournal | null {
     const index = names.map((name) => headers.indexOf(name)).find((candidate) => candidate >= 0);
     return index === undefined ? '' : record[index]?.trim() ?? '';
   };
+  // Publish, Pinned and the two link columns are optional, and so is any column a
+  // Google Form adds, such as Timestamp: columns are found by their heading.
   if (![
-    ['publish'], ['date', 'publicationdate'], ['titleamharic'], ['titleenglish'],
+    ['date', 'publicationdate'], ['titleamharic'], ['titleenglish'],
     ['summaryamharic'], ['summaryenglish'], ['imageurl', 'photourl'],
-    ['facebookposturl', 'facebookurl'], ['pinned'],
   ].every((aliases) => aliases.some((alias) => headers.includes(alias)))) return null;
+
+  // With a Publish column, only ticked rows are shown. Without one, every row is.
+  const hasPublishColumn = headers.includes('publish');
 
   const updates: JournalUpdate[] = [];
   const warnings: string[] = [];
   for (const [rowIndex, record] of rows.entries()) {
-    const publish = ['true', 'yes', '1', 'published', 'live'].includes(column(record, 'publish').toLowerCase());
-    if (!publish) continue;
+    if (record.every((cell) => !cell.trim())) continue;
+    if (hasPublishColumn && !['true', 'yes', '1', 'published', 'live'].includes(column(record, 'publish').toLowerCase())) continue;
 
     const row = `Sheet row ${rowIndex + 2}`;
     const titleAmharic = column(record, 'titleamharic');
@@ -170,11 +179,16 @@ export function parseJournalCsv(csv: string): ParsedJournal | null {
       warnings.push(`${row}: Image URL "${photoCell}" is not a link or site path, so the default photo is used.`);
     }
 
-    const facebookLink = column(record, 'facebookposturl', 'facebookurl');
-    const facebookUrl = isFacebookPostUrl(facebookLink) ? facebookLink : undefined;
-    if (facebookLink && !facebookUrl) {
-      warnings.push(`${row}: "${facebookLink}" is not a Facebook link, so Read more is left off.`);
+    // A post has one Read more link. The Google post link comes first, because a
+    // Google Doc is usually the full version of what was posted on Facebook.
+    const linkCells = [
+      column(record, 'googleposturl', 'googledocurl'),
+      column(record, 'facebookposturl', 'facebookurl'),
+    ].filter(Boolean);
+    for (const cell of linkCells.filter((value) => !isPostLink(value))) {
+      warnings.push(`${row}: "${cell}" is not a Facebook or Google link, so it is ignored.`);
     }
+    const link = linkCells.find(isPostLink)?.trim();
 
     updates.push({
       id: column(record, 'id') || `sheet-${rowIndex + 2}`,
@@ -189,7 +203,7 @@ export function parseJournalCsv(csv: string): ParsedJournal | null {
           alt: titleEnglish || titleAmharic,
           position: 'center center',
         }],
-        facebookUrl,
+        link,
         pinned: ['true', 'yes', '1', 'pinned'].includes(column(record, 'pinned').toLowerCase()),
       },
     });

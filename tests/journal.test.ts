@@ -2,30 +2,69 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { DEFAULT_JOURNAL_IMAGE, imageSource, parseJournalCsv, parseJournalDate } from '../src/lib/journal/parse-csv.ts';
 
-const HEADER = 'Publish,Date,Title (Amharic),Title (English),Summary (Amharic),Summary (English),Image URL,Facebook Post URL,Pinned';
-const row = (date: string, title: string, { publish = 'TRUE', image = '', pinned = 'FALSE' } = {}) =>
-  `${publish},"${date}",,${title},,,${image},,${pinned}`;
+// The sheet as the parish keeps it: no Publish or Pinned columns, two link columns.
+const HEADER = 'Date,Title (Amharic),Title (English),Summary (Amharic),Summary (English),Image URL,Facebook Post URL,Google Post URL';
+const row = (date: string, title: string, { image = '', facebook = '', google = '' } = {}) =>
+  `"${date}",,${title},,,${image},${facebook},${google}`;
 const parse = (...rows: string[]) => parseJournalCsv([HEADER, ...rows].join('\r\n'))!;
 const titles = (...rows: string[]) => parse(...rows).updates.map((u) => u.data.titleEnglish);
 
-test('every published row is kept, newest first, whatever the sheet order', () => {
+// The earlier layout, with Publish and Pinned ticks, keeps working.
+const TICKED_HEADER = 'Publish,Date,Title (Amharic),Title (English),Summary (Amharic),Summary (English),Image URL,Facebook Post URL,Pinned';
+const tickedRow = (date: string, title: string, { publish = 'TRUE', pinned = 'FALSE' } = {}) =>
+  `${publish},"${date}",,${title},,,,,${pinned}`;
+const parseTicked = (...rows: string[]) => parseJournalCsv([TICKED_HEADER, ...rows].join('\r\n'))!;
+
+test('every row is kept, newest first, whatever the sheet order', () => {
   assert.deepEqual(
-    titles(row('2026-09-08', 'a'), row('2026-09-17', 'b'), row('2026-09-10', 'c'), row('2026-09-24', 'd'), row('2026-09-30', 'draft', { publish: 'FALSE' })),
+    titles(row('2026-09-08', 'a'), row('2026-09-17', 'b'), row('2026-09-10', 'c'), row('2026-09-24', 'd')),
     ['d', 'b', 'c', 'a'],
   );
 });
 
-test('the newest pinned row leads, and only it is labelled', () => {
-  const { updates } = parse(
-    row('2026-01-01', 'old pin', { pinned: 'TRUE' }),
-    row('2026-03-01', 'new pin', { pinned: 'TRUE' }),
-    row('2026-05-01', 'latest'),
+test('with no Publish column every row is shown, and nothing is labelled pinned', () => {
+  const { updates, warnings } = parse(row('2026-05-01', 'a'), row('2026-06-01', 'b'));
+  assert.equal(updates.length, 2);
+  assert.equal(updates.some((u) => u.data.pinned), false);
+  assert.deepEqual(warnings, []);
+});
+
+test('columns a Google Form adds, such as Timestamp, are ignored', () => {
+  const csv = ['Timestamp,Email Address,' + HEADER, '9/8/2026 10:00:00,someone@example.org,"9/8/2026",,Parish run,,,,,'].join('\r\n');
+  const parsed = parseJournalCsv(csv)!;
+  assert.deepEqual(parsed.updates.map((u) => u.data.titleEnglish), ['Parish run']);
+  assert.equal(parsed.updates[0].data.publicationDate.toISOString(), '2026-09-08T00:00:00.000Z');
+});
+
+test('the earlier layout: only ticked rows are shown, and the newest pinned row leads', () => {
+  const { updates } = parseTicked(
+    tickedRow('2026-01-01', 'old pin', { pinned: 'TRUE' }),
+    tickedRow('2026-03-01', 'new pin', { pinned: 'TRUE' }),
+    tickedRow('2026-05-01', 'latest'),
+    tickedRow('2026-09-30', 'draft', { publish: 'FALSE' }),
   );
   assert.deepEqual(updates.map((u) => [u.data.titleEnglish, u.data.pinned]), [['new pin', true], ['latest', false], ['old pin', false]]);
 });
 
-test('with nothing pinned, nothing is labelled', () => {
-  assert.equal(parse(row('2026-05-01', 'a'), row('2026-06-01', 'b')).updates.some((u) => u.data.pinned), false);
+test('Read more goes to the Facebook or Google link, and the Google link comes first', () => {
+  const facebook = 'https://www.facebook.com/share/p/1P9vLACKL7/';
+  const doc = 'https://docs.google.com/document/d/abc123/pub';
+  const link = (...rows: string[]) => parse(...rows).updates[0].data.link;
+  assert.equal(link(row('2026-09-08', 'a', { facebook })), facebook);
+  assert.equal(link(row('2026-09-08', 'a', { google: doc })), doc);
+  assert.equal(link(row('2026-09-08', 'a', { facebook, google: doc })), doc);
+  assert.equal(link(row('2026-09-08', 'a')), undefined);
+});
+
+test('a link that is not Facebook or Google is ignored and reported', () => {
+  const { updates, warnings } = parse(
+    row('2026-09-08', 'a', { facebook: 'https://example.org/post' }),
+    row('2026-09-09', 'b', { google: 'javascript:alert(1)' }),
+    row('2026-09-10', 'c', { facebook: 'http://www.facebook.com/post' }),
+  );
+  assert.deepEqual(updates.map((u) => u.data.link), [undefined, undefined, undefined]);
+  assert.equal(warnings.length, 3);
+  assert.match(warnings[0], /Sheet row 2: "https:\/\/example\.org\/post" is not a Facebook or Google link/);
 });
 
 test('on the same date the row added later comes first', () => {
@@ -50,8 +89,16 @@ test('rows an editor needs to fix are reported', () => {
   assert.match(warnings.join('\n'), /Sheet row 3 is not shown/);
 });
 
-test('blank rows keep later row numbers right', () => {
-  assert.match(parse(row('2026-09-17', 'a'), '', row('bad', 'b')).warnings[0], /Sheet row 4 /);
+test('blank rows keep later row numbers right and are not reported', () => {
+  const { warnings } = parse(row('2026-09-17', 'a'), '', ',,,,,,,', row('bad', 'b'));
+  assert.equal(warnings.length, 1);
+  assert.match(warnings[0], /Sheet row 5 /);
+});
+
+test('a row with a photo but no title is reported, not shown', () => {
+  const { updates, warnings } = parse(row('2026-09-17', 'a'), ',,,,,https://drive.google.com/file/d/abc/view,,');
+  assert.equal(updates.length, 1);
+  assert.match(warnings[0], /Sheet row 3 is not shown: it has no title/);
 });
 
 test('a page that is not the journal sheet is rejected', () => {
@@ -62,6 +109,11 @@ test('a page that is not the journal sheet is rejected', () => {
 test('Drive share links become image links', () => {
   assert.equal(
     imageSource('https://drive.google.com/file/d/abc123/view?usp=sharing'),
+    'https://drive.usercontent.google.com/download?id=abc123&export=view',
+  );
+  // What a Google Form's photo upload leaves in the sheet.
+  assert.equal(
+    imageSource('https://drive.google.com/open?id=abc123'),
     'https://drive.usercontent.google.com/download?id=abc123&export=view',
   );
   assert.equal(imageSource('http://example.org/a.jpg'), null);

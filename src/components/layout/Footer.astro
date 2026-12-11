@@ -67,7 +67,7 @@ const year = new Date().getFullYear();
           <p>{PARISH.address.street}</p>
           <p>{PARISH.address.city}, {PARISH.address.state} {PARISH.address.zip}</p>
           <p class="pt-1">
-            <a href={PARISH.phoneHref} class="transition-colors hover:text-gold-300">{PARISH.phone}</a>
+            <a href={PARISH.phoneHref} class="-my-1 inline-block py-1 transition-colors hover:text-gold-300">{PARISH.phone}</a>
           </p>
         </address>
       </div>
@@ -77,10 +77,10 @@ const year = new Date().getFullYear();
         <nav aria-label={c.head}>
           <h2 class="font-ui text-[.68rem] font-600 tracking-[.24em] text-gold-400 uppercase">{c.head}</h2>
           <p class="geez mt-1 text-[.72rem] text-vellum-200/58">{c.geez}</p>
-          <ul class="mt-4 space-y-2.5">
+          <ul class="mt-4 space-y-1.5">
             {c.links.map(([href, label]) => (
               <li>
-                <a href={u(href)} class="text-[.9rem] text-vellum-200/72 transition-colors duration-300 hover:text-gold-300">
+                <a href={u(href)} class="inline-block py-1 text-[.9rem] text-vellum-200/72 transition-colors duration-300 hover:text-gold-300">
                   {label}
                 </a>
               </li>
@@ -102,7 +102,7 @@ const year = new Date().getFullYear();
       <div class="mt-8 flex flex-col items-center justify-between gap-3 text-center text-[.72rem] text-vellum-200/58 sm:flex-row sm:text-left">
         <p>© {year} {PARISH.nameFull}</p>
         <p>
-          <a href={u('/credits')} class="text-gold-300 underline decoration-gold-300/35 underline-offset-2 transition-colors hover:text-gold-200"
+          <a href={u('/credits')} class="-my-1.5 inline-block py-1.5 text-gold-300 underline decoration-gold-300/35 underline-offset-2 transition-colors hover:text-gold-200"
             >Website credits &amp; licences</a
           >
         </p>

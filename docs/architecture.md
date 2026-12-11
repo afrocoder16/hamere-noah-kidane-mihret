@@ -61,7 +61,7 @@ Dependencies point one way: pages use layouts, components, data, and library cod
 ## Parish journal
 
 1. [`lib/journal/load.ts`](../src/lib/journal/load.ts) downloads the published CSV once per build, so every page shows the same posts. A build tries three times.
-2. [`lib/journal/parse-csv.ts`](../src/lib/journal/parse-csv.ts) keeps ticked rows, reads dates, orders the posts, converts Google Drive links, and collects warnings that name the sheet row.
+2. [`lib/journal/parse-csv.ts`](../src/lib/journal/parse-csv.ts) keeps every row with a title and a date (or only the ticked ones when a `Publish` column exists), reads dates, orders the posts, converts Google Drive links, and collects warnings that name the sheet row.
 3. `load.ts` confirms that each Drive image can be fetched; one that cannot is replaced by the default photograph.
 4. [`ParishNoticeboard`](../src/components/journal/ParishNoticeboard.astro) shows three posts on the home page and all of them on `/journal`.
 5. [`ParishUpdateCard`](../src/components/journal/ParishUpdateCard.astro) draws one post. Drive images are resized and copied into the build. An image that fails in the browser is swapped for the default.

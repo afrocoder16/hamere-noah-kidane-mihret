@@ -1,34 +1,47 @@
 # Parish journal and Google Sheets
 
-News on the website comes from one Google Sheet. Each row is one post. The first part of this guide is for editors; the last two sections are for whoever sets up or maintains the connection.
+News on the website comes from one Google Sheet. Each row is one post. The first part of this guide is for editors; the last sections are for whoever sets up or maintains the connection.
 
 ## Posting news
 
 1. Add a new row.
-2. Fill in the date, at least one title, and any summary, image, and Facebook link.
-3. Tick `Publish`.
-4. The post appears at the next rebuild. See [When it appears](#when-it-appears).
+2. Fill in the date, at least one title, and any summary, image and link.
+3. The post appears at the next rebuild. See [When it appears](#when-it-appears).
 
-To hide a post, untick `Publish`.
+There is no approval step: a row goes live at the next rebuild. To take a post down, delete its row.
 
-## The nine columns
+The sheet is also public to anyone who has its address (see [Connecting the sheet](#connecting-the-sheet)), so put only announcements in it that are ready to be read.
+
+## The eight columns
 
 | Column | How to fill it |
 | --- | --- |
-| `Publish` | Checkbox. Tick when the post is ready for the website. |
 | `Date` | Publication date. `YYYY-MM-DD` is safest; `Oct 5, 2026` and `10/5/2026` (month first) also work. |
 | `Title (Amharic)` | At least one of the two titles must be filled in. |
 | `Title (English)` | Both titles appear on the card when both are filled in. |
-| `Summary (Amharic)` | Optional text for the card. |
-| `Summary (English)` | Optional text for the card. |
+| `Summary (Amharic)` | Optional. A sentence or two is enough: the full post lives behind the link. |
+| `Summary (English)` | Optional. Same. |
 | `Image URL` | Optional. See [Images](#images). |
-| `Facebook Post URL` | Optional link to the full post. **Read more** appears only when it is filled in. |
-| `Pinned` | Checkbox. Tick to make this the lead story. If several are ticked, the newest one leads. |
+| `Facebook Post URL` | Optional link to the post on Facebook. |
+| `Google Post URL` | Optional link to a post written in Google Docs (a published Doc, or a Drive or Sites link). |
+
+**Read more** appears when either link is filled in and points to Facebook or Google. If both are filled in, the Google link is used. A link to any other site is ignored, and the build log says which row.
+
+Columns are found by their heading, so their order does not matter and extra columns, such as the `Timestamp` a Google Form adds, are ignored. Rows that are completely empty are skipped.
+
+### Optional extra columns
+
+These two older columns still work if you add them. Without them, every row is shown and nothing is pinned.
+
+| Column | What it does |
+| --- | --- |
+| `Publish` | Checkbox. When this column exists, only ticked rows are shown, so you can keep drafts in the sheet. |
+| `Pinned` | Checkbox. Tick to make a post the lead story. If several are ticked, the newest one leads. |
 
 ## How posts are shown
 
-- The pinned post comes first, then the others by date, newest first. The order of rows in the sheet does not matter. Posts with the same date show the lower row first.
-- The home page shows three. **See all parish news** opens the `/journal` page, which lists every published post.
+- Posts are shown by date, newest first. The order of rows in the sheet does not matter. Posts with the same date show the lower row first. With the optional `Pinned` column, the pinned post comes first.
+- The home page shows three. **See all parish news** opens the `/journal` page, which lists every post.
 - A card shows both languages when both are filled in, and leaves out an empty one.
 - When the summaries together run longer than 320 characters, the card shows the beginning of each and a **Show more** button that reveals the full text with its line breaks.
 - Each post has one image.
@@ -62,22 +75,30 @@ Open the latest run in the **Actions** tab, open the **build** job, and read the
 
 | Problem | Cause |
 | --- | --- |
-| A post is missing | `Publish` is not ticked, both titles are empty, or the date cannot be read. |
+| A post is missing | Both titles are empty, or the date cannot be read. If you added the optional `Publish` column, it is not ticked. |
 | The default photograph appears | The image cell is empty, is only a file name, or the Drive file is not shared with anyone who has the link. |
-| No **Read more** button | The link is empty or is not an `https://` Facebook address. |
+| No **Read more** button | Both link cells are empty, or the link is not an `https://` Facebook or Google address. |
 | Nothing has changed | The site has not rebuilt since you edited the sheet. |
 
 ## Connecting the sheet
 
 This is needed once.
 
-1. Create a Google Sheet and import [`parish-journal-template.csv`](parish-journal-template.csv). Keep the nine headings in row 1.
-2. Select the `Publish` and `Pinned` columns and choose **Insert → Checkbox**.
-3. Choose **File → Share → Publish to web**, publish the sheet as **Comma-separated values (.csv)**, and copy the address.
-4. For work on your own computer, add `PARISH_JOURNAL_SHEET_CSV_URL=<address>` to the `.env` file.
-5. For the live website, add a repository **Actions variable** named `PARISH_JOURNAL_SHEET_CSV_URL` with the same address (**Settings → Secrets and variables → Actions → Variables**).
+1. Create a Google Sheet and import [`parish-journal-template.csv`](parish-journal-template.csv). Keep the eight headings in row 1.
+2. Choose **File → Share → Publish to web**, publish the sheet as **Comma-separated values (.csv)**, and copy the address.
+3. For work on your own computer, add `PARISH_JOURNAL_SHEET_CSV_URL=<address>` to the `.env` file.
+4. For the live website, add a repository **Actions variable** named `PARISH_JOURNAL_SHEET_CSV_URL` with the same address (**Settings → Secrets and variables → Actions → Variables**).
 
 The published sheet can be read by anyone who has its address. Put only public announcements in it. The website stores no Google password or credential.
+
+### Posting through a Google Form (optional)
+
+A Google Form can fill in the sheet, so editors never type into cells. This has not yet been tried with the live sheet, so check the first test post.
+
+- Name each question exactly like the sheet heading it fills (`Date`, `Title (English)` and so on). The Form adds its own `Timestamp` column, which the website ignores.
+- A Form saves answers on its own tab, called `Form Responses 1`. **Publish to web** applies to one tab at a time, so publish that tab and use its address for `PARISH_JOURNAL_SHEET_CSV_URL`.
+- For the photo, use a **File upload** question that allows **1 file**. Uploads go to a Drive folder, and the website can show a photo only if its Drive file is shared with **Anyone with the link**. If the card shows the default photograph, check that first.
+- Nothing is approved before it appears. Keep the Form link to the people who post.
 
 If the sheet cannot be read during a build on GitHub, the build fails on purpose and the website keeps its last published version.
 
