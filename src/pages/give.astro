@@ -4,6 +4,7 @@ import PageHeader from '../components/layout/PageHeader.astro';
 import Divider from '../components/ornament/Divider.astro';
 import Harag from '../components/ornament/Harag.astro';
 import MeskelCross from '../components/ornament/MeskelCross.astro';
+import MembershipSection from '../components/give/MembershipSection.astro';
 import { PARISH, GIVING_HANDLES } from '../data/parish';
 import { toGeez } from '../lib/ethiopic';
 import { u } from '../lib/url';
@@ -125,6 +126,14 @@ const fieldLabel = 'mb-1.5 block font-ui text-[.68rem] font-500 tracking-[.12em]
     image={u('/images/heritage/cross-detail.jpg')}
     imageAlt=""
   />
+
+  <nav class="flex flex-wrap justify-center gap-3 border-b border-[var(--rule)] bg-vellum-100/70 px-5 py-4" aria-label="On this page">
+    {[['#give-online', 'Give a gift'], ['#membership', 'Become a member']].map(([href, label]) => (
+      <a href={href} class="inline-flex min-h-11 items-center gap-2 border border-madder-800/60 px-5 font-ui text-[.74rem] font-600 tracking-[.14em] text-madder-800 uppercase transition-colors hover:bg-madder-800 hover:text-vellum-50">
+        <span>{label}</span><span aria-hidden="true">↓</span>
+      </a>
+    ))}
+  </nav>
 
   <!-- ══════════ give online ══════════ -->
   <section class="mx-auto max-w-[1240px] px-5 py-16 lg:px-8 lg:py-24">
@@ -443,6 +452,8 @@ const fieldLabel = 'mb-1.5 block font-ui text-[.68rem] font-500 tracking-[.12em]
       </div>
     </div>
   </section>
+
+  <MembershipSection />
 
   <!-- ══════════ kinds of giving ══════════ -->
   <section class="relative overflow-hidden border-y border-[var(--rule)] bg-vellum-100/70">

@@ -51,7 +51,7 @@ const isLinkActive = (link: NavLink) =>
           class="h-11 w-auto shrink-0 sm:h-14"
         />
         <span class="block min-w-0">
-          <span class="nav-brand-name block font-brand text-[.95rem] leading-[1.05] text-balance transition-colors duration-500 sm:text-[1.25rem] lg:text-[1.1rem] xl:text-[1.3rem]"
+          <span class="nav-brand-name block font-brand text-[.95rem] leading-[1.05] text-balance transition-colors duration-500 min-[360px]:text-[1rem] min-[390px]:text-[1.08rem] sm:text-[1.55rem] lg:text-[1.22rem] xl:text-[1.6rem]"
             >{PARISH.brandName}</span
           >
           <span class="nav-brand-kind mt-1 block font-ui text-[.5rem] leading-[1.35] font-600 tracking-[.08em] text-balance uppercase transition-colors duration-500 sm:text-[.66rem] sm:tracking-[.25em] lg:text-[.58rem] xl:text-[.69rem]"
@@ -67,7 +67,7 @@ const isLinkActive = (link: NavLink) =>
             <a
               href={u(l.href)}
               aria-current={isActive(l.href) ? 'page' : undefined}
-              class="nav-link group relative rounded-sm px-2 py-2 text-center font-ui text-[.82rem] transition-colors duration-300 xl:px-3"
+              class="nav-link group relative block rounded-sm px-2 py-2 text-center font-ui text-[.82rem] transition-colors duration-300 xl:px-3"
             >
               <span class="flex items-center justify-center gap-1.5 leading-tight">
                 {l.en}

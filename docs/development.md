@@ -23,6 +23,7 @@ Then open `.env` and add the published journal sheet address. `.env` is ignored 
 | Variable | Used for | Required |
 | --- | --- | --- |
 | `PARISH_JOURNAL_SHEET_CSV_URL` | Published CSV address of the journal sheet. Read while the site is built. | No. Without it the journal is empty. |
+| `PARISH_CALENDAR_ICS_URL` | Public iCal address of the parish calendar. Read while the site is built. | No. Without it the usual Sunday times are shown. |
 
 On GitHub the same name is set as a repository Actions variable. See [Deployment](deployment.md).
 
@@ -57,7 +58,8 @@ Tests use Node's built-in test runner. No extra framework is needed.
 | --- | --- |
 | [`tests/ethiopic.test.ts`](../tests/ethiopic.test.ts) | Calendar conversion, Easter, Genna, Timket, fast days, and the feast countdown. |
 | [`tests/journal.test.ts`](../tests/journal.test.ts) | Reading the sheet: dates, ordering, pinning, images, and warnings. |
-| [`tests/assets.test.ts`](../tests/assets.test.ts) | Every image named in the source exists, and every gallery picture is credited. |
+| [`tests/calendar.test.ts`](../tests/calendar.test.ts) | Reading the parish calendar: the coming Sunday, repeating and changed events, time zone, and recognizing titles. |
+| [`tests/assets.test.ts`](../tests/assets.test.ts) | Every image named in the source exists. |
 
 Node runs these TypeScript files directly. A module that a test imports must therefore write relative imports with the `.ts` extension and must not depend on Astro features.
 

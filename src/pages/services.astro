@@ -1,16 +1,84 @@
 ---
 import Base from '../layouts/Base.astro';
+import PageHeader from '../components/layout/PageHeader.astro';
 import Divider from '../components/ornament/Divider.astro';
 import Harag from '../components/ornament/Harag.astro';
 import MeskelCross from '../components/ornament/MeskelCross.astro';
 import { PARISH } from '../data/parish';
+import { u } from '../lib/url';
 
-const CARE = [
-  { id: 'baptism', n: '01', title: 'Baptism', note: 'A beginning held by the whole Church', body: 'Speak with the priest early about preparation, godparents, and a date. Adults seeking baptism are welcomed into a period of instruction.' },
-  { id: 'matrimony', n: '02', title: 'Matrimony', note: 'A life promised before God', body: 'Couples are encouraged to meet with the priest well ahead of a planned wedding to talk through preparation, church requirements, and the service.' },
-  { id: 'bereavement', n: '03', title: 'Bereavement', note: 'You do not grieve alone', body: 'In a season of loss, the parish can accompany your family with prayer, practical care, funeral arrangements, and memorial remembrance.' },
-  { id: 'confession', n: '04', title: 'Confession & counsel', note: 'Room to return and begin again', body: 'Arrange a private conversation with the priest for confession, spiritual guidance, or questions about preparing for Holy Communion.' },
+/** The services, in the groups the page shows them in. */
+const GROUPS = [
+  {
+    id: 'prayer',
+    title: 'Prayer and memorial',
+    geez: 'ጸሎትና መታሰቢያ',
+    intro: 'The Church prays with you in joy and in trouble, and keeps praying for those who have died.',
+    image: '/images/parish/church/congregation-in-worship.jpg',
+    alt: 'A large congregation dressed in white, gathered for prayer',
+    shape: '4 / 3',
+    position: 'center',
+    services: [
+      { id: 'prayer-request', geez: 'ጸሎት', title: 'Prayer', body: 'Ask the priests to pray for you or your family: for health, for a safe journey, in thanksgiving, or in a time of trouble.' },
+      { id: 'fithat', geez: 'ፍትሐት', title: 'Funeral prayers', body: 'When someone dies, the priests offer the prayers of absolution and lead the funeral. Please call us as soon as you can.' },
+      { id: 'memorial', geez: 'ሙት ዓመት', title: 'Memorial service', body: 'Prayers and almsgiving in memory of someone you love, on the fortieth day and at each year’s remembrance. Arrange the date with us ahead of time.' },
+    ],
+  },
+  {
+    id: 'sacraments',
+    title: 'Baptism and marriage',
+    geez: 'ጥምቀትና ተክሊል',
+    intro: 'Two of the sacraments families most often arrange with us. Speak with the priest early.',
+    image: '/images/parish/church/church-service.jpg',
+    alt: 'Priests and deacons holding crosses beside the water during a church service',
+    shape: '4 / 3',
+    position: 'center',
+    services: [
+      { id: 'baptism', geez: 'ጥምቀት', title: 'Baptism', body: 'Speak with the priest early about preparation, godparents, and a date. Adults seeking baptism are welcomed into a period of instruction.' },
+      { id: 'matrimony', geez: 'ተክሊል', title: 'Marriage', body: 'Couples are encouraged to meet with the priest well ahead of a planned wedding to talk through preparation, church requirements, and the service.' },
+    ],
+  },
+  {
+    id: 'guidance',
+    title: 'Spiritual guidance',
+    geez: 'መንፈሳዊ ምክር',
+    intro: 'A private place to confess, to ask, and to be advised.',
+    image: '/images/parish/clergy/clergy-together.jpg',
+    alt: 'Three priests of the parish in gold vestments before the sanctuary',
+    shape: '4 / 5',
+    position: 'center 75%',
+    services: [
+      { id: 'confessor', geez: 'የንስሐ አባት', title: 'Father confessor', body: 'Every Orthodox Christian is encouraged to have a spiritual father who hears their confession and guides them. If you do not have one yet, we will help you.' },
+      { id: 'repentance', geez: 'የንስሐ ትምህርት', title: 'Lessons on repentance', body: 'Teaching on what repentance means, how to prepare for confession, and how to come to Holy Communion.' },
+      { id: 'counselling', geez: 'የምክር አገልግሎት', title: 'Counselling', body: 'A private conversation with a priest about marriage, family, grief, or anything that is weighing on you.' },
+    ],
+  },
+  {
+    id: 'learning',
+    title: 'Teaching and learning',
+    geez: 'ትምህርት',
+    intro: 'For children, young people, and adults who want to know their faith and serve in it.',
+    image: '/images/parish/clergy/deacons.jpg',
+    alt: 'Deacons of all ages in gold vestments standing together in the church',
+    shape: '3 / 2',
+    position: 'center',
+    services: [
+      { id: 'bible-study', geez: 'መጽሐፍ ቅዱስ ትምህርት', title: 'Bible study', body: 'Read the Holy Scriptures together, hear them explained, and ask your questions.' },
+      { id: 'deacon-training', geez: 'የድቁና ትምህርት', title: 'Deacon training', body: 'Boys and young men learn to read Ge’ez, to chant, and to serve at the Liturgy, in preparation for ordination by a bishop.' },
+      { id: 'sunday-school', geez: 'የሰንበት ትምህርት ቤት አገልግሎት', title: 'Sunday school', body: 'Children and young people learn the faith, the order of the Church, and its hymns, and serve together.', more: '/departments/senbet-timhirt-bet' },
+    ],
+  },
 ];
+
+const HALL = 'Hall rental';
+
+/** The tiles at the top of the page. */
+const TILES = [
+  ...GROUPS.map(({ id, title, geez, image, position }) => ({ id, title, geez, image, position })),
+  { id: 'hall', title: HALL, geez: 'የአዳራሽ ኪራይ', image: '', position: '' },
+];
+
+const TOPICS = [...GROUPS.flatMap((group) => group.services.map((s) => s.title)), HALL, 'Something else'];
 
 const EXPECT = [
   { q: 'What time should I come?',
@@ -30,97 +98,105 @@ const EXPECT = [
 ];
 ---
 
-<Base title="Services" description="Pastoral care, sacraments, and the shared life of the Hamere Noah Kidane Mihret community.">
-  <div class="community-page">
-    <section class="community-hero" aria-labelledby="community-title">
-      <div class="hero-frame">
-        <div class="hero-topline"><span>Hamere Noah · Parish life</span><span class="hero-index">A place at the table <b>✳</b></span></div>
-        <div class="hero-layout">
-          <div class="hero-copy">
-            <p class="hero-kicker">In every season, together</p>
-            <h1 id="community-title">A parish is<br /><em>people</em> who stay.</h1>
-            <p class="hero-lede">At the joyful milestones and in the quiet, difficult hours, faith takes shape in the way we show up for one another.</p>
-            <a class="hero-link" href="#care">Find your next step <span aria-hidden="true">↓</span></a>
-          </div>
-          <div class="hero-mark" aria-hidden="true">
-            <span class="mark-orbit orbit-one"></span><span class="mark-orbit orbit-two"></span>
-            <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M100 28v144M48 76h104" stroke="currentColor" stroke-width="5" stroke-linecap="round" />
-              <path d="M100 56 120 76 100 96 80 76 100 56Z" stroke="currentColor" stroke-width="2" />
-              <circle cx="100" cy="100" r="72" stroke="currentColor" stroke-width="1" stroke-dasharray="2 7" />
-              <path d="m84 145 16 14 16-14" stroke="currentColor" stroke-width="2" />
-            </svg>
-            <span class="mark-caption">Rooted in Christ<br />Growing together</span>
-          </div>
-        </div>
-        <div class="hero-bottomline"><span>Prayer · care · belonging</span><span>Sioux Falls, South Dakota</span></div>
-      </div>
-    </section>
+<Base title="Services" description="Prayer, funeral and memorial services, baptism, marriage, spiritual guidance, teaching, and hall rental at Hamere Noah Kidane Mihret in Sioux Falls.">
+  <PageHeader
+    eyebrow="Services · አገልግሎት"
+    geez="አገልግሎቶቻችን"
+    title="How the church can serve you"
+    lede="Find what you need below, then call us or send a request."
+    image={u('/images/parish/church/community-before-sanctuary-1.jpg')}
+    imageAlt=""
+  />
 
-    <section id="care" class="care-section">
-      <div class="care-heading" data-reveal>
-        <div><p class="rubric">A field guide to care</p><h2>When life turns a page</h2></div>
-        <p>There is no formality required to begin. Choose a moment below, then let us help you find the right person and the next small step.</p>
-      </div>
-      <div class="care-list">
-        {CARE.map((item, i) => (
-          <article class="care-row" id={item.id} data-reveal style={`--reveal-delay:${i * 75}ms`}>
-            <span class="care-number">{item.n}</span>
-            <div class="care-title"><span>{item.note}</span><h3>{item.title}</h3></div>
-            <p class="care-body">{item.body}</p>
-            <a href="#pastoral-form" class="care-arrow" aria-label={`Ask about ${item.title}`}>↗</a>
-          </article>
+  <div class="services">
+    <!-- ══════════ choose ══════════ -->
+    <div class="choose">
+      <nav class="tiles" aria-label="Choose a service">
+        {TILES.map((tile) => (
+          <a href={`#${tile.id}`} class:list={['tile', !tile.image && 'tile-plain']}>
+            {tile.image
+              ? <img src={u(tile.image)} alt="" style={`object-position:${tile.position}`} />
+              : <span class="tile-mark" aria-hidden="true"><MeskelCross size={46} stroke="var(--color-gold-400)" accent="var(--color-madder-500)" /></span>}
+            <span class="tile-text">
+              <span class="geez">{tile.geez}</span>
+              <strong>{tile.title}</strong>
+            </span>
+          </a>
         ))}
-      </div>
-      <div class="care-footnote"><span class="footnote-star">✳</span><p>Not sure where your question belongs? That is a good place to start. Tell us a little and we will help you sort out the rest.</p></div>
-    </section>
+      </nav>
 
-    <section class="belong-section">
-      <div class="belong-inner">
-        <div class="belong-heading" data-reveal>
-          <p class="rubric">Many hands, one home</p>
-          <h2>There is a place<br />for what you bring.</h2>
-          <p>Some people sing. Some teach, cook, welcome, organize, or simply sit beside someone who needs company. Every gift makes the parish more fully itself.</p>
-          <div class="belong-stamp" aria-hidden="true"><span>Here<br />with you</span><b>✳</b></div>
-        </div>
-        <form class="interest-form" data-community-form="interest" novalidate data-reveal style="--reveal-delay:120ms">
-          <div class="form-heading"><span class="form-index">01 / GET INVOLVED</span><h3>What would you like to explore?</h3><p>Leave a note and someone from the parish will know what to ask you about when forms are connected.</p></div>
-          <div class="field-grid">
-            <label>Your name<input name="name" autocomplete="name" required placeholder="How should we greet you?" /></label>
-            <label>Email address<input name="email" type="email" autocomplete="email" required placeholder="you@example.com" /></label>
+      <p class="call-line">
+        <span class="geez">ለበለጠ መረጃ</span>
+        <span>For more information, call the church</span>
+        <a href={PARISH.phoneHref}>{PARISH.phone}</a>
+      </p>
+    </div>
+
+    <!-- ══════════ the services ══════════ -->
+    {GROUPS.map((group, i) => (
+      <section id={group.id} class:list={['group', i % 2 === 1 && 'flip']} aria-labelledby={`${group.id}-title`}>
+        <div class="group-wrap">
+          <figure class="photo" data-reveal>
+            <img src={u(group.image)} alt={group.alt} loading="lazy" style={`aspect-ratio:${group.shape};object-position:${group.position}`} />
+          </figure>
+          <div>
+            <p class="geez group-geez">{group.geez}</p>
+            <h2 id={`${group.id}-title`}>{group.title}</h2>
+            <p class="group-intro">{group.intro}</p>
+            <ul class="list">
+              {group.services.map((service) => (
+                <li id={service.id} data-reveal>
+                  <p class="geez service-geez">{service.geez}</p>
+                  <h3>{service.title}</h3>
+                  <p class="service-body">{service.body}</p>
+                  <p class="service-links">
+                    <a href="#request" data-topic={service.title}><span>Ask about this</span> <span aria-hidden="true">→</span></a>
+                    {service.more && <a href={u(service.more)}><span>Visit the department</span> <span aria-hidden="true">→</span></a>}
+                  </p>
+                </li>
+              ))}
+            </ul>
           </div>
-          <fieldset class="interest-options"><legend>I might enjoy…</legend>
-            <label><input type="checkbox" name="interest" value="choir" /><span>Choir & music</span></label>
-            <label><input type="checkbox" name="interest" value="children" /><span>Children & teaching</span></label>
-            <label><input type="checkbox" name="interest" value="hospitality" /><span>Hospitality</span></label>
-            <label><input type="checkbox" name="interest" value="service" /><span>Hands-on service</span></label>
-          </fieldset>
-          <label class="full-field">A little more, if you like<textarea name="note" rows="3" placeholder="An idea, a question, or something you would love to learn…"></textarea></label>
-          <div class="form-actions"><button type="submit" disabled>Open the conversation <span aria-hidden="true">↗</span></button><span class="form-safe">A note for the parish office · Preview</span></div>
-          <p class="form-status" data-community-status role="status">This form is a visual preview. It does not send or store your information yet.</p>
-        </form>
+        </div>
+      </section>
+    ))}
+
+    <!-- ══════════ hall ══════════ -->
+    <section id="hall" class="hall" aria-labelledby="hall-title">
+      <div class="hall-wrap" data-reveal>
+        <MeskelCross size={52} stroke="var(--color-gold-400)" accent="var(--color-madder-500)" />
+        <p class="geez hall-geez">የአዳራሽ ኪራይ</p>
+        <h2 id="hall-title">Rent our hall</h2>
+        <p>Our hall is available to rent for your gathering. Tell us the date you have in mind, and we will let you know whether it is free, what it costs, and how it is to be used.</p>
+        <div class="hall-actions">
+          <a href={PARISH.phoneHref} class="gold"><span>Call</span> {PARISH.phone}</a>
+          <a href="#request" data-topic={HALL} class="ghost">Send a request</a>
+        </div>
       </div>
     </section>
 
-    <section class="pastoral-section" id="pastoral-form">
-      <div class="pastoral-intro" data-reveal>
-        <p class="rubric">A private first step</p>
-        <h2>Tell us what’s<br /><em>on your heart.</em></h2>
-        <p>Use this note to ask for a conversation about a sacrament, a family need, or pastoral care. You can also call the parish office directly.</p>
-        <a href={PARISH.phoneHref} class="phone-line"><span>Prefer to speak?</span><strong>{PARISH.phone}</strong><span aria-hidden="true">↗</span></a>
+    <!-- ══════════ request ══════════ -->
+    <section id="request" class="request" aria-labelledby="request-title">
+      <div class="request-intro" data-reveal>
+        <p class="rubric">Send a request · ጥያቄ ይላኩ</p>
+        <h2 id="request-title">Tell us what you need</h2>
+        <p>Share only what you are comfortable with. You can always call instead.</p>
+        <a href={PARISH.phoneHref} class="request-phone">{PARISH.phone}</a>
       </div>
-      <form class="pastoral-form" data-community-form="pastoral" novalidate data-reveal style="--reveal-delay:120ms">
-        <div class="form-heading"><span class="form-index">02 / REQUEST A CONVERSATION</span><h3>We’ll take it one step at a time.</h3></div>
-        <div class="field-grid">
-          <label>Your name<input name="name" autocomplete="name" required placeholder="Name" /></label>
-          <label>Best way to reach you<input name="contact" required placeholder="Email or telephone" /></label>
+      <form data-request-form novalidate data-reveal style="--reveal-delay:120ms">
+        <div class="fields">
+          <label><span>Your name</span><input name="name" autocomplete="name" required /></label>
+          <label><span>Telephone or email</span><input name="contact" required /></label>
+          <label class="wide"><span>I need help with</span>
+            <select name="topic" data-request-topic required>
+              <option value="">Choose a service</option>
+              {TOPICS.map((topic) => <option value={topic}>{topic}</option>)}
+            </select>
+          </label>
+          <label class="wide"><span>Anything we should know</span><textarea name="message" rows="4" placeholder="A date, a name to pray for, or a question"></textarea></label>
         </div>
-        <label class="full-field">I’m reaching out about<select name="topic" required>
-          <option value="">Choose a starting point</option><option>Baptism</option><option>Matrimony</option><option>Bereavement</option><option>Confession or spiritual counsel</option><option>Something else</option>
-        </select></label>
-        <label class="full-field">What would be helpful for us to know?<textarea name="message" rows="4" placeholder="Share only what feels comfortable. This preview does not send your note."></textarea></label>
-        <div class="form-actions"><button type="submit" disabled>Request a conversation <span aria-hidden="true">↗</span></button><span class="form-safe">Your note stays on this screen</span></div>
-        <p class="form-status" data-community-status role="status">This form is a visual preview. It does not send or store your information yet.</p>
+        <button type="submit" disabled>Send request</button>
+        <p class="status" data-request-status role="status">This form is a preview. It does not send or store your information yet.</p>
       </form>
     </section>
 
@@ -142,10 +218,10 @@ const EXPECT = [
 
         <div class="divide-y divide-gold-700/25 border-y border-gold-700/35">
         {EXPECT.map((e, i) => (
-          <details class="group" data-reveal style={`--reveal-delay:${i * 50}ms`} open={i === 0}>
+          <details class="group/visit" data-reveal style={`--reveal-delay:${i * 50}ms`} open={i === 0}>
             <summary class="flex cursor-pointer list-none items-center justify-between gap-6 py-6 transition-colors duration-300 hover:text-madder-800 [&::-webkit-details-marker]:hidden">
               <span class="font-display text-[1.18rem] text-madder-900">{e.q}</span>
-              <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-gold-600/55 text-gold-700 transition-transform duration-300 group-open:rotate-45">
+              <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-gold-600/55 text-gold-700 transition-transform duration-300 group-open/visit:rotate-45">
                 <svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true">
                   <path d="M6 0v12M0 6h12" stroke="currentColor" stroke-width="1.5" />
                 </svg>
@@ -164,92 +240,110 @@ const EXPECT = [
 </Base>
 
 <script>
-  document.querySelectorAll<HTMLFormElement>('[data-community-form]').forEach((form) => {
-    form.addEventListener('submit', (event) => {
-      event.preventDefault();
-      const status = form.querySelector<HTMLElement>('[data-community-status]');
-      if (status) status.textContent = 'Not sent. This form is a design preview and has no destination yet. Please call the parish office if you need to reach someone now.';
+  const form = document.querySelector<HTMLFormElement>('[data-request-form]');
+  const topic = document.querySelector<HTMLSelectElement>('[data-request-topic]');
+
+  // "Ask about this" arrives at the form with that service already chosen.
+  document.querySelectorAll<HTMLAnchorElement>('[data-topic]').forEach((link) => {
+    link.addEventListener('click', () => {
+      if (topic) topic.value = link.dataset.topic ?? '';
     });
-    // Disabled in the markup so that, without this script, nothing typed can
-    // be submitted into the page address.
-    form.querySelector<HTMLButtonElement>('button[type="submit"]')?.removeAttribute('disabled');
   });
+
+  form?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    // Nothing is sent anywhere yet, so say so.
+    const status = form.querySelector<HTMLElement>('[data-request-status]');
+    if (status) status.textContent = 'Not sent. This form is a preview and is not connected yet. Please call the church.';
+  });
+  // Disabled in the markup so that, without this script, nothing typed can be
+  // submitted into the page address.
+  form?.querySelector<HTMLButtonElement>('button[type="submit"]')?.removeAttribute('disabled');
 </script>
 
 <style>
-  .community-page { --community-ink: #1d2430; --community-blue: #182b45; --community-red: #79232b; --community-gold: #c0912e; }
-  .community-hero { position: relative; overflow: hidden; color: #f8efd9; background: var(--community-blue); }
-  .hero-frame { max-width: 1440px; margin: auto; padding: 28px clamp(22px, 6vw, 90px) 24px; position: relative; }
-  .hero-frame::before, .hero-frame::after { content: ''; position: absolute; pointer-events: none; border: 1px solid rgba(238,213,150,.22); transform: rotate(45deg); }
-  .hero-frame::before { width: 410px; height: 410px; top: -250px; right: -65px; box-shadow: 0 0 0 20px rgba(238,213,150,.025), 0 0 0 42px rgba(238,213,150,.025); }
-  .hero-frame::after { width: 300px; height: 300px; bottom: -220px; left: 16%; }
-  .hero-topline, .hero-bottomline { display: flex; justify-content: space-between; gap: 20px; position: relative; z-index: 1; font: 500 .68rem/1.4 var(--font-ui); letter-spacing: .18em; text-transform: uppercase; color: #d9c796; }
-  .hero-index b { color: var(--community-gold); font-size: 1.3rem; margin-left: 8px; }
-  .hero-layout { min-height: 530px; display: grid; grid-template-columns: 1.1fr .9fr; align-items: center; max-width: 1120px; margin: auto; position: relative; z-index: 1; }
-  .hero-kicker { font: 600 .7rem var(--font-ui); letter-spacing: .27em; text-transform: uppercase; color: #e4bf66; }
-  .hero-copy h1 { color: #fbf4e5; font-size: clamp(3.1rem, 7.8vw, 7rem); line-height: .99; margin: 22px 0 24px; letter-spacing: -.035em; }
-  .hero-copy h1 em { color: #e9c66e; font-weight: 500; }
-  .hero-lede { max-width: 475px; color: #e4ddcc; font-size: clamp(1.08rem, 1.8vw, 1.3rem); line-height: 1.55; }
-  .hero-link { display: inline-flex; gap: 26px; align-items: center; margin-top: 35px; padding: 12px 0; color: #fff4d7; font: 600 .7rem var(--font-ui); letter-spacing: .16em; text-transform: uppercase; border-bottom: 1px solid rgba(238,213,150,.55); }
-  .hero-link span { color: #e4bf66; font-size: 1rem; transition: transform .2s; }.hero-link:hover span { transform: translateY(4px); }
-  .hero-mark { width: min(34vw, 370px); aspect-ratio: 1; justify-self: end; position: relative; display: grid; place-items: center; color: #e7c568; }
-  .hero-mark svg { width: 68%; position: relative; z-index: 2; filter: drop-shadow(0 0 20px rgba(192,145,46,.12)); }
-  .mark-orbit { position: absolute; inset: 5%; border: 1px solid rgba(238,213,150,.38); border-radius: 50%; }
-  .orbit-one { transform: scaleX(.57) rotate(45deg); }.orbit-two { transform: scaleX(.57) rotate(-45deg); }
-  .mark-caption { position: absolute; bottom: 2%; text-align: center; font: 500 .58rem/1.5 var(--font-ui); letter-spacing: .2em; text-transform: uppercase; color: #dbc993; }
-  .hero-bottomline { padding-top: 14px; border-top: 1px solid rgba(238,213,150,.25); color: #b7b09e; }
-  .care-section { max-width: 1240px; padding: clamp(74px, 10vw, 128px) 26px; margin: auto; }
-  .care-heading { display: grid; grid-template-columns: 1fr minmax(260px, .6fr); align-items: end; gap: 40px; margin-bottom: 44px; }
-  .care-heading h2, .belong-heading h2, .pastoral-intro h2 { font-size: clamp(2.1rem, 4vw, 3.3rem); margin-top: 12px; }
-  .care-heading > p { max-width: 420px; color: var(--color-ink-600); margin: 0 0 5px; font-size: 1.04rem; }
-  .care-list { border-top: 1px solid var(--rule); }
-  .care-row { display: grid; grid-template-columns: 70px 1.05fr 1fr 42px; gap: 20px; align-items: center; padding: 24px 8px 25px 0; border-bottom: 1px solid var(--rule); transition: background .25s, padding .25s; }
-  .care-row:hover { padding-inline: 14px; background: rgba(246,237,217,.55); }
-  .care-number { align-self: stretch; display: grid; place-items: center; color: var(--color-gold-700); font: 500 .72rem var(--font-ui); letter-spacing: .12em; border-right: 1px solid var(--rule-gold); }
-  .care-title > span { font: 500 .62rem var(--font-ui); letter-spacing: .15em; text-transform: uppercase; color: var(--color-ink-500); }
-  .care-title h3 { font-size: clamp(1.35rem, 2.4vw, 1.8rem); margin-top: 2px; }
-  .care-body { max-width: 470px; color: var(--color-ink-600); font-size: .96rem; line-height: 1.55; margin: 0; }
-  .care-arrow { width: 36px; height: 36px; border: 1px solid var(--rule-gold); border-radius: 50%; display: grid; place-items: center; color: var(--community-red); font-size: 1.05rem; transition: color .2s, background .2s, transform .2s; }
-  .care-arrow:hover { background: var(--community-red); color: #fff5df; transform: rotate(45deg); }
-  .care-footnote { display: flex; gap: 15px; max-width: 650px; margin: 34px auto 0; align-items: start; color: var(--color-ink-600); }
-  .care-footnote p { margin: 0; font-style: italic; }.footnote-star { color: var(--color-gold-700); }
-  .belong-section { background: #eee2c6; border-block: 1px solid var(--rule-gold); position: relative; }
-  .belong-section::before { content: ''; position: absolute; inset: 12px; border: 1px solid rgba(110,78,18,.15); pointer-events: none; }
-  .belong-inner { max-width: 1240px; margin: auto; padding: clamp(70px, 9vw, 112px) 40px; display: grid; grid-template-columns: .72fr 1.28fr; gap: clamp(45px, 8vw, 105px); align-items: center; position: relative; }
-  .belong-heading { position: relative; padding-bottom: 72px; }.belong-heading > p:not(.rubric) { max-width: 360px; margin-top: 20px; color: var(--color-ink-600); }
-  .belong-stamp { position: absolute; bottom: -5px; left: 0; width: 90px; height: 90px; border: 1px solid rgba(121,35,43,.45); border-radius: 50%; transform: rotate(-12deg); display: grid; place-items: center; color: var(--community-red); text-align: center; font: 600 .64rem/1.25 var(--font-ui); letter-spacing: .13em; text-transform: uppercase; }
-  .belong-stamp b { position: absolute; right: -9px; top: -8px; background: #eee2c6; padding: 2px; color: var(--color-gold-700); font-size: 1.2rem; }
-  .interest-form, .pastoral-form { background: #fbf5e6; border: 1px solid rgba(110,78,18,.25); box-shadow: 0 14px 38px rgba(42,35,26,.1); padding: clamp(25px, 4vw, 43px); }
-  .form-heading { border-bottom: 1px solid var(--rule); padding-bottom: 20px; margin-bottom: 22px; }
-  .form-index { font: 600 .62rem var(--font-ui); letter-spacing: .21em; color: var(--community-red); }
-  .form-heading h3 { font-size: 1.55rem; margin: 9px 0 5px; }.form-heading p { margin: 0; max-width: 580px; font-size: .94rem; color: var(--color-ink-600); }
-  .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-  .interest-form label, .pastoral-form label { display: block; color: var(--community-ink); font: 600 .68rem var(--font-ui); letter-spacing: .1em; text-transform: uppercase; }
-  .community-page input:not([type=checkbox]), .community-page textarea, .community-page select { display: block; width: 100%; margin-top: 8px; border: 1px solid rgba(69,54,38,.28); border-radius: 0; background: rgba(255,255,255,.48); padding: 12px 13px; color: var(--color-ink-800); font: 400 1rem var(--font-serif); letter-spacing: normal; text-transform: none; transition: border-color .2s, box-shadow .2s; }
-  .community-page input::placeholder, .community-page textarea::placeholder { color: #8f806c; opacity: .8; }
-  .community-page input:focus, .community-page textarea:focus, .community-page select:focus { outline: none; border-color: var(--color-gold-700); box-shadow: 0 0 0 3px rgba(192,145,46,.13); }
-  .community-page textarea { resize: vertical; }.full-field { margin-top: 18px; }
-  .interest-options { border: 0; padding: 0; margin: 22px 0 0; }.interest-options legend { margin-bottom: 11px; color: var(--community-ink); font: 600 .68rem var(--font-ui); letter-spacing: .1em; text-transform: uppercase; }
-  .interest-options { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
-  .interest-options legend { grid-column: 1/-1; }.interest-options label { display: flex !important; gap: 9px; align-items: center; border: 1px solid rgba(69,54,38,.2); padding: 10px 12px; font-size: .62rem !important; cursor: pointer; transition: border .2s, background .2s; }
-  .interest-options label:has(input:checked) { border-color: var(--color-gold-700); background: rgba(192,145,46,.09); }
-  .interest-options input { accent-color: var(--community-red); }.interest-options span { letter-spacing: .04em; }
-  .form-actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; margin-top: 22px; }
-  .form-actions button { border: 0; background: var(--community-red); color: #fff7e8; padding: 13px 18px; font: 600 .68rem var(--font-ui); letter-spacing: .13em; text-transform: uppercase; cursor: pointer; transition: background .2s, transform .2s; }
-  .form-actions button:hover { background: #56141a; transform: translateY(-2px); }.form-actions button span { margin-left: 18px; color: #edcc77; font-size: .95rem; }
-  .form-safe { color: var(--color-ink-500); font: 500 .6rem var(--font-ui); letter-spacing: .1em; text-transform: uppercase; }
-  .form-status { margin: 18px 0 0; border-left: 2px solid var(--color-gold-600); padding: 9px 12px; background: rgba(245,231,192,.45); color: var(--color-ink-600); font-size: .87rem; line-height: 1.45; }
-  .pastoral-section { max-width: 1240px; margin: auto; padding: clamp(80px, 10vw, 132px) 30px; display: grid; grid-template-columns: .72fr 1.28fr; gap: clamp(40px, 8vw, 100px); align-items: start; }
-  .pastoral-intro { padding-top: 20px; }.pastoral-intro h2 em { color: var(--color-gold-800); font-weight: 500; }.pastoral-intro > p:not(.rubric) { max-width: 350px; color: var(--color-ink-600); margin-top: 20px; }
-  .phone-line { margin-top: 35px; display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; max-width: 300px; padding: 14px 0; border-block: 1px solid var(--rule); color: var(--community-red); }
-  .phone-line span:first-child { grid-column: 1; color: var(--color-ink-500); font: 500 .62rem var(--font-ui); letter-spacing: .15em; text-transform: uppercase; }.phone-line strong { font: 500 1.3rem var(--font-display); }.phone-line span:last-child { grid-column: 2; grid-row: 1/3; align-self: center; font-size: 1.15rem; }
-  .closing-band { text-align: center; padding: 0 25px 42px; color: var(--community-red); }.closing-band svg { max-width: 1120px; margin: 0 auto; opacity: .7; }.closing-band p { margin: 16px auto; font: italic 1.15rem var(--font-serif); }.closing-band p span { color: var(--color-ink-500); font-size: .85rem; }
-  @media (max-width: 760px) {
-    .hero-frame { padding-inline: 24px; }.hero-layout { min-height: 0; padding: 75px 0 65px; grid-template-columns: 1fr; }.hero-copy h1 { font-size: clamp(3.2rem, 15vw, 5.7rem); }.hero-mark { position: absolute; width: 180px; right: -28px; bottom: 24px; opacity: .26; }.mark-caption { display: none; }.hero-copy { position: relative; z-index: 2; }.hero-lede { max-width: 390px; }.hero-topline, .hero-bottomline { font-size: .56rem; letter-spacing: .11em; }.hero-bottomline { margin-top: 0; }
-    .care-heading { grid-template-columns: 1fr; gap: 14px; }.care-row { grid-template-columns: 42px 1fr 36px; gap: 14px; padding-block: 19px; }.care-number { grid-row: 1/3; }.care-title { grid-column: 2; }.care-body { grid-column: 2; }.care-arrow { grid-column: 3; grid-row: 1/3; }
-    .belong-inner, .pastoral-section { grid-template-columns: 1fr; }.belong-inner { padding-inline: 30px; }.belong-heading { padding-bottom: 100px; }.belong-stamp { bottom: 10px; }.pastoral-section { gap: 28px; padding-inline: 24px; }.pastoral-intro { padding-top: 0; }
+  .choose { max-width: 1240px; margin: auto; padding: clamp(34px, 5vw, 56px) 20px 0; }
+  .tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+  .tile { position: relative; display: flex; align-items: flex-end; overflow: hidden; aspect-ratio: 4 / 5; background: var(--color-lapis-900); border: 1px solid rgba(192,145,46,.55); }
+  .tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .5s; }
+  .tile:hover img { transform: scale(1.06); }
+  .tile::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(20,16,12,.92) 8%, rgba(20,16,12,.35) 52%, transparent 75%); }
+  .tile-plain { background: radial-gradient(circle at 50% 35%, var(--color-madder-800), var(--color-madder-950)); }
+  .tile-mark { position: absolute; top: 28%; left: 50%; transform: translate(-50%, -50%); }
+  .tile-text { position: relative; z-index: 1; display: grid; gap: 4px; width: 100%; padding: 14px; color: var(--color-vellum-50); }
+  .tile-text .geez { color: var(--color-gold-300); font-size: 1.02rem; line-height: 1.35; }
+  .tile-text strong { font: 500 1rem/1.25 var(--font-display); }
+
+  .call-line { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 18px; margin: 26px 0 0; padding: 16px; border-block: 1px solid var(--rule-gold); text-align: center; color: var(--color-ink-700); }
+  .call-line .geez { color: var(--color-gold-800); font-size: 1.05rem; }
+  .call-line a { color: var(--color-madder-800); font: 500 1.4rem var(--font-display); }
+
+  .group { scroll-margin-top: 76px; padding: clamp(56px, 8vw, 100px) 20px; }
+  .group + .group { border-top: 1px solid var(--rule-gold); }
+  .group.flip { background: rgba(246,237,217,.7); }
+  .group-wrap { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(28px, 6vw, 76px); align-items: start; max-width: 1180px; margin: auto; }
+  .photo { position: sticky; top: 110px; margin: 0; padding: 8px; border: 1px solid var(--color-gold-600); background: var(--color-vellum-50); box-shadow: 0 18px 40px rgba(42,35,26,.14); }
+  .photo img { display: block; width: 100%; height: auto; object-fit: cover; }
+  .flip .photo { order: 2; }
+  .group-geez { margin: 0; color: var(--color-gold-800); font-size: 1.2rem; }
+  .group h2 { margin-top: 6px; font-size: clamp(2rem, 4vw, 3rem); line-height: 1.12; }
+  .group-intro { max-width: 34rem; margin: 14px 0 0; color: var(--color-ink-600); font-size: 1.08rem; line-height: 1.65; }
+  .list { display: grid; gap: 14px; margin: 30px 0 0; padding: 0; list-style: none; }
+  .list li { scroll-margin-top: 100px; padding: 20px 22px; border: 1px solid var(--rule-gold); border-left: 4px solid var(--color-madder-800); background: var(--color-vellum-50); }
+  .service-geez { margin: 0; color: var(--color-madder-800); font-size: 1.35rem; line-height: 1.35; }
+  .list h3 { margin-top: 2px; font-size: 1.08rem; color: var(--color-ink-800); }
+  .service-body { margin: 9px 0 0; color: var(--color-ink-600); font-size: .98rem; line-height: 1.6; }
+  .service-links { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 13px 0 0; }
+  .service-links a { padding-block: 4px; color: var(--color-madder-800); font: 600 .7rem var(--font-ui); letter-spacing: .13em; text-transform: uppercase; }
+  .service-links a:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+  .hall { scroll-margin-top: 70px; padding: clamp(64px, 9vw, 104px) 20px; text-align: center; color: var(--color-vellum-100); background: radial-gradient(ellipse 60% 70% at 50% 0%, rgba(212,167,65,.18), transparent), linear-gradient(160deg, var(--color-madder-800), var(--color-madder-950)); }
+  .hall-wrap { display: flex; flex-direction: column; align-items: center; max-width: 640px; margin: auto; }
+  .hall-geez { margin: 18px 0 0; color: var(--color-gold-300); font-size: 1.3rem; }
+  .hall h2 { margin-top: 6px; color: var(--color-vellum-50); font-size: clamp(2rem, 4.4vw, 3rem); }
+  .hall p:not(.hall-geez) { margin: 16px 0 0; color: rgba(246,237,217,.85); font-size: 1.08rem; line-height: 1.7; }
+  .hall-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 28px; }
+  .hall-actions a { display: inline-flex; align-items: center; gap: .6em; min-height: 48px; padding: 0 24px; border: 1px solid var(--color-gold-500); font: 600 .74rem var(--font-ui); letter-spacing: .13em; text-transform: uppercase; }
+  .gold { background: var(--color-gold-500); color: var(--color-ink-950); }
+  .gold:hover { background: var(--color-gold-400); }
+  .ghost { color: var(--color-vellum-100); }
+  .ghost:hover { color: var(--color-gold-300); }
+
+  .request { scroll-margin-top: 70px; display: grid; grid-template-columns: .75fr 1.25fr; gap: clamp(30px, 7vw, 90px); align-items: start; max-width: 1180px; margin: auto; padding: clamp(68px, 9vw, 110px) 20px; }
+  .request h2 { margin-top: 12px; font-size: clamp(2rem, 4vw, 2.9rem); line-height: 1.12; }
+  .request-intro > p:not(.rubric) { max-width: 340px; margin-top: 16px; color: var(--color-ink-600); }
+  .request-phone { display: inline-block; margin-top: 20px; color: var(--color-madder-800); font: 500 1.5rem var(--font-display); }
+  .request form { padding: clamp(22px, 4vw, 38px); border: 1px solid var(--rule-gold); background: var(--color-vellum-50); box-shadow: 0 14px 38px rgba(42,35,26,.1); }
+  .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .wide { grid-column: 1 / -1; }
+  .fields label > span { display: block; font: 600 .68rem var(--font-ui); letter-spacing: .1em; text-transform: uppercase; color: var(--color-ink-700); }
+  input, select, textarea { display: block; width: 100%; margin-top: 7px; padding: 11px 13px; border: 1px solid rgba(69,54,38,.3); border-radius: 0; background: #fffdf7; color: var(--color-ink-800); font: 400 1rem var(--font-serif); }
+  input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--color-gold-600); outline-offset: 1px; }
+  textarea { resize: vertical; }
+  .request button { min-height: 46px; margin-top: 20px; padding: 0 26px; border: 0; background: var(--color-madder-800); color: var(--color-vellum-50); font: 600 .72rem var(--font-ui); letter-spacing: .14em; text-transform: uppercase; cursor: pointer; }
+  .request button:hover { background: var(--color-madder-900); }
+  .status { margin: 18px 0 0; padding: 9px 12px; border-left: 2px solid var(--color-gold-600); background: rgba(245,231,192,.45); color: var(--color-ink-600); font-size: .9rem; line-height: 1.45; }
+
+  .closing-band { text-align: center; padding: 0 25px 42px; color: var(--color-madder-800); }
+  .closing-band svg { max-width: 1120px; margin: 0 auto; opacity: .7; }
+  .closing-band p { margin: 16px auto; font: italic 1.15rem var(--font-serif); }
+  .closing-band p span { color: var(--color-ink-500); font-size: .85rem; }
+
+  /* In Amharic mode the names below are translated, so show each only once. */
+  :global(html[lang='am']) :is(.tile-text strong, .group-geez, .list h3, .hall-geez) { display: none; }
+
+  @media (max-width: 900px) {
+    .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tile { aspect-ratio: 4 / 3; }
+    .tile-plain { grid-column: 1 / -1; aspect-ratio: 8 / 3; }
+    .group-wrap, .request { grid-template-columns: minmax(0, 1fr); }
+    .photo { position: static; }
+    .flip .photo { order: 0; }
+    .photo img { max-height: 420px; }
   }
-  @media (max-width: 480px) {
-    .hero-index { display: none; }.hero-topline { justify-content: flex-start; }.hero-bottomline span:last-child { text-align: right; }.field-grid { grid-template-columns: 1fr; }.interest-options { grid-template-columns: 1fr; }.interest-form, .pastoral-form { padding: 23px 18px; }.form-actions { align-items: stretch; }.form-actions button { width: 100%; }.form-safe { text-align: center; width: 100%; }
+  @media (max-width: 520px) {
+    .fields { grid-template-columns: minmax(0, 1fr); }
+    .list li { padding: 17px 16px; }
+    .request button { width: 100%; }
   }
 </style>

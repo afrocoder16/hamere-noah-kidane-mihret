@@ -1,0 +1,336 @@
+---
+/**
+ * The membership section of the Give page: what members receive, and a
+ * three-step application beside a card that fills in as the visitor types.
+ *
+ * PREVIEW ONLY. Nothing is sent or saved. It will be connected to the parish's
+ * Google Form; the input names are listed in docs/content-guide.md.
+ */
+import MeskelCross from '../ornament/MeskelCross.astro';
+import { MEMBERSHIP_MONTHLY_FEE, PARISH } from '../../data/parish';
+import { toGeez } from '../../lib/ethiopic';
+import { u } from '../../lib/url';
+
+const fee = `$${MEMBERSHIP_MONTHLY_FEE}`;
+
+const BENEFITS = [
+  { geez: 'የንስሐ አባት', title: 'A father confessor', body: 'A priest who knows you by name, hears your confession, and guides your household.' },
+  { geez: 'መዝገብ', title: 'Your sacraments on record', body: 'Baptisms and marriages are written in the parish register, where they can be found years later.' },
+  { geez: 'ፍትሐት', title: 'Prayer when you lose someone', body: 'Funeral and memorial prayers, and a parish that comes to your side.' },
+  { geez: 'ሰንበት ትምህርት', title: 'Learning for your children', body: 'A place in Sunday school, where they learn the faith and its hymns with friends.' },
+  { geez: 'ሰበካ ጉባኤ', title: 'A voice in the parish', body: 'Members help choose the parish council, and may serve on it.' },
+];
+
+const STEPS = ['About you', 'Your family', 'Church life'];
+
+const SERVE = [
+  'Sunday school and choir',
+  'Preaching and teaching',
+  'Children’s department',
+  'Parish council',
+  'Kitchen and hospitality',
+  'Building and upkeep',
+];
+---
+
+<section id="membership" class="member" aria-labelledby="membership-title">
+  <div class="member-wrap">
+    <div class="member-intro" data-reveal>
+      <p class="rubric">Membership · አባልነት</p>
+      <h2 id="membership-title">Become a member of our parish</h2>
+      <p class="member-lede">Your household is written into the register of this church, and the parish walks with you through every season of life.</p>
+      <p class="member-fee"><strong>{fee}</strong> <span>monthly membership</span></p>
+    </div>
+
+    <ul class="member-benefits">
+      {BENEFITS.map((benefit, i) => (
+        <li data-reveal style={`--reveal-delay:${i * 70}ms`}>
+          <span class="geez benefit-geez" aria-hidden="true">{benefit.geez}</span>
+          <h3>{benefit.title}</h3>
+          <p>{benefit.body}</p>
+        </li>
+      ))}
+    </ul>
+
+    <div class="member-desk">
+      <div class="member-aside">
+        <div class="member-card" aria-hidden="true">
+          <div class="card-top">
+            <img src={u('/images/parish/brand/church-emblem.webp')} alt="" width="228" height="256" loading="lazy" />
+            <div>
+              <p class="geez card-church">{PARISH.geez}</p>
+              <p class="card-kind">Membership card</p>
+            </div>
+          </div>
+          <p class="card-label">Member</p>
+          <p class="card-name">
+            <span data-card-empty="fullName">Your name</span>
+            <span data-card="fullName" data-language-label hidden></span>
+          </p>
+          <p class="card-label">Christian name</p>
+          <p class="card-christian">
+            <span data-card-empty="christianName">—</span>
+            <span data-card="christianName" data-language-label hidden></span>
+          </p>
+          <div class="card-foot"><span>{PARISH.city}</span><span>{fee} monthly</span></div>
+          <div class="tilet-band card-band"></div>
+        </div>
+        <p class="member-help">
+          <span>Prefer to join in person? Speak with the priest after the service, or call</span>
+          <a href={PARISH.phoneHref}>{PARISH.phone}</a>
+        </p>
+      </div>
+
+      <div class="member-panel" data-reveal>
+        <p class="member-notice">
+          <strong>This form is not connected yet.</strong>
+          <span>Nothing you type is sent or saved.</span>
+        </p>
+
+        <form data-member-form novalidate>
+          <ol class="member-progress">
+            {STEPS.map((label, i) => (
+              <li data-progress aria-current={i === 0 ? 'step' : undefined}>
+                <span class="geez progress-number">{toGeez(i + 1)}</span>
+                <span class="progress-label">{label}</span>
+              </li>
+            ))}
+          </ol>
+
+          <fieldset data-step>
+            <legend>About you</legend>
+            <div class="fields">
+              <label class="wide"><span>Full name <i aria-hidden="true">*</i></span><input name="fullName" autocomplete="name" required /></label>
+              <label class="wide"><span>Christian (baptismal) name</span><input name="christianName" autocomplete="off" /></label>
+              <label><span>Telephone <i aria-hidden="true">*</i></span><input name="phone" type="tel" autocomplete="tel" required /></label>
+              <label><span>Email</span><input name="email" type="email" autocomplete="email" /></label>
+              <label class="wide"><span>Home address</span><input name="address" autocomplete="street-address" /></label>
+            </div>
+          </fieldset>
+
+          <fieldset data-step>
+            <legend>Your family</legend>
+            <div class="fields">
+              <label class="wide"><span>Marital status</span>
+                <select name="maritalStatus">
+                  <option value="">Choose one</option>
+                  <option value="Single">Single</option>
+                  <option value="Married">Married</option>
+                  <option value="Widowed">Widowed</option>
+                  <option value="Other">Other</option>
+                </select>
+              </label>
+              <label><span>Spouse’s full name</span><input name="spouseName" autocomplete="off" /></label>
+              <label><span>Spouse’s Christian name</span><input name="spouseChristianName" autocomplete="off" /></label>
+              <label class="wide"><span>Children</span><textarea name="children" rows="4" placeholder="Name and age, one child on each line"></textarea></label>
+            </div>
+          </fieldset>
+
+          <fieldset data-step>
+            <legend>Church life</legend>
+            <div class="fields">
+              <label class="wide"><span>Your father confessor’s name</span><input name="confessor" autocomplete="off" /></label>
+              <label class="check wide"><input type="checkbox" name="needsConfessor" value="Yes" /><span>I do not have one yet. Please help me find one.</span></label>
+            </div>
+            <p class="group-label">Where would you like to serve?</p>
+            <div class="serve">
+              {SERVE.map((option) => (
+                <label class="check boxed"><input type="checkbox" name="serve" value={option} /><span>{option}</span></label>
+              ))}
+            </div>
+            <label class="check agree">
+              <input type="checkbox" name="agree" value="Yes" required />
+              <span>{`I want to become a member and give the monthly membership of ${fee}.`}</span>
+            </label>
+          </fieldset>
+
+          <div class="member-actions">
+            <button type="button" class="secondary" data-back hidden>Back</button>
+            <button type="button" class="primary" data-next hidden>Continue</button>
+            <button type="submit" class="primary" data-send disabled>Send my application</button>
+          </div>
+        </form>
+
+        <div class="member-done" data-member-done hidden>
+          <MeskelCross size={58} stroke="var(--color-madder-800)" accent="var(--color-gold-500)" />
+          <h3 tabindex="-1">Preview: your application was not sent</h3>
+          <p>This form is not connected yet, so nothing was sent or saved. To join today, please call the parish office.</p>
+          <a href={PARISH.phoneHref} class="primary">{PARISH.phone}</a>
+          <button type="button" class="secondary" data-member-again>Back to the form</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  // Membership application: a front-end preview only. Nothing is sent anywhere.
+  const form = document.querySelector<HTMLFormElement>('[data-member-form]');
+  const done = document.querySelector<HTMLElement>('[data-member-done]');
+
+  if (form && done) {
+    const steps = [...form.querySelectorAll<HTMLFieldSetElement>('[data-step]')];
+    const marks = [...form.querySelectorAll<HTMLElement>('[data-progress]')];
+    const back = form.querySelector<HTMLButtonElement>('[data-back]')!;
+    const next = form.querySelector<HTMLButtonElement>('[data-next]')!;
+    const send = form.querySelector<HTMLButtonElement>('[data-send]')!;
+    let current = 0;
+
+    const show = (index: number) => {
+      current = index;
+      steps.forEach((step, i) => (step.hidden = i !== current));
+      marks.forEach((mark, i) => {
+        mark.classList.toggle('is-done', i < current);
+        if (i === current) mark.setAttribute('aria-current', 'step');
+        else mark.removeAttribute('aria-current');
+      });
+      back.hidden = current === 0;
+      next.hidden = current === steps.length - 1;
+      send.hidden = current !== steps.length - 1;
+    };
+
+    // When a field is missing, the browser points at the first one and we stay.
+    const complete = () =>
+      [...steps[current].querySelectorAll<HTMLInputElement>('input, select, textarea')].every((field) => field.reportValidity());
+
+    const go = (index: number) => {
+      show(index);
+      const top = form.getBoundingClientRect().top;
+      if (top < 80) window.scrollBy({ top: top - 100, behavior: 'smooth' });
+      steps[index].querySelector<HTMLElement>('input, select, textarea')?.focus({ preventScroll: true });
+    };
+
+    next.addEventListener('click', () => complete() && go(current + 1));
+    back.addEventListener('click', () => go(current - 1));
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      if (!complete()) return;
+      // Enter pressed on an earlier step moves on instead of sending.
+      if (current < steps.length - 1) return go(current + 1);
+      form.hidden = true;
+      done.hidden = false;
+      done.querySelector<HTMLElement>('h3')?.focus();
+    });
+
+    done.querySelector('[data-member-again]')?.addEventListener('click', () => {
+      done.hidden = true;
+      form.hidden = false;
+      show(0);
+    });
+
+    // the card beside the form
+    const card = () => {
+      for (const name of ['fullName', 'christianName']) {
+        const value = (form.elements.namedItem(name) as HTMLInputElement).value.trim();
+        const filled = document.querySelector<HTMLElement>(`[data-card="${name}"]`)!;
+        filled.textContent = value;
+        filled.hidden = !value;
+        document.querySelector<HTMLElement>(`[data-card-empty="${name}"]`)!.hidden = Boolean(value);
+      }
+    };
+    form.addEventListener('input', card);
+
+    // Disabled in the markup so that, without this script, nothing typed can be
+    // submitted into the page address.
+    send.disabled = false;
+    show(0);
+    card();
+  }
+</script>
+
+<style>
+  .member { scroll-margin-top: 70px; color: var(--color-vellum-100); background: radial-gradient(ellipse 70% 40% at 50% 0%, rgba(212,167,65,.16), transparent), linear-gradient(170deg, var(--color-lapis-900), var(--color-lapis-950)); border-top: 3px solid var(--color-gold-600); }
+  .member [hidden] { display: none !important; }
+  .member-wrap { max-width: 1240px; margin: auto; padding: clamp(64px, 8vw, 104px) 20px; }
+
+  .member-intro { max-width: 720px; margin: 0 auto; text-align: center; }
+  .member-intro .rubric { color: var(--color-gold-400); }
+  .member-intro h2 { margin-top: 14px; color: var(--color-vellum-50); font-size: clamp(2rem, 4.6vw, 3.2rem); line-height: 1.12; }
+  .member-lede { margin: 18px auto 0; max-width: 560px; font-size: 1.08rem; line-height: 1.7; color: rgba(246,237,217,.82); }
+  .member-fee { display: inline-flex; align-items: baseline; gap: 12px; margin-top: 26px; padding: 10px 26px 12px; border: 1px solid rgba(227,190,99,.55); border-radius: 999px; background: rgba(212,167,65,.1); }
+  .member-fee strong { font: 500 2.1rem/1 var(--font-display); color: var(--color-gold-300); }
+  .member-fee span { font: 500 .7rem var(--font-ui); letter-spacing: .16em; text-transform: uppercase; color: rgba(246,237,217,.85); }
+
+  .member-benefits { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 52px 0 0; padding: 0; list-style: none; }
+  .member-benefits li { flex: 1 1 200px; max-width: 360px; padding: 22px 18px; text-align: center; border: 1px solid rgba(227,190,99,.25); background: rgba(251,245,230,.045); }
+  .benefit-geez { display: block; color: var(--color-gold-400); font-size: 1.2rem; line-height: 1.4; }
+  .member-benefits h3 { margin-top: 10px; color: var(--color-vellum-50); font-size: 1.05rem; line-height: 1.3; }
+  .member-benefits p { margin: 8px 0 0; font-size: .93rem; line-height: 1.55; color: rgba(246,237,217,.74); }
+
+  .member-desk { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(28px, 5vw, 64px); align-items: start; margin-top: 56px; }
+  .member-aside { position: sticky; top: 112px; }
+
+  .member-card { position: relative; overflow: hidden; max-width: 420px; margin: auto; padding: 24px 24px 30px; border: 1px solid rgba(227,190,99,.7); border-radius: 18px; background: radial-gradient(circle at 100% 0%, rgba(227,190,99,.24), transparent 48%), linear-gradient(140deg, var(--color-madder-800), var(--color-madder-950)); box-shadow: 0 24px 50px rgba(0,0,0,.45); transform: rotate(-2deg); }
+  .member-card::before { content: ''; position: absolute; inset: 8px; border: 1px solid rgba(227,190,99,.25); border-radius: 12px; pointer-events: none; }
+  .card-top { display: flex; align-items: center; gap: 14px; padding-bottom: 16px; border-bottom: 1px solid rgba(227,190,99,.3); }
+  .card-top img { width: 54px; height: auto; }
+  .card-church { margin: 0; color: var(--color-gold-300); font-size: 1.12rem; line-height: 1.35; }
+  .card-kind, .card-label { margin: 0; font: 500 .6rem var(--font-ui); letter-spacing: .2em; text-transform: uppercase; color: rgba(246,237,217,.6); }
+  .card-label { margin-top: 16px; }
+  .card-name { margin: 3px 0 0; min-height: 1.35em; color: var(--color-vellum-50); font: 500 1.5rem/1.35 var(--font-display); overflow-wrap: anywhere; }
+  .card-christian { margin: 3px 0 0; min-height: 1.4em; color: var(--color-gold-300); font-size: 1.05rem; line-height: 1.4; overflow-wrap: anywhere; }
+  .card-foot { display: flex; justify-content: space-between; gap: 12px; margin-top: 22px; font: 500 .65rem var(--font-ui); letter-spacing: .15em; text-transform: uppercase; color: var(--color-gold-400); }
+  .card-band { position: absolute; left: 0; right: 0; bottom: 0; height: 6px; }
+  .member-help { max-width: 380px; margin: 30px auto 0; text-align: center; font-size: .95rem; line-height: 1.6; color: rgba(246,237,217,.75); }
+  .member-help a { display: block; margin-top: 4px; color: var(--color-gold-300); font: 500 1.25rem var(--font-display); }
+
+  .member-panel { color: var(--color-ink-800); background: var(--color-vellum-50); border: 1px solid rgba(227,190,99,.6); box-shadow: 0 24px 60px rgba(0,0,0,.35); }
+  .member-notice { margin: 0; padding: 13px clamp(18px, 4vw, 36px); border-bottom: 1px solid rgba(110,78,18,.25); background: var(--color-gold-200); font-size: .93rem; line-height: 1.5; }
+  .member-notice strong { color: var(--color-madder-800); font-weight: 600; }
+  .member-panel form { padding: clamp(20px, 4vw, 36px); }
+
+  .member-progress { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0 0 28px; padding: 0; list-style: none; }
+  .member-progress li { position: relative; display: grid; justify-items: center; gap: 7px; text-align: center; }
+  .member-progress li:not(:first-child)::before { content: ''; position: absolute; top: 18px; right: calc(50% + 24px); width: calc(100% - 48px); height: 1px; background: rgba(110,78,18,.3); }
+  .progress-number { display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid rgba(110,78,18,.4); border-radius: 50%; color: var(--color-gold-800); transition: background .25s, color .25s; }
+  .progress-label { font: 600 .62rem var(--font-ui); letter-spacing: .12em; text-transform: uppercase; color: var(--color-ink-500); }
+  .member-progress [aria-current] .progress-number { background: var(--color-madder-800); border-color: var(--color-madder-800); color: var(--color-vellum-50); }
+  .member-progress [aria-current] .progress-label { color: var(--color-madder-800); }
+  .member-progress .is-done .progress-number { background: var(--color-gold-300); border-color: var(--color-gold-600); color: var(--color-ink-900); }
+
+  fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+  fieldset + fieldset:not([hidden]) { margin-top: 28px; }
+  legend { margin-bottom: 16px; color: var(--color-madder-900); font: 500 1.4rem var(--font-display); }
+  .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+  .fields .wide { grid-column: 1 / -1; }
+  .fields label:not(.check) > span, .group-label { display: block; font: 600 .68rem var(--font-ui); letter-spacing: .1em; text-transform: uppercase; color: var(--color-ink-700); }
+  .fields i { color: var(--color-madder-700); font-style: normal; }
+  input:not([type='checkbox']), select, textarea { display: block; width: 100%; margin-top: 7px; padding: 11px 13px; border: 1px solid rgba(69,54,38,.3); border-radius: 0; background: #fffdf7; color: var(--color-ink-800); font: 400 1rem var(--font-serif); }
+  input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--color-gold-600); outline-offset: 1px; }
+  textarea { resize: vertical; }
+  .check { display: flex; align-items: flex-start; gap: 10px; font-size: .96rem; line-height: 1.45; cursor: pointer; }
+  .check input { flex: none; width: 17px; height: 17px; margin-top: 3px; accent-color: var(--color-madder-800); }
+  .group-label { margin: 22px 0 10px; }
+  .serve { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+  .boxed { padding: 10px 12px; border: 1px solid rgba(69,54,38,.22); transition: border-color .2s, background .2s; }
+  .boxed:has(input:checked) { border-color: var(--color-gold-700); background: rgba(192,145,46,.12); }
+  .agree { margin-top: 22px; padding: 14px; border: 1px solid var(--color-gold-600); background: rgba(245,231,192,.55); }
+
+  .member-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+  .member-actions [data-back] { margin-right: auto; }
+  .primary, .secondary { display: inline-flex; justify-content: center; align-items: center; min-height: 46px; padding: 11px 24px; border: 1px solid var(--color-madder-800); font: 600 .72rem var(--font-ui); letter-spacing: .14em; text-transform: uppercase; cursor: pointer; transition: background .2s, color .2s; }
+  .primary { background: var(--color-madder-800); color: var(--color-vellum-50); }
+  .primary:hover { background: var(--color-madder-900); }
+  .primary:disabled { opacity: .6; cursor: not-allowed; }
+  .secondary { background: transparent; color: var(--color-madder-800); }
+  .secondary:hover { background: var(--color-madder-800); color: var(--color-vellum-50); }
+
+  .member-done { display: grid; justify-items: center; gap: 16px; padding: 56px 24px; text-align: center; }
+  .member-done h3 { color: var(--color-madder-900); font-size: 1.4rem; }
+  .member-done p { max-width: 380px; margin: 0; color: var(--color-ink-600); }
+
+  /* In Amharic mode the heading under each Ge'ez label says the same thing. */
+  :global(html[lang='am']) .benefit-geez { display: none; }
+
+  @media (max-width: 900px) {
+    .member-desk { grid-template-columns: minmax(0, 1fr); }
+    .member-aside { position: static; }
+  }
+  @media (max-width: 520px) {
+    .fields, .serve { grid-template-columns: minmax(0, 1fr); }
+    .member-benefits li { max-width: none; }
+    .progress-label { font-size: .55rem; letter-spacing: .06em; }
+    .member-actions .primary { flex: 1; }
+  }
+</style>

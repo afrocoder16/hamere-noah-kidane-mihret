@@ -52,6 +52,11 @@ export const GIVING_HANDLES: Record<'zelle' | 'cashapp' | 'venmo', string> = {
   venmo: '',
 };
 
+/* ── membership ─────────────────────────────────────────────────────── */
+
+// (confirmed) — monthly membership in US dollars, shown on Give and Membership.
+export const MEMBERSHIP_MONTHLY_FEE = 50;
+
 /* ── the name, unfolded ─────────────────────────────────────────────── */
 
 export const NAME_MEANING = [
@@ -109,21 +114,48 @@ export const SERVICES: ServiceEntry[] = [
     from: '6:00 AM', note: 'Kept every month, and kept greatly in Yekatit.', kind: 'liturgy' },
 ];
 
-/* ── the shape of Sunday morning ───────────────────────────────────── */
+/* ── Sunday morning ─────────────────────────────────────────────────── */
 
-export const KIDASE_ORDER = [
+// The times on Home come from the parish's Google Calendar. These are shown only
+// while no calendar is connected. See docs/parish-calendar.md.
+// TODO — parish office: confirm.
+export const SUNDAY_USUAL_TIMES = [
+  { title: 'ማኅሌት', start: '01:00', end: '05:00' },
+  { title: 'ኪዳን', start: '05:00', end: '06:00' },
+  { title: 'ቅዳሴ', start: '06:00', end: '09:30' },
+  { title: 'ስብከት', start: '09:30', end: '10:00' },
+];
+
+/**
+ * What the site knows about each part of Sunday. A calendar entry whose title
+ * contains one of the `names` is shown with that part's English name and
+ * explanation. Any other entry is shown as it was typed.
+ */
+export const SUNDAY_PARTS = [
   { geez: 'ማኅሌት', tr: 'Mahlet', en: 'The night chant',
+    names: ['ማኅሌት', 'ማህሌት', 'ማሕሌት', 'Mahlet'],
     body: 'The night chant, sung by the debtera with prayer-staff, sistrum and drum in the mode appointed for the day.' },
   { geez: 'ሰዓታት', tr: 'Se’atat', en: 'The hours',
+    names: ['ሰዓታት', 'ሰአታት', 'Se’atat', 'Seatat'],
     body: 'The morning office of psalms and prayers, read before the sun is properly up.' },
+  { geez: 'ኪዳን', tr: 'Kidan', en: 'The dawn prayer',
+    names: ['ኪዳን', 'Kidan'],
+    body: 'Prayers of praise and blessing offered at dawn, before the Divine Liturgy begins.' },
   { geez: 'ቅዳሴ', tr: 'Kidase', en: 'The Divine Liturgy',
+    names: ['ቅዳሴ', 'Kidase', 'Qidase', 'Divine Liturgy'],
     body: 'The Eucharistic liturgy, celebrated in Ge’ez according to the Church’s received order.' },
   { geez: 'ቁርባን', tr: 'Qurban', en: 'Holy Communion',
+    names: ['ቁርባን', 'Qurban', 'Holy Communion'],
     body: 'The Body and Blood of Christ, received with preparation according to the guidance of the Church.' },
   { geez: 'ተአምረ ማርያም', tr: 'Ta’amre Maryam', en: 'Miracles of the Virgin Mary',
+    names: ['ተአምረ ማርያም', 'ተኣምረ ማርያም', 'Ta’amre Maryam', 'Teamre Maryam'],
     body: 'A devotional reading from the Ethiopian tradition of the miracles of the Virgin Mary.' },
   { geez: 'ስብከት', tr: 'Sibket', en: 'Sermon / preaching',
+    names: ['ስብከት', 'ስብከተ ወንጌል', 'Sibket', 'Sibket Wengel', 'Sermon', 'Preaching'],
     body: 'Teaching and exhortation from the Gospel and the life of the Church, offered to the gathered community.' },
+  { geez: 'ሰንበት ትምህርት ቤት', tr: 'Senbet Timhirt Bet', en: 'Sunday school',
+    names: ['ሰንበት ትምህርት ቤት', 'ሰንበት ትምህርት', 'Sunday School', 'Senbet Timhirt Bet'],
+    body: 'Children and young people learn the faith, the order of the Church, and its hymns.' },
 ] as const;
 
 /* ── the seven sacraments ───────────────────────────────────────────── */

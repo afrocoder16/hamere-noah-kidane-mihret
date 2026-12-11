@@ -21,13 +21,3 @@ test('every image and icon the source names exists in public/', () => {
   assert.deepEqual(missing, []);
   assert.ok(checked > 30, `only ${checked} paths were found, so the pattern has stopped matching`);
 });
-
-test('every heritage picture in the gallery and credits has its file', () => {
-  const gallery = readFileSync('src/data/gallery.ts', 'utf8');
-  const files = [...gallery.matchAll(/file: '([^']+)'/g)].map((match) => match[1]);
-  assert.ok(files.length > 0);
-  for (const file of files) assert.ok(existsSync(`public/images/heritage/${file}`), file);
-
-  const credits = JSON.parse(readFileSync('src/data/image-credits.json', 'utf8')) as Array<{ file: string }>;
-  for (const file of files) assert.ok(credits.some((entry) => entry.file === file), `no credit for ${file}`);
-});

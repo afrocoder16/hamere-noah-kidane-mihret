@@ -16,11 +16,10 @@ interface Props {
   cta: string;
   image: string;
   imageAlt: string;
-  imageNote?: string;
   reverse?: boolean;
 }
 
-const { id, number, total, theme, eyebrow, title, geez, description, href, cta, image, imageAlt, imageNote, reverse = false } = Astro.props;
+const { id, number, total, theme, eyebrow, title, geez, description, href, cta, image, imageAlt, reverse = false } = Astro.props;
 ---
 
 <section id={id} class:list={['ministry-section', `theme-${theme}`, reverse && 'is-reversed']} aria-labelledby={`${id}-title`}>
@@ -30,9 +29,8 @@ const { id, number, total, theme, eyebrow, title, geez, description, href, cta, 
 
     <figure class:list={['ministry-visual', reverse && 'visual-reverse']} data-reveal>
       <div class="visual-frame">
-        {!imageNote && <img src={u(image)} alt="" aria-hidden="true" class="visual-backdrop" loading="lazy" />}
-        <img src={u(image)} alt={imageAlt} class:list={['visual-photo', imageNote ? 'photo-full' : 'photo-portrait']} loading="lazy" />
-        {imageNote && <span class="visual-note">{imageNote}</span>}
+        <img src={u(image)} alt="" aria-hidden="true" class="visual-backdrop" loading="lazy" />
+        <img src={u(image)} alt={imageAlt} class="visual-photo photo-portrait" loading="lazy" />
       </div>
       <figcaption class="visual-caption"><span class="caption-line"></span><span>{geez}</span><span class="caption-line"></span></figcaption>
       <span class="visual-seal" aria-hidden="true"><MeskelCross size={30} stroke="var(--color-gold-400)" accent="var(--color-madder-500)" /></span>
@@ -72,9 +70,7 @@ const { id, number, total, theme, eyebrow, title, geez, description, href, cta, 
   .visual-backdrop { position: absolute; inset: -2rem; width: calc(100% + 4rem); height: calc(100% + 4rem); object-fit: cover; filter: blur(30px) saturate(.8) brightness(.75); transform: scale(1.12); }
   .visual-frame::after { position: absolute; inset: 0; content: ''; border: 1px solid rgb(227 190 99 / 32%); pointer-events: none; }
   .visual-photo { position: relative; display: block; }
-  .photo-full { width: 100%; height: 100%; object-fit: cover; object-position: center 42%; }
   .photo-portrait { width: min(68%, 19rem); aspect-ratio: 1; object-fit: cover; border: .45rem solid var(--color-vellum-50); box-shadow: 0 22px 50px rgb(0 0 0 / 35%); }
-  .visual-note { position: absolute; right: 0; bottom: 0; left: 0; padding: .8rem 1rem; background: rgb(20 16 12 / 86%); color: var(--color-vellum-50); font-family: var(--font-ui); font-size: .68rem; font-weight: 600; letter-spacing: .15em; text-align: center; text-transform: uppercase; }
   .visual-caption { display: flex; align-items: center; justify-content: center; gap: .75rem; padding-top: .85rem; color: var(--feature-gold); font-family: var(--font-geez); font-size: .85rem; line-height: 1.4; }
   .caption-line { width: 2.2rem; height: 1px; background: var(--feature-rule); }
   .visual-seal { position: absolute; top: -1.35rem; right: -1.35rem; display: grid; width: 3.5rem; height: 3.5rem; place-items: center; border: 1px solid var(--feature-rule); border-radius: 50%; background: var(--color-ink-950); }
@@ -105,7 +101,6 @@ const { id, number, total, theme, eyebrow, title, geez, description, href, cta, 
     .ministry-visual { padding: .65rem; }
     .visual-seal { right: -.7rem; top: -.9rem; width: 2.8rem; height: 2.8rem; }
     .ministry-copy h2 { font-size: clamp(2.5rem, 10vw, 3.4rem); }
-    .visual-note { font-size: .57rem; }
   }
   @media (prefers-reduced-motion: reduce) { .ministry-link { transition: none; } }
 </style>

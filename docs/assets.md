@@ -22,7 +22,7 @@ Everything in `public/` is copied into the website unchanged, and anyone can dow
 - Aim for at least 1600 pixels on the longer side and under about 500 KB. WebP gives the smallest files.
 - In source code, pass the path through `u()` from `src/lib/url.ts`.
 - Publish photographs of parishioners only with permission, and take particular care with children.
-- For any third-party picture, add its source and licence to `src/data/image-credits.json` before publishing it.
+- The site does not credit its images. For a picture taken from another website, keep a note of where it came from. The records of the pictures credited earlier are in [`archive/images/credits-at-removal.json`](../archive/images/README.md).
 
 `npm test` fails if the source names an image that is not in `public/`.
 
@@ -45,7 +45,7 @@ These pictures were enhanced with AI tools:
 | `parish/decorative/kidane-mihret-icon.webp` | Kidane Mihret icon |
 | `parish/decorative/gondar-ceiling.webp` | Gondar church ceiling |
 
-The Credits page says so. Keep it up to date when adding another. A changed third-party image also needs a `changes` note in `image-credits.json`, and a share-alike licence applies to the changed copy as well.
+No page on the site says so. Keep this list up to date when another picture is enhanced.
 
 The untouched files, with any content credentials embedded in them, are in [`archive/images/originals/`](../archive/images/README.md). The published WebP copies do not carry that information.
 

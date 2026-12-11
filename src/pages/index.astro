@@ -7,8 +7,9 @@ import Harag from '../components/ornament/Harag.astro';
 import ArchFrame from '../components/ornament/ArchFrame.astro';
 import Divider from '../components/ornament/Divider.astro';
 import CrossDivider from '../components/ornament/CrossDivider.astro';
-import { KIDASE_ORDER, PARISH, NAME_MEANING, SERVICES } from '../data/parish';
-import { ethiopianClockOf, toGeez } from '../lib/ethiopic';
+import SundayProgram from '../components/home/SundayProgram.astro';
+import { PARISH, NAME_MEANING, SERVICES } from '../data/parish';
+import { toGeez } from '../lib/ethiopic';
 import { u } from '../lib/url';
 import { loadParishJournal } from '../lib/journal/load';
 
@@ -56,20 +57,19 @@ const posts = await loadParishJournal();
         Ethiopian Orthodox Tewahedo Church
       </p>
 
-      <h1 class="geez mt-5 text-[clamp(2rem,7vw,4.15rem)] leading-[1.14] font-600 gilt gilt-shimmer"
+      <h1 class="geez mt-5 text-[clamp(2.25rem,10vw,5.5rem)] leading-[1.14] font-600 gilt gilt-shimmer"
           data-reveal style="--reveal-delay:220ms">
         ሐመረ ኖኅ<br />ኪዳነ ምሕረት
       </h1>
 
-      <p class="mt-5 font-display text-[clamp(1.05rem,2.6vw,1.6rem)] tracking-[.06em] text-vellum-100"
+      <p class="mt-5 font-display text-[clamp(1.2rem,3.4vw,2.05rem)] tracking-[.06em] text-vellum-100"
          data-reveal style="--reveal-delay:320ms">
         Hamere Noah Kidane Mihret
       </p>
 
-      <p class="mt-9 font-ui text-[.78rem] tracking-[.05em] text-vellum-200/58"
+      <p class="geez mt-9 text-[clamp(1.1rem,3.2vw,1.5rem)] leading-snug text-balance text-gold-300"
          data-reveal style="--reveal-delay:620ms">
-        {PARISH.address.street}, {PARISH.city} · Kidase begins {sunday.from}
-        <span class="geez">&#8202;({ethiopianClockOf(sunday.from).text})</span>
+        በስመ አብ ወወልድ ወመንፈስ ቅዱስ
       </p>
     </div>
 
@@ -261,9 +261,8 @@ const posts = await loadParishJournal();
           <p class="rubric">Sunday morning · እሑድ ጠዋት</p>
           <h2 class="mt-4 text-[clamp(1.75rem,3.6vw,2.5rem)]">What happens, in order</h2>
           <p class="mt-6 text-[1.05rem] leading-relaxed text-ink-600">
-            A full Sunday moves through six parts, from the night chant to the sermon. Knowing
-            their shape makes the service easier to follow and tells you when to arrive if you
-            cannot manage all of it.
+            A Sunday here begins in the night and ends with the sermon. These are the times, so
+            you know when to arrive if you cannot stay for all of it.
           </p>
           <a href={u('/visit')}
              class="group mt-7 inline-flex items-center gap-3 font-ui text-[.74rem] tracking-[.14em] text-madder-800 uppercase">
@@ -281,22 +280,9 @@ const posts = await loadParishJournal();
           </div>
         </div>
 
-        <ol class="border-t border-[var(--rule)]">
-          {KIDASE_ORDER.map((k, i) => (
-            <li class="grid grid-cols-[2.6rem_1fr] gap-x-5 border-b border-[var(--rule)] py-6"
-                data-reveal style={`--reveal-delay:${i * 70}ms`}>
-              <span class="geez pt-1 text-[1.2rem] leading-none text-gold-600">{toGeez(i + 1)}</span>
-              <div>
-                <p class="geez text-[1.3rem] leading-tight text-madder-900">{k.geez}</p>
-                <p class="mt-1 flex flex-wrap items-baseline gap-x-3">
-                  <span class="font-display text-[1.08rem] text-ink-800">{k.en}</span>
-                  <span class="font-ui text-[.7rem] tracking-[.14em] text-gold-700 uppercase">{k.tr}</span>
-                </p>
-                <p class="mt-2 text-[.98rem] leading-relaxed text-ink-600">{k.body}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
+        <div class="min-w-0 self-start">
+          <SundayProgram />
+        </div>
       </div>
     </div>
   </section>

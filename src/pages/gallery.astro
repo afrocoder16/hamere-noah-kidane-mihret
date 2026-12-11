@@ -1,13 +1,5 @@
 ---
-import { u } from '../lib/url';
-const destination = u('/sacred-art');
+import Redirect from '../components/layout/Redirect.astro';
 ---
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta http-equiv="refresh" content={`0;url=${destination}`} />
-    <title>Sacred Art</title>
-  </head>
-  <body><p><a href={destination}>Continue to Sacred Art</a></p></body>
-</html>
+
+<Redirect to="/faith#sacred-art" title="Sacred art" />

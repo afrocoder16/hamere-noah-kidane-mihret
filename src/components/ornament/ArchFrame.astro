@@ -8,7 +8,6 @@ interface Props {
   src: string;
   alt: string;
   caption?: string;
-  credit?: string;
   ratio?: string;
   class?: string;
   loading?: 'lazy' | 'eager';
@@ -17,7 +16,7 @@ interface Props {
   position?: string;
 }
 const {
-  src, alt, caption, credit,
+  src, alt, caption,
   ratio = '3 / 4',
   class: cls = '',
   loading = 'lazy',
@@ -71,10 +70,9 @@ const uid = 'ar' + Math.random().toString(36).slice(2, 8);
     </defs>
   </svg>
 
-  {(caption || credit) && (
+  {caption && (
     <figcaption class="mt-4 text-sm leading-relaxed text-ink-600">
-      {caption && <span class="font-serif text-ink-700">{caption}</span>}
-      {credit && <span class="mt-0.5 block font-ui text-[.68rem] tracking-wide text-ink-500">{credit}</span>}
+      <span class="font-serif text-ink-700">{caption}</span>
     </figcaption>
   )}
 </figure>

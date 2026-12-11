@@ -6,12 +6,14 @@ The website is a static site: [Astro](https://astro.build/) turns the source int
 
 ```text
  Google Sheet (published CSV) ──┐
-                                ├──►  astro build  ──►  dist/  ──►  GitHub Pages
+ Google Calendar (public iCal) ─┼──►  astro build  ──►  dist/  ──►  GitHub Pages
  src/ and public/ ──────────────┘    (GitHub Actions)                    │
                                                                          ▼
                                                         Visitor's browser: today's date,
                                                         monthly calendar, language switch
 ```
+
+Google is the parish’s chosen back end, so that editors need no code. The journal reads a Google Sheet, and the Sunday times read a Google Calendar. The membership and service request forms are previews that will be connected to Google Forms.
 
 ## Source layout
 
@@ -19,30 +21,33 @@ The website is a static site: [Astro](https://astro.build/) turns the source int
 src/
 ├── pages/                 One file per address
 │   ├── index, about, faith, services, departments, visit,
-│   │   journal, membership, give, sacred-art, credits, 404
+│   │   journal, membership, give, credits, 404
 │   ├── departments/       sebeka-gubae, sebkete-wengel, senbet-timhirt-bet,
 │   │                      hisanat-kifel
-│   └── calendar, gallery, community, services/
+│   └── calendar, sacred-art, gallery, community, services/
 │                          Redirects from old addresses
 ├── layouts/
 │   └── Base.astro         Every page: head tags, menu, footer, shared scripts
 ├── components/
 │   ├── layout/            Nav, Footer, PageHeader, Redirect
-│   ├── home/              TodayStrip
+│   ├── home/              TodayStrip, SundayProgram
 │   ├── faith/             FaithCalendar, FiveMysteries
 │   ├── departments/       DepartmentPreview
 │   ├── journal/           ParishNoticeboard, ParishUpdateCard
+│   ├── give/              MembershipSection
 │   └── ornament/          SVG ornament: crosses, interlace bands, arches, dividers
 ├── data/
 │   ├── parish.ts          Parish facts, service times, giving handles, shared lists
-│   ├── gallery.ts         Sacred Art entries and the image credit type
-│   └── image-credits.json Source and licence of third-party art
+│   └── credits.ts         Website builders, and software and font licences
 ├── lib/
 │   ├── ethiopic.ts        Ethiopian calendar arithmetic
 │   ├── url.ts             Base-path helpers for links and files
-│   └── journal/
-│       ├── load.ts        Fetches the sheet during a build
-│       └── parse-csv.ts   Turns sheet rows into posts; no network access
+│   ├── journal/
+│   │   ├── load.ts        Fetches the sheet during a build
+│   │   └── parse-csv.ts   Turns sheet rows into posts; no network access
+│   └── calendar/
+│       ├── load.ts        Fetches the parish calendar during a build
+│       └── parse-ics.ts   Finds the coming Sunday; no network access
 ├── i18n/
 │   ├── language-switch.ts Swaps the interface between English and Amharic
 │   ├── am.json            Base dictionary
@@ -66,6 +71,20 @@ Dependencies point one way: pages use layouts, components, data, and library cod
 | No sheet address configured | The journal is empty; the build succeeds. |
 | Sheet unreadable on your computer | The journal is empty and a warning is printed. |
 | Sheet unreadable on GitHub (`CI` is set) | The build fails, so the published site is left unchanged. |
+
+## Sunday times
+
+1. [`lib/calendar/load.ts`](../src/lib/calendar/load.ts) downloads the calendar's public iCal feed during the build. A build tries three times.
+2. [`lib/calendar/parse-ics.ts`](../src/lib/calendar/parse-ics.ts) writes out repeating events, including single weeks that were changed or deleted, and picks the coming Sunday on Sioux Falls time. A Sunday that is today stays until its last service ends. It uses [`ical.js`](https://github.com/kewisch/ical.js).
+3. [`SundayProgram`](../src/components/home/SundayProgram.astro) draws the day, matching titles against `SUNDAY_PARTS` to add explanations.
+
+| Situation | Result |
+| --- | --- |
+| No calendar address configured | `SUNDAY_USUAL_TIMES` is shown. |
+| Calendar unreadable on your computer | The usual times are shown and a warning is printed. |
+| Calendar unreadable on GitHub (`CI` is set) | The build fails, so the published site is left unchanged. |
+
+The times are fixed at build time, so an edit appears at the next rebuild. The [calendar guide](parish-calendar.md#when-a-change-appears) says how long that takes.
 
 ## Departments and moved pages
 
@@ -100,5 +119,6 @@ GitHub Pages serves a project site from `/<repository>/`. [`astro.config.mjs`](.
 | --- | --- | --- |
 | GitHub Pages and Actions | Hosting and building | Both |
 | Google Sheets and Drive | Journal text and images | The build; the visitor only for other external image links |
+| Google Calendar | Sunday times | The build |
 | Google Fonts | Typefaces | The visitor's browser |
 | OpenStreetMap | The map on Visit | The visitor's browser |

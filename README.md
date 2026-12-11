@@ -4,13 +4,14 @@ The website of Hamere Noah Kidane Mihret Ethiopian Orthodox Tewahedo Church in S
 
 **Current address:** <https://afrocoder16.github.io/hamere-noah-kidane-mihret/>
 
-The site introduces the parish, its faith, and its services, shows the day in the Ethiopian Orthodox calendar, and publishes parish news written in a Google Sheet. Visitors can switch the interface between English and Amharic.
+The site introduces the parish, its faith, and its services, shows the day in the Ethiopian Orthodox calendar and the coming Sunday’s times from a Google Calendar, and publishes parish news written in a Google Sheet. Visitors can switch the interface between English and Amharic.
 
 ## Find what you need
 
 | I want to… | Read |
 | --- | --- |
 | Post parish news | [Parish journal and Google Sheets](docs/parish-journal-google-sheets.md) |
+| Change the Sunday times on the home page | [Sunday times and Google Calendar](docs/parish-calendar.md) |
 | Change service times, contact details, clergy, photos, or documents | [Content guide](docs/content-guide.md) |
 | See what must be confirmed before the site launches | [Launch checklist](docs/launch-checklist.md) |
 | Run the site on my computer | [Development guide](docs/development.md) |
@@ -26,18 +27,17 @@ All guides are listed in [docs/](docs/README.md).
 
 | Address | Page | State |
 | --- | --- | --- |
-| `/` | Home: welcome, today's calendar, name, latest news, the order of Sunday | Live |
+| `/` | Home: welcome, today's calendar, name, latest news, the Sunday times | Live; shows the usual times until the Google Calendar is connected |
 | `/about` | The parish, its clergy, and Church history | Live |
 | `/faith` | Creed, five mysteries, sacraments, monthly calendar | Live |
-| `/services` | Pastoral care, sacraments, and a first visit | Live; its two forms are previews |
+| `/services` | Prayer, sacraments, guidance, teaching, hall rental, and a first visit | Live; its request form is a preview |
 | `/departments` | The church departments, with a page each for the Sebeka Gubae, Sebkete Wengel, Senbet Timhirt Bet (with the Mezemeran), and Hisanat Kifel | Live; descriptions await parish confirmation |
 | `/visit` | Address, contacts, and service times | Live; times and email await confirmation |
 | `/journal` | Every published news post | Live |
-| `/membership` | Becoming a member | Live; its form is a preview |
-| `/give` | Giving and tithe | Preview only; no payment is taken |
-| `/sacred-art` | Ethiopian Orthodox sacred art | Live |
-| `/credits` | Image sources and licences | Live |
-| `/calendar`, `/gallery`, `/community`, `/services/…` | Old addresses that forward to their new pages | Redirects |
+| `/membership` | What membership means; links to the application on Give | Live |
+| `/give` | Giving, and the membership application | Preview only; nothing is sent and no payment is taken |
+| `/credits` | Website credits & licences: who built the site, and the software and fonts it uses | Live |
+| `/calendar`, `/sacred-art`, `/gallery`, `/community`, `/services/…` | Old addresses that forward to their new pages | Redirects |
 
 A "preview" looks complete but sends and stores nothing on any server.
 
@@ -47,7 +47,7 @@ You need [Node.js](https://nodejs.org/) 22.22 or newer.
 
 ```bash
 npm ci                       # install the exact locked versions
-cp .env.example .env         # then add the journal sheet address
+cp .env.example .env         # then add the journal sheet and calendar addresses
 npx astro dev --background   # start the site at http://localhost:4321/
 npx astro dev stop           # stop it
 ```
@@ -56,11 +56,11 @@ Before sending a change:
 
 ```bash
 npm run check   # type check
-npm test        # calendar, journal, and image tests
+npm test        # calendar, journal, Sunday times, and image tests
 npm run build   # production build into dist/
 ```
 
-The site runs without the sheet address; the journal is simply empty. See the [development guide](docs/development.md).
+The site runs without either address; the journal is simply empty and the usual Sunday times are shown. See the [development guide](docs/development.md).
 
 ## Project structure
 
@@ -70,8 +70,8 @@ The site runs without the sheet address; the journal is simply empty. See the [d
 │   ├── pages/          one file per web page; the file path is the address
 │   ├── layouts/        the shell shared by every page
 │   ├── components/     page building blocks, grouped by feature
-│   ├── data/           parish facts, gallery text, and image credits
-│   ├── lib/            calendar arithmetic, journal loading, link helpers
+│   ├── data/           parish facts, gallery text, and website credits
+│   ├── lib/            calendar arithmetic, journal and Sunday times, link helpers
 │   ├── i18n/           Amharic dictionaries and the language switch
 │   └── styles/         colours, type, and shared styles
 ├── public/             files published exactly as they are
@@ -88,9 +88,9 @@ The site runs without the sheet address; the journal is simply empty. See the [d
 
 - The site is built with [Astro](https://astro.build/) and Tailwind CSS into plain files. There is no server or database.
 - GitHub Actions builds it and publishes it to GitHub Pages after every change to the `main` branch, and again several times a day.
-- Parish news is read from a published Google Sheet during each build.
+- Parish news is read from a published Google Sheet, and the Sunday times from a public Google Calendar, during each build. Google is the parish’s chosen back end, so that editors need no code: the forms will be connected to Google Forms.
 - Feasts, fasts, and the Ethiopian date are calculated by the site itself, then refreshed in the visitor's browser.
 
 ## Credits
 
-Sources and licences for third-party images are shown on the site's Credits page and recorded in [`src/data/image-credits.json`](src/data/image-credits.json). Images enhanced with AI tools are named there and in [the asset guide](docs/assets.md#ai-enhanced-images). Site crafted by [Midvora](https://midvora.com).
+The site was built in December 2026 by members of the parish's Senbet Timhirt Bet, with the help of the Sebeka Gubae. The builders are named, with links, on the site's Website credits & licences page, which also lists the free software and fonts it uses. To change the names or links, see the [content guide](docs/content-guide.md#website-credits). The pictures that were enhanced with AI tools are listed in [the asset guide](docs/assets.md#ai-enhanced-images), not on the site.

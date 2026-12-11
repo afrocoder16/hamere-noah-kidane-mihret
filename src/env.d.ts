@@ -2,6 +2,7 @@
 
 interface ImportMetaEnv {
   readonly PARISH_JOURNAL_SHEET_CSV_URL?: string;
+  readonly PARISH_CALENDAR_ICS_URL?: string;
 }
 
 interface ImportMeta {

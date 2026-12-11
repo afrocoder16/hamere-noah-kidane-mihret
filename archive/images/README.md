@@ -19,8 +19,10 @@ The church emblem in the header was added on 5 December 2026. Its full-size file
 
 Photographs that no page showed on 5 December 2026.
 
-- Fifteen under their former names: one clergy-folder photograph of deacons, ten community pictures, and four ministry pictures. Most are small thumbnails of 206 × 206 pixels.
-- Three full-size pictures that only the [archived admin dashboard](../code/admin/README.md) showed: `clergy/clergy-together.jpg`, `community/parish-run-finish.jpg`, and `community/parish-run-gathering.jpg`. They would suit the public pages if the parish wants them there.
+- Fourteen under their former names: ten community pictures and four ministry pictures. Most are small thumbnails of 206 × 206 pixels.
+- Two full-size pictures that only the [archived admin dashboard](../code/admin/README.md) showed: `community/parish-run-finish.jpg` and `community/parish-run-gathering.jpg`. They would suit the public pages if the parish wants them there.
+
+The photographs of the deacons and of the three priests returned to the website on 11 December 2026, for the Services page.
 
 ## `art/`
 
@@ -29,7 +31,7 @@ Photographs that no page showed on 5 December 2026.
 - `credits-before-archive.json` preserves the source and licence records of all 27 pictures credited at that time.
 - `gallery-before-archive.ts.txt` preserves the earlier Sacred Art descriptions.
 
-Seven Wikimedia pictures stayed in use, in `public/images/heritage/`, with their records in `src/data/image-credits.json`. The original Gondar ceiling photograph is here; an AI-enhanced crop of it is published as `decorative/gondar-ceiling.webp` and remains credited on the site.
+Seven Wikimedia pictures stayed in use, in `public/images/heritage/`. Their records, kept while the site credited its images, were moved here on 11 December 2026 as `credits-at-removal.json`, when the parish office said credits were not needed. The original Gondar ceiling photograph is here; an AI-enhanced crop of it is published as `decorative/gondar-ceiling.webp`.
 
 ## `starter-icons/`
 

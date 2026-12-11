@@ -5,6 +5,7 @@
 | Guide | Covers |
 | --- | --- |
 | [Parish journal and Google Sheets](parish-journal-google-sheets.md) | Posting news, images, publishing times, connecting the sheet |
+| [Sunday times and Google Calendar](parish-calendar.md) | Changing the Sunday times on the home page, and connecting the calendar |
 | [Content guide](content-guide.md) | Service times, contacts, clergy, photographs, documents, page text |
 | [Translations](translations.md) | Finding and fixing Amharic wording |
 | [Church calendar](calendar.md) | How feasts and fasts are calculated, and what the clergy should check |

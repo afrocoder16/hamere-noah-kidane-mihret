@@ -14,7 +14,6 @@ const FEATURES = [
     description: 'The parish council helps care for the church’s administration, resources, and shared responsibilities. Read about its work, building and repair, and documents made available to the community.',
     image: '/images/parish/church/sanctuary.jpg',
     imageAlt: 'The parish church interior',
-    imageNote: 'Sebeka Gubae photo coming soon',
   },
   {
     theme: 'gospel',
@@ -97,7 +96,6 @@ const total = String(departments.length).padStart(2, '0');
       cta={`Explore ${d.name}`}
       image={d.image}
       imageAlt={d.imageAlt}
-      imageNote={'imageNote' in d ? d.imageNote : undefined}
       reverse={i % 2 === 1}
     />
   ))}

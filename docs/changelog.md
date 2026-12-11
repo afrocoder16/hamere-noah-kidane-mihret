@@ -2,6 +2,20 @@
 
 Notable changes to the website, newest first, described as a visitor or editor would notice them. The complete record is the Git history.
 
+## 11 December 2026
+
+- **Home:** the church name is larger, and “በስመ አብ ወወልድ ወመንፈስ ቅዱስ” replaces the address and service time under it. The name in the header is larger too.
+- **Website credits & licences:** the footer's “Crafted by” line and “Image credits & licences” link are replaced by one link to a redesigned page. It says the site was built by Senbet members with the help of the Sebeka Gubae, dated December 2026, names each builder with a link where there is one, and lists the free software and fonts it uses and their licences. Edit it in [`src/data/credits.ts`](../src/data/credits.ts).
+- **Removed for the parish presentation:** the credits and licence line under every Sacred Art picture, the list of image credits, the “Design sample” notice in the footer, the “awaiting confirmation” notes on the Visit page, and the “photo coming soon” note on the Departments page. The records of the pictures that were credited are kept in [`archive/images/credits-at-removal.json`](../archive/images/README.md).
+- Fixed the Visit page, which scrolled sideways on narrow phones.
+- The credits page no longer has an “Images” note about photographs and AI-enhanced pictures. The list of enhanced pictures stays in the [asset guide](assets.md#ai-enhanced-images).
+- **Sacred Art page archived** as not needed for now. `/sacred-art` and the old `/gallery` forward to the Sacred art section of Our Faith, and the footer and Our Faith links to the page were removed. How to bring it back is in the [archive notes](../archive/README.md#bringing-the-sacred-art-page-back).
+- **Sunday times:** the list of the six parts of Sunday on the home page is replaced by a timeline of the coming Sunday, read from the parish’s [Google Calendar](parish-calendar.md). Until the calendar is connected it shows the usual times.
+- **Membership:** a new section on the Give page lists what members receive, states the $50 monthly membership, and has a three-step application beside a membership card. It is a preview until it is connected to Google Forms. The Membership page links to it.
+- **Services:** reorganised into prayer and memorial, baptism and marriage, spiritual guidance, teaching and learning, and hall rental, with photographs and one request form. The volunteer form was removed; the membership application asks where a person would like to serve.
+- **Amharic** for all of the new text.
+- Fixed the desktop header, which was taller than intended because of the Departments menu.
+
 ## 5 December 2026
 
 ### Website
