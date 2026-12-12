@@ -1,0 +1,236 @@
+---
+/**
+ * ParishEvents: the coming week of services and events, day by day, read from
+ * the parish's Google Calendar. Two small arrows in the header page forward to
+ * the weeks after it, and back. While no calendar is connected it shows the
+ * usual Sunday times kept in data/parish.ts.
+ */
+import { PARISH, SUNDAY_PARTS, SUNDAY_USUAL_TIMES } from '../../data/parish';
+import { loadParishCalendar } from '../../lib/calendar/load';
+import { timeSpan } from '../../lib/calendar/format';
+import { findPart, type ProgramEntry } from '../../lib/calendar/parse-ics';
+import { MONTHS, WEEKDAYS, toEthiopic } from '../../lib/ethiopic';
+
+const calendar = await loadParishCalendar();
+
+// Noon, so the day is the same whatever time zone the build runs in.
+function describeDay(day: string) {
+  const date = new Date(`${day}T12:00:00`);
+  const ethiopic = toEthiopic(date);
+  return {
+    weekday: date.toLocaleDateString('en-US', { weekday: 'long' }),
+    date: date.toLocaleDateString('en-US', { month: 'long', day: 'numeric' }),
+    short: date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }),
+    amharic: `${WEEKDAYS[date.getDay()].geez}፣ ${MONTHS[ethiopic.month - 1].geez} ${ethiopic.day}`,
+    sunday: date.getDay() === 0,
+  };
+}
+
+/** A week as a title: "Dec 20 – 26" or "Dec 27 – Jan 2", and the same in Ethiopian months. */
+function describeRange(from: string, to: string) {
+  const a = new Date(`${from}T12:00:00`);
+  const b = new Date(`${to}T12:00:00`);
+  const month = (date: Date) => date.toLocaleDateString('en-US', { month: 'short' });
+  const [ea, eb] = [toEthiopic(a), toEthiopic(b)];
+  return {
+    english: a.getMonth() === b.getMonth() ? `${month(a)} ${a.getDate()} – ${b.getDate()}` : `${month(a)} ${a.getDate()} – ${month(b)} ${b.getDate()}`,
+    amharic: ea.month === eb.month
+      ? `${MONTHS[ea.month - 1].geez} ${ea.day} – ${eb.day}`
+      : `${MONTHS[ea.month - 1].geez} ${ea.day} – ${MONTHS[eb.month - 1].geez} ${eb.day}`,
+  };
+}
+
+const span = timeSpan;
+
+// When the card is wide enough (@lg) the times form a column beside the titles; when it is narrow,
+// as on phones, each sits above its title. The card measures itself, so this holds at any screen size.
+const timeClass = 'font-display text-[1.05rem] leading-snug whitespace-nowrap text-madder-900';
+
+const rowsOf = (entries: readonly ProgramEntry[]) => entries.map((entry) => {
+  const match = findPart(entry.title, SUNDAY_PARTS);
+  return {
+    ...entry,
+    heading: match?.exact ? match.part.geez : entry.title,
+    part: match?.part,
+    body: entry.description ?? match?.part.body,
+    liturgy: match?.part.tr === 'Kidase',
+  };
+});
+
+// One page per week. With no calendar there is one page, the usual Sunday times, and no arrows.
+const weeks = calendar
+  ? calendar.weeks.map((week, index) => ({
+      to: week.to,
+      range: index > 1 ? describeRange(week.from, week.to) : undefined,
+      days: week.days.map((day) => ({ ...describeDay(day.date), rows: rowsOf(day.entries) })),
+    }))
+  : [{ to: '', range: undefined, days: [{ weekday: 'Every Sunday', date: '', amharic: 'በየእሑዱ', sunday: true, rows: rowsOf(SUNDAY_USUAL_TIMES) }] }];
+const paged = weeks.length > 1;
+// `describeDay` writes its own `date` for display, so the real one is kept as `iso`.
+const later = (calendar?.later ?? []).map((event) => ({ ...event, ...describeDay(event.date), iso: event.date }));
+---
+
+<div class="program @container overflow-hidden border border-gold-700/35 bg-vellum-50 shadow-lifted" data-parish-events data-reveal>
+  <div class="flex items-center gap-2 border-b-2 border-gold-500 bg-madder-800 px-4 py-5 text-vellum-50 sm:gap-4 sm:px-6 sm:py-6">
+    {paged && (
+      <button type="button" class="week-button" data-week-prev aria-label="Previous week" hidden disabled>
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3 5 8l5 5" /></svg>
+      </button>
+    )}
+    <div class="min-w-0 flex-1 px-1 sm:px-2" aria-live="polite">
+      <p class="font-ui text-[.66rem] tracking-[.2em] text-gold-300 uppercase">Services & events</p>
+      <!-- every title sits in the same place, so the header keeps one height and the arrows stay still -->
+      <div class="week-titles mt-2">
+        {weeks.map((week, index) => (
+          <p class="font-display text-[clamp(1.35rem,3vw,1.7rem)] leading-tight" data-week-title data-active={index === 0 ? '' : undefined}>
+            {index === 0 && (calendar ? 'The coming week' : 'Our usual times')}
+            {index === 1 && 'Next week'}
+            {week.range && (
+              <>
+                <span class="date-english">{week.range.english}</span>
+                <span class="date-amharic geez" lang="am">{week.range.amharic}</span>
+              </>
+            )}
+          </p>
+        ))}
+      </div>
+    </div>
+    {paged && (
+      <button type="button" class="week-button" data-week-next aria-label="Next week" hidden>
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 3 5 5-5 5" /></svg>
+      </button>
+    )}
+  </div>
+
+  {weeks.map((week, weekIndex) => (
+    <div data-week={weekIndex} data-to={week.to} hidden={weekIndex > 0}>
+      {week.days.map((day, dayIndex) => (
+        <section class:list={[dayIndex > 0 && 'border-t border-gold-600/30']} data-day>
+          <h3 class:list={['day-head flex flex-wrap items-baseline gap-x-3 border-b border-gold-600/30 px-5 py-3 sm:px-8', day.sunday ? 'bg-gold-400/18' : 'bg-vellum-100']}>
+            <span class="date-english flex flex-wrap items-baseline gap-x-3">
+              <span class="font-ui text-[.72rem] font-600 tracking-[.2em] text-madder-800 uppercase">{day.weekday}</span>
+              {day.date && <span class="font-display text-[1.05rem] text-ink-800">{day.date}</span>}
+            </span>
+            <span class="date-amharic geez text-[1.15rem] text-madder-900" lang="am">{day.amharic}</span>
+          </h3>
+    
+          <ol class="px-4 py-3 [--time-col:10rem] sm:px-8 sm:py-4">
+            {day.rows.map((row) => (
+              <li class:list={[
+                'relative grid border-l border-gold-600/45 @lg:grid-cols-[var(--time-col)_1fr] @lg:gap-x-6 @lg:border-l-0',
+                row.liturgy && '@max-lg:bg-gradient-to-r @max-lg:from-gold-400/18 @max-lg:to-transparent',
+              ]}>
+                <span class:list={['absolute top-[1.65rem] -left-[5px] h-[9px] w-[9px] rotate-45 @lg:left-[calc(var(--time-col)+1.5rem-5px)]', row.liturgy ? 'bg-madder-800' : 'bg-gold-600']} aria-hidden="true"></span>
+                <p class:list={['pt-5 pl-5 @lg:py-5 @lg:pl-0 @lg:text-right', timeClass]}>{span(row)}</p>
+                <div class:list={['entry min-w-0 pt-1 pb-5 pl-5 @lg:border-l @lg:border-gold-600/45 @lg:py-5 @lg:pl-7', row.liturgy && '@lg:bg-gradient-to-r @lg:from-gold-400/18 @lg:to-transparent']}>
+                  <p class="geez text-[1.3rem] leading-tight break-words text-madder-900 sm:text-[1.45rem]">{row.heading}</p>
+                  {row.part && (
+                    <p class="part-english mt-1 flex flex-wrap items-baseline gap-x-3">
+                      <span class="font-display text-[1.02rem] text-ink-800">{row.part.en}</span>
+                      <span class="font-ui text-[.66rem] tracking-[.14em] text-gold-700 uppercase">{row.part.tr}</span>
+                    </p>
+                  )}
+                  {row.body && <p class="mt-2 text-[.94rem] leading-relaxed break-words text-ink-600">{row.body}</p>}
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+      ))}
+
+      {calendar && week.days.length === 0 && (
+        <p class="px-5 py-10 text-center text-[1.02rem] leading-relaxed text-ink-600 sm:px-8">
+          {weekIndex === 0
+            ? 'No services or events are listed for the coming week. Please call the church.'
+            : 'No services or events are listed for this week.'}
+        </p>
+      )}
+    </div>
+  ))}
+
+  {later.length > 0 && (
+    <div class="border-t-2 border-gold-500/60 bg-vellum-100/60 px-5 py-5 sm:px-8" data-later>
+      <h3 class="font-ui text-[.66rem] font-600 tracking-[.2em] text-gold-700 uppercase">Coming up later</h3>
+      <ul class="mt-2 divide-y divide-gold-600/25">
+        {later.map((event) => (
+          <li class="grid gap-x-6 gap-y-0.5 py-3 @lg:grid-cols-[9.5rem_1fr]" data-date={event.iso}>
+            <p class="font-display text-[.98rem] leading-snug text-madder-900">
+              <span class="date-english">{event.short}</span>
+              <span class="date-amharic geez" lang="am">{event.amharic}</span>
+            </p>
+            <div class="min-w-0">
+              <p class="text-[1.05rem] leading-snug break-words text-ink-800">{event.title}</p>
+              <p class="text-[.88rem] text-ink-600">{span(event)}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )}
+
+  <p class="border-t border-[var(--rule)] bg-vellum-100 px-5 py-4 text-[.9rem] leading-relaxed text-ink-600 sm:px-8">
+    <span>For more information, call the church</span>
+    <a href={PARISH.phoneHref} class="ml-1 font-600 whitespace-nowrap text-madder-800 underline underline-offset-4">{PARISH.phone}</a>
+  </p>
+</div>
+
+<script>
+  // The arrows in the header show one week at a time. Without scripts the first week simply stays.
+  const root = document.querySelector<HTMLElement>('[data-parish-events]');
+  const weeks = [...(root?.querySelectorAll<HTMLElement>('[data-week]') ?? [])];
+  const titles = [...(root?.querySelectorAll<HTMLElement>('[data-week-title]') ?? [])];
+  const previous = root?.querySelector<HTMLButtonElement>('[data-week-prev]');
+  const next = root?.querySelector<HTMLButtonElement>('[data-week-next]');
+  const later = root?.querySelector<HTMLElement>('[data-later]');
+  let current = 0;
+
+  function show(index: number) {
+    current = index;
+    weeks.forEach((week, i) => { week.hidden = i !== index; });
+    titles.forEach((title, i) => title.toggleAttribute('data-active', i === index));
+    if (previous) previous.disabled = index === 0;
+    if (next) next.disabled = index === weeks.length - 1;
+
+    // "Coming up later" lists only what is after the week on show.
+    if (later) {
+      const shownUntil = weeks[index].dataset.to ?? '';
+      const items = [...later.querySelectorAll<HTMLElement>('[data-date]')];
+      items.forEach((item) => { item.hidden = (item.dataset.date ?? '') <= shownUntil; });
+      later.hidden = items.every((item) => item.hidden);
+    }
+
+    weeks[index].classList.remove('week-in');
+    void weeks[index].offsetWidth;
+    weeks[index].classList.add('week-in');
+  }
+
+  if (previous && next && weeks.length > 1) {
+    previous.hidden = false;
+    next.hidden = false;
+    previous.addEventListener('click', () => show(Math.max(0, current - 1)));
+    next.addEventListener('click', () => show(Math.min(weeks.length - 1, current + 1)));
+  }
+</script>
+
+<style>
+  .week-titles { display: grid; }
+  .week-titles > [data-week-title] { grid-area: 1 / 1; }
+  .week-titles > [data-week-title]:not([data-active]) { visibility: hidden; }
+  .week-button { position: relative; display: inline-flex; flex: none; align-items: center; justify-content: center; width: 2.25rem; height: 2.25rem; border: 1px solid color-mix(in oklab, var(--color-gold-300) 55%, transparent); border-radius: 9999px; background: transparent; color: var(--color-gold-300); cursor: pointer; transition: background-color .15s, border-color .15s, color .15s, opacity .15s; }
+  .week-button[hidden] { display: none; }
+  /* a larger area to tap than the circle itself */
+  .week-button::after { position: absolute; inset: -.4rem; content: ''; }
+  .week-button svg { width: 1rem; height: 1rem; }
+  .week-button:hover:not(:disabled) { border-color: var(--color-gold-300); background: var(--color-gold-300); color: var(--color-madder-900); }
+  .week-button:focus-visible { outline: 2px solid var(--color-gold-300); outline-offset: 3px; }
+  .week-button:disabled { opacity: .3; cursor: default; }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.week-in) { animation: week-in .28s ease-out; }
+  }
+  @keyframes week-in { from { opacity: 0; transform: translateY(6px); } }
+  .date-amharic { display: none; }
+  :global(html[lang='am']) .date-amharic { display: inline; }
+  /* the Ge'ez heading already says it in Amharic */
+  :global(html[lang='am']) .date-english,
+  :global(html[lang='am']) .part-english { display: none; }
+</style>

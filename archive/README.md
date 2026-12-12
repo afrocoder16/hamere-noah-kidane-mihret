@@ -8,7 +8,7 @@ Material the website no longer uses. Nothing here is published, built, type chec
 | --- | --- | --- | --- |
 | `images/originals/` | Full-size originals of six pictures now published as WebP, and of the header emblem (about 18 MB) | Replaced by lighter copies | **Copy elsewhere first.** These are the master files, and they carry the content credentials. |
 | `images/unused/` | 16 parish photographs (about 1 MB) | Not shown on any page | Yes, once the parish confirms it has its own copies or does not want them. |
-| `images/art/` | 26 third-party pictures, about 29 MB | Removed from the site in October 2026 | Yes. |
+| `images/art/` | 26 third-party pictures, about 29 MB | Removed from the site in October 2026 | Yes, except `images/art/mysteries/`: the full-size originals of the six pictures on Our Faith, which returned on 11 December 2026 as lighter copies in `public/images/parish/faith/`. **Copy those six elsewhere first.** |
 | `images/*-before-archive.*` | Credits and gallery text as they were before that removal | Record of the above | Together with `images/art/`. |
 | `images/credits-at-removal.json` | Source, artist, and licence of the seven Wikimedia pictures still on the site | The site no longer credits its images | Keep. It is the only record of where those pictures came from. |
 | `images/starter-icons/` | The icons that came with the Astro starter | Replaced by the parish icon | Yes. |

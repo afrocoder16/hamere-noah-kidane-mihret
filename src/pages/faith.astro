@@ -4,9 +4,12 @@ import PageHeader from '../components/layout/PageHeader.astro';
 import FiveMysteries from '../components/faith/FiveMysteries.astro';
 import FaithCalendar from '../components/faith/FaithCalendar.astro';
 import { SACRAMENTS } from '../data/parish';
+import { loadParishCalendar } from '../lib/calendar/load';
 import { toGeez } from '../lib/ethiopic';
 import { u } from '../lib/url';
 
+// The calendar below also lists the parish's services and events once a Google Calendar is connected.
+const hasParishEvents = (await loadParishCalendar()) !== null;
 ---
 
 <Base
@@ -140,7 +143,11 @@ import { u } from '../lib/url';
       <div class="mb-12 max-w-2xl" data-reveal>
         <p class="rubric">The Church year · የቤተ ክርስቲያን ዓመት</p>
         <h2 class="mt-4 text-[clamp(2.2rem,4.6vw,4rem)]">Feasts, fasts, and the days between</h2>
-        <p class="mt-5 text-[1.08rem] leading-[1.8] text-ink-700">Follow the Ethiopian months, select a day, and see the feasts and fasts currently listed for our parish calendar.</p>
+        <p class="mt-5 text-[1.08rem] leading-[1.8] text-ink-700">
+          {hasParishEvents
+            ? 'Follow the Ethiopian months, select a day, and see its feasts and fasts, and the services and events on our parish calendar. A gold diamond marks a day with something on.'
+            : 'Follow the Ethiopian months, select a day, and see the feasts and fasts currently listed for our parish calendar.'}
+        </p>
       </div>
       <FaithCalendar />
     </div>

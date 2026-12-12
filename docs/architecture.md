@@ -13,7 +13,7 @@ The website is a static site: [Astro](https://astro.build/) turns the source int
                                                         monthly calendar, language switch
 ```
 
-Google is the parish’s chosen back end, so that editors need no code. The journal reads a Google Sheet, and the Sunday times read a Google Calendar. The membership and service request forms are previews that will be connected to Google Forms.
+Google is the parish’s chosen back end, so that editors need no code. The journal reads a Google Sheet, and the services and events read a Google Calendar. The membership and service request forms are previews that will be connected to Google Forms.
 
 ## Source layout
 
@@ -30,7 +30,7 @@ src/
 │   └── Base.astro         Every page: head tags, menu, footer, shared scripts
 ├── components/
 │   ├── layout/            Nav, Footer, PageHeader, Redirect
-│   ├── home/              TodayStrip, SundayProgram
+│   ├── home/              TodayStrip, ParishEvents
 │   ├── faith/             FaithCalendar, FiveMysteries
 │   ├── departments/       DepartmentPreview
 │   ├── journal/           ParishNoticeboard, ParishUpdateCard
@@ -47,7 +47,7 @@ src/
 │   │   └── parse-csv.ts   Turns sheet rows into posts; no network access
 │   └── calendar/
 │       ├── load.ts        Fetches the parish calendar during a build
-│       └── parse-ics.ts   Finds the coming Sunday; no network access
+│       └── parse-ics.ts   Finds the coming week and later events; no network access
 ├── i18n/
 │   ├── language-switch.ts Swaps the interface between English and Amharic
 │   ├── am.json            Base dictionary
@@ -72,11 +72,12 @@ Dependencies point one way: pages use layouts, components, data, and library cod
 | Sheet unreadable on your computer | The journal is empty and a warning is printed. |
 | Sheet unreadable on GitHub (`CI` is set) | The build fails, so the published site is left unchanged. |
 
-## Sunday times
+## Services and events
 
-1. [`lib/calendar/load.ts`](../src/lib/calendar/load.ts) downloads the calendar's public iCal feed during the build. A build tries three times.
-2. [`lib/calendar/parse-ics.ts`](../src/lib/calendar/parse-ics.ts) writes out repeating events, including single weeks that were changed or deleted, and picks the coming Sunday on Sioux Falls time. A Sunday that is today stays until its last service ends. It uses [`ical.js`](https://github.com/kewisch/ical.js).
-3. [`SundayProgram`](../src/components/home/SundayProgram.astro) draws the day, matching titles against `SUNDAY_PARTS` to add explanations.
+1. [`lib/calendar/load.ts`](../src/lib/calendar/load.ts) downloads the calendar's public iCal feed during the build. A build tries three times. The home page and the Our Faith page both ask for it, and a second ask within a minute gets the same answer, so Google is read once.
+2. [`lib/calendar/parse-ics.ts`](../src/lib/calendar/parse-ics.ts) writes out repeating events, including single weeks that were changed or deleted, and works out, on Sioux Falls time (`readParishCalendar`): the next seven days, then up to nine weeks (`weeks`); every day with something on from a month ago to about six months ahead (`agenda`); and the events that do not repeat daily or weekly, from day 8 to day 60, as the “Coming up later” list, at most six. Today stays until its last timed event ends. A Saturday vigil that runs into Sunday is placed under Sunday. It uses [`ical.js`](https://github.com/kewisch/ical.js).
+3. [`ParishEvents`](../src/components/home/ParishEvents.astro) draws one block per week and day, matching titles against `SUNDAY_PARTS` to add explanations, then the later list. A short script behind the header arrows shows one week at a time.
+4. [`FaithCalendar`](../src/components/faith/FaithCalendar.astro) writes the agenda into the page as JSON, and its script marks the days and fills the side panel.
 
 | Situation | Result |
 | --- | --- |
@@ -119,6 +120,6 @@ GitHub Pages serves a project site from `/<repository>/`. [`astro.config.mjs`](.
 | --- | --- | --- |
 | GitHub Pages and Actions | Hosting and building | Both |
 | Google Sheets and Drive | Journal text and images | The build; the visitor only for other external image links |
-| Google Calendar | Sunday times | The build |
+| Google Calendar | Services and events | The build |
 | Google Fonts | Typefaces | The visitor's browser |
 | OpenStreetMap | The map on Visit | The visitor's browser |

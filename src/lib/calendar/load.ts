@@ -1,7 +1,7 @@
 /** load.ts: reads the parish's public Google Calendar at build time. */
-import { readSundayProgram, type SundayProgramData } from './parse-ics';
+import { readParishCalendar, type ParishCalendarData } from './parse-ics';
 
-async function readFeed(feedUrl: string): Promise<SundayProgramData> {
+async function readFeed(feedUrl: string): Promise<ParishCalendarData> {
   // A build gets three tries; the dev server answers at once.
   const delays = import.meta.env.DEV ? [0] : [0, 2_000, 5_000];
   let failure: unknown;
@@ -11,9 +11,9 @@ async function readFeed(feedUrl: string): Promise<SundayProgramData> {
     try {
       const response = await fetch(feedUrl, { signal: AbortSignal.timeout(10_000) });
       if (!response.ok) throw new Error(`Google Calendar returned ${response.status}`);
-      const program = readSundayProgram(await response.text());
-      if (!program) throw new Error('The address did not return a calendar. Use the public address in iCal format.');
-      return program;
+      const calendar = readParishCalendar(await response.text());
+      if (!calendar) throw new Error('The address did not return a calendar. Use the public address in iCal format.');
+      return calendar;
     } catch (error) {
       failure = error;
     }
@@ -22,8 +22,19 @@ async function readFeed(feedUrl: string): Promise<SundayProgramData> {
   throw failure;
 }
 
-/** The coming Sunday from the calendar, or null when no calendar is connected. */
-export async function loadSundayProgram(): Promise<SundayProgramData | null> {
+/**
+ * The home page and the Our Faith page both show the calendar. A page that asks
+ * within a minute of another gets the same answer, so a build reads Google once.
+ */
+let recent: { at: number; read: Promise<ParishCalendarData | null> } | undefined;
+
+/** The calendar's coming weeks and agenda, or null when no calendar is connected. */
+export function loadParishCalendar(): Promise<ParishCalendarData | null> {
+  if (!recent || Date.now() - recent.at > 60_000) recent = { at: Date.now(), read: readConnectedCalendar() };
+  return recent.read;
+}
+
+async function readConnectedCalendar(): Promise<ParishCalendarData | null> {
   const feedUrl = import.meta.env.PARISH_CALENDAR_ICS_URL?.trim();
 
   if (!feedUrl) return null;

@@ -42,7 +42,8 @@ const amharicOverrides: Record<string, string> = {
   'Ethiopian illuminated manuscript, 18th century ↗': 'የኢትዮጵያ የብራና መጽሐፍ፣ 18ኛው መቶ ዘመን ↗',
   'A closer reading': 'በጥልቀት ለማንበብ',
   'One confession, five mysteries': 'አንድ ምስክርነት፣ አምስት ምሥጢራት',
-  'Move through the Creed and mysteries with the arrows or numbered buttons.': 'የሃይማኖት ጸሎቱንና ምሥጢራቱን በቀስቶቹ ወይም በተቆጠሩት አዝራሮች ይመልከቱ።',
+  'Move through the five mysteries with the arrows or numbered buttons.': 'አምስቱን ምሥጢራት በቀስቶቹ ወይም በተቆጠሩት አዝራሮች ይመልከቱ።',
+  'Icon of the emperor and the bishops of the Council of Nicaea, who gave the Church the Creed': 'የሃይማኖት ጸሎትን ለቤተ ክርስቲያን የሰጡ የኒቂያ ጉባኤ ንጉሥና ጳጳሳት ሥዕል',
   'Mystery of the Holy Trinity': 'ምሥጢረ ሥላሴ',
   'At the heart of our faith is the mystery of the Holy Trinity: one God in three persons - Father, Son, and Holy Spirit who are co-eternal, co-equal and consubstantial. God is eternal, creator, and sustainer of all, existing beyond time and space. We believe in One divine essence in Three Persons, each with distinct roles but united in Their nature. The Holy Trinity works inseparably in all divine actions, revealing the profound mystery of our faith.':
     '«መቅድመ ኩሉ ንሰብክ ሥላሴ ዕሩየ ወቅዱስ ዘውእቶሙ አብ ወወልድ ወመንፈስ ቅዱስ፤ ከሁሉ አስቀድመን በአካል ልዩ በቅድስና (በክብር) አንድ የሆነውን ሦስትነት እንሰብካለን። ይኸውም አብ ወልድ መንፈስ ቅዱስ ናቸው» ሲል ጎርጎርዮስ ነባቤ መለኮት (ታኦሎጎስ) አስተምሮአል (ሃይማኖተ አበው፣ጎርጎርዮስ፣ ገጽ ፪፻፲)። የምስጢረ ሥላሴ መሠረቱና ምንጩ ቅዱስ መጽሐፍ ነው። የምስጢረ ሥላሴ ትምህርት በሚገባ ጐልቶ የተገለጸው፣ ጌታችን ኢየሱስ ክርስቶስ ባለመለወጥ ፍጹም ስው ከሆነ ወዲህ ነው። በመለኮት፣ በባህርይ (በህላዌ)፣ በፈቃድና በሥልጣን አንድ የሆነው እግዚአብሔር፣ የአካል፣ የገጽ፣ የስምና የግብር ሦስትነት እንዳለው የምናምነው እምነት ምስጢረ ሥላሴ ይባላል። በመለኮት አንድ የሆነው እግዚአብሔር፣ የአካል ሦስትነት አለው ማለት፣ አብ፣ ወልድ፣ መንፈስ ቅዱስ ይባላል ማለት ነው። በሌላም አነጋገር፣ ለአብ ፍጹም አካል፣ ፍጹም ገጽ፣ ፍጹም መልክ ለወልድም ፍጹም አካል፣ ፍጹም ገጽ፣ ፍጹም መልክ፣ ለመንፈስ ቅዱስም ፍጹም አካል፣ ፍጹም ገጽ፣ ፍጹም መልክ እንዳለው የምናምነው እምነት ምስጢረ ሥላሴ ይባላል። የሦስቱም (የሥላሴም) የስም ሦስትነት አብ፣ ወልድ፣ መንፈስ ቅዱስ ነው። የግብር ሦስትነታቸውም አብ ወላዲ፣ ወልድ ተወላዲ፣ መንፈስ ቅዱስ ሠራፂ ነው። ይኸውም፣ ወላዲነት፣ ተወላዲነት፣ ሠራፂነት ማለት ነው።',
@@ -108,6 +109,8 @@ const amharicOverrides: Record<string, string> = {
   'Feasts, fasts, and the days between': 'በዓላት፣ አጽዋማትና የዓመቱ ቀናት',
   'Follow the Ethiopian months, select a day, and see the feasts and fasts currently listed for our parish calendar.':
     'የኢትዮጵያን ወራት ይከታተሉ፣ ቀን ይምረጡ፣ በደብራችንም የቀን መቁጠሪያ የተዘረዘሩትን በዓላትና አጽዋማት ይመልከቱ።',
+  'Follow the Ethiopian months, select a day, and see its feasts and fasts, and the services and events on our parish calendar. A gold diamond marks a day with something on.':
+    'የኢትዮጵያን ወራት ይከታተሉ፣ ቀን ይምረጡ፣ የዚያን ቀን በዓላትና አጽዋማት እንዲሁም በደብራችን የቀን መቁጠሪያ ላይ ያሉትን አገልግሎቶችና ዝግጅቶች ይመልከቱ። ወርቃማ ምልክት ያለበት ቀን አንድ ነገር እንዳለው ያሳያል።',
   'Ethiopian monthly calendar': 'የኢትዮጵያ ወርኀዊ ቀን መቁጠሪያ',
   'Swipe sideways to see the full week →': 'ሙሉ ሳምንቱን ለማየት ወደ ጎን ያንሸራትቱ →',
   'Previous month': 'ያለፈው ወር',
@@ -165,7 +168,6 @@ const amharicOverrides: Record<string, string> = {
   'Holy Communion': 'ቁርባን',
   'Miracles of the Virgin Mary': 'ተአምረ ማርያም',
   'Sermon / preaching': 'ስብከት',
-  'What happens, in order': 'በተከታታይ ምን ይከናወናል?',
   'The faith of the fathers': 'የአባቶች እምነት',
   'The generation that will keep this': 'ይህን ትውፊት የሚጠብቀው ትውልድ',
   'The prayer carried in song': 'በመዝሙር የተሸከመ ጸሎት',
@@ -207,8 +209,6 @@ const amharicOverrides: Record<string, string> = {
   Qendil: 'ቀንዲል',
   Kihinet: 'ክህነት',
   Ezil: 'ዕዝል',
-  'A Sunday here begins in the night and ends with the sermon. These are the times, so you know when to arrive if you cannot stay for all of it.':
-    'በቤተ ክርስቲያናችን የእሑድ አገልግሎት በሌሊት ጀምሮ በስብከት ይጠናቀቃል። ሙሉውን መቆየት ካልቻሉ መቼ መምጣት እንዳለብዎ ለማወቅ ሰዓቶቹ እነሆ።',
   'Funeral & memorial': 'ቀብር እና ተዝካር',
   Baptism: 'ጥምቀት',
   Matrimony: 'ተክሊል',
@@ -349,12 +349,21 @@ const amharicOverrides: Record<string, string> = {
   'Monthly membership is $50. See what members receive and fill in the application on our Give page.': 'ወርሃዊ የአባልነት ክፍያ $50 ነው። አባላት የሚያገኙትን ይመልከቱ፤ ማመልከቻውንም በስጦታ ገጻችን ላይ ይሙሉ።',
   'Open the membership form': 'የአባልነት ቅጹን ይክፈቱ',
 
-  // Sunday times from the parish calendar (December 2026)
-  'The coming Sunday': 'የሚመጣው እሑድ',
+  // Services and events from the parish calendar (December 2026)
+  'Services & events · አገልግሎትና ዝግጅት': 'አገልግሎትና ዝግጅት',
+  'Services & events': 'አገልግሎቶችና ዝግጅቶች',
+  'What is on, and when': 'ምን አለ፣ መቼ?',
+  'A Sunday here begins in the night and ends with the sermon. These are the times of every service and event on the parish calendar, so you know when to arrive if you cannot stay for all of it.':
+    'በቤተ ክርስቲያናችን የእሑድ አገልግሎት በሌሊት ጀምሮ በስብከት ይጠናቀቃል። በደብሩ የቀን መቁጠሪያ ላይ ያሉ የአገልግሎቶችና የዝግጅቶች ሰዓቶች እነሆ፤ ሙሉውን መቆየት ካልቻሉ መቼ መምጣት እንዳለብዎ ለማወቅ።',
+  'The coming week': 'የሚመጣው ሳምንት',
+  'Coming up later': 'በቀጣይ የሚመጡ',
+  'Previous week': 'ቀዳሚው ሳምንት',
+  'Next week': 'ቀጣዩ ሳምንት',
+  'No services or events are listed for this week.': 'ለዚህ ሳምንት የተዘረዘረ አገልግሎት ወይም ዝግጅት የለም።',
   'Every Sunday': 'በየእሑዱ',
   'Our usual times': 'የተለመዱት ሰዓቶች',
   'All day': 'ቀኑን ሙሉ',
-  'No times are listed for this Sunday yet. Please call the church.': 'ለዚህ እሑድ ገና ሰዓት አልተመዘገበም። እባክዎ ወደ ቤተ ክርስቲያን ይደውሉ።',
+  'No services or events are listed for the coming week. Please call the church.': 'ለሚመጣው ሳምንት ገና የተመዘገበ አገልግሎት ወይም ዝግጅት የለም። እባክዎ ወደ ቤተ ክርስቲያን ይደውሉ።',
   'Prayers of praise and blessing offered at dawn, before the Divine Liturgy begins.': 'ቅዳሴ ከመጀመሩ በፊት በንጋት የሚቀርብ የምስጋናና የበረከት ጸሎት።',
   'Children and young people learn the faith, the order of the Church, and its hymns.': 'ሕፃናትና ወጣቶች ሃይማኖትን፣ የቤተ ክርስቲያንን ሥርዓትና መዝሙር ይማራሉ።',
 

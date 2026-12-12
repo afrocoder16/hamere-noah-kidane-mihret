@@ -1,7 +1,8 @@
 /**
- * parse-ics.ts: turns the parish's Google Calendar feed (iCal) into the times of
- * the coming Sunday. Pure functions only, so they can be tested without a build.
- * load.ts does the fetching.
+ * parse-ics.ts: turns the parish's Google Calendar feed (iCal) into the services
+ * and events of the coming weeks, a short list of what is further ahead, and an
+ * agenda of every day with something on. Pure functions only, so they can be
+ * tested without a build. load.ts does the fetching.
  */
 import ICAL from 'ical.js';
 
@@ -15,11 +16,52 @@ export interface ProgramEntry {
   end?: string;
 }
 
-export interface SundayProgramData {
-  /** the Sunday being shown, as "2026-12-13" */
+/** One day of the calendar, with its entries earliest first. */
+export interface DayProgram {
+  /** as "2026-12-13" */
   date: string;
   entries: ProgramEntry[];
 }
+
+/** Something further ahead than the week shown, listed on its own. */
+export interface LaterEvent extends ProgramEntry {
+  date: string;
+}
+
+/** Seven days, from `from` to `to` (both included). */
+export interface CalendarWeek {
+  from: string;
+  to: string;
+  /** Days with something on, in order. Days with nothing on are left out. */
+  days: DayProgram[];
+}
+
+/** Every day with something on between two dates, for the calendar on Our Faith. */
+export interface CalendarAgenda {
+  from: string;
+  to: string;
+  days: DayProgram[];
+}
+
+export interface ParishCalendarData {
+  /** The first week: the same as `weeks[0].days`. */
+  days: DayProgram[];
+  /** The first week, then the weeks after it, up to the last one that has something on. */
+  weeks: CalendarWeek[];
+  later: LaterEvent[];
+  agenda: CalendarAgenda;
+}
+
+/** How many days the week view covers, counting the first. */
+export const WEEK_DAYS = 7;
+/** How far ahead the "later" list looks. */
+export const LATER_DAYS = 60;
+export const LATER_LIMIT = 6;
+/** The week view can be paged this far ahead, which covers the "later" list. */
+export const WEEKS_AHEAD = Math.ceil(LATER_DAYS / WEEK_DAYS);
+/** The agenda runs from this many days ago to this many days ahead. */
+export const AGENDA_BEFORE = 31;
+export const AGENDA_AFTER = 183;
 
 interface Stamp { day: string; time: string }
 
@@ -31,6 +73,8 @@ interface Occurrence {
   end: Stamp;
   /** the real moment it ends, to tell whether it is over */
   endsAt: number;
+  /** part of a daily or weekly series, which the week view already shows each week */
+  repeats: boolean;
 }
 
 const parishClock = new Intl.DateTimeFormat('en-US', {
@@ -45,7 +89,7 @@ function parishStamp(moment: Date): Stamp {
   return { day: `${part.year}-${part.month}-${part.day}`, time: `${part.hour}:${part.minute}` };
 }
 
-function addDays(day: string, count: number): string {
+export function addDays(day: string, count: number): string {
   const date = new Date(`${day}T00:00:00Z`);
   date.setUTCDate(date.getUTCDate() + count);
   return date.toISOString().slice(0, 10);
@@ -69,7 +113,7 @@ function plainText(value: string): string {
     .trim();
 }
 
-function toOccurrence(event: ICAL.Event, start: ICAL.Time, end: ICAL.Time): Occurrence | null {
+function toOccurrence(event: ICAL.Event, start: ICAL.Time, end: ICAL.Time, repeats: boolean): Occurrence | null {
   const status = String(event.component.getFirstPropertyValue('status') ?? '').toUpperCase();
   const title = (event.summary ?? '').trim();
   if (status === 'CANCELLED' || !title) return null;
@@ -82,6 +126,7 @@ function toOccurrence(event: ICAL.Event, start: ICAL.Time, end: ICAL.Time): Occu
     start: allDay ? { day: dayOf(start), time: '' } : parishStamp(start.toJSDate()),
     end: allDay ? { day: dayOf(end), time: '' } : parishStamp(end.toJSDate()),
     endsAt: end.toJSDate().getTime(),
+    repeats,
   };
 }
 
@@ -98,7 +143,7 @@ function occurrences(calendar: ICAL.Component, lastDay: string): Occurrence[] {
   }
 
   const all: Array<Occurrence | null> = [];
-  const addSingle = (event: ICAL.Event) => all.push(toOccurrence(event, event.startDate, event.endDate));
+  const addSingle = (event: ICAL.Event) => all.push(toOccurrence(event, event.startDate, event.endDate, false));
 
   for (const { master, changes } of series.values()) {
     if (!master) {
@@ -112,6 +157,9 @@ function occurrences(calendar: ICAL.Component, lastDay: string): Occurrence[] {
       continue;
     }
 
+    const frequency = String((master.getFirstPropertyValue('rrule') as ICAL.Recur | null)?.freq ?? '');
+    const repeats = frequency === 'DAILY' || frequency === 'WEEKLY';
+
     // One week can be moved to an earlier date, so look a while past the end.
     const stopAfter = addDays(lastDay, 60);
     const iterator = event.iterator();
@@ -119,54 +167,98 @@ function occurrences(calendar: ICAL.Component, lastDay: string): Occurrence[] {
       const next = iterator.next();
       if (!next || dayOf(next) > stopAfter) break;
       const { item, startDate, endDate } = event.getOccurrenceDetails(next);
-      all.push(toOccurrence(item, startDate, endDate));
+      all.push(toOccurrence(item, startDate, endDate, repeats));
     }
   }
 
   return all.filter((entry) => entry !== null);
 }
 
-function happensOn(entry: Occurrence, day: string): boolean {
-  if (entry.allDay) return entry.start.day <= day && day < entry.end.day;
-  if (entry.start.day === day) return true;
-  // A night vigil that begins on Saturday evening belongs to Sunday.
-  return entry.start.day === addDays(day, -1) && entry.start.time >= '18:00'
-    && entry.end.day === day && entry.end.time > '00:00';
-}
-
-const order = (entry: Occurrence) => (entry.allDay ? '' : `${entry.start.day} ${entry.start.time}`);
+const isSunday = (day: string) => new Date(`${day}T00:00:00Z`).getUTCDay() === 0;
 
 /**
- * The coming Sunday's entries, earliest first. On a Sunday that is today, until
- * its last service ends. Returns null when the text is not a calendar.
+ * The day an entry is listed under: the day it starts, except that a night vigil
+ * beginning on Saturday evening and running into Sunday belongs to Sunday.
  */
-export function readSundayProgram(ics: string, now = new Date()): SundayProgramData | null {
+function homeDay(entry: Occurrence): string {
+  const vigil = !entry.allDay && entry.start.time >= '18:00'
+    && entry.end.day === addDays(entry.start.day, 1) && entry.end.time > '00:00' && isSunday(entry.end.day);
+  return vigil ? entry.end.day : entry.start.day;
+}
+
+/** An all-day entry is listed on every day it covers. */
+function happensOn(entry: Occurrence, day: string): boolean {
+  if (entry.allDay) return entry.start.day <= day && day < entry.end.day;
+  return homeDay(entry) === day;
+}
+
+// By when it really starts, so a vigil that began on Saturday evening comes first on Sunday.
+const order = (entry: Occurrence) => (entry.allDay ? '' : `${entry.start.day} ${entry.start.time}`);
+const toEntry = ({ title, description, allDay, start, end }: Occurrence): ProgramEntry => ({
+  title,
+  description,
+  ...(allDay ? {} : { start: start.time, end: end.time }),
+});
+
+/**
+ * The coming week: the next seven days, each with its entries earliest first,
+ * followed by the weeks after it. Today counts until its last service has ended,
+ * then the week starts tomorrow. `later` lists single events and monthly ones up
+ * to sixty days ahead; the weekly services are left out because the week view
+ * already shows them. `agenda` lists every day with something on, from a month
+ * ago to about six months ahead, without the descriptions.
+ * Returns null when the text is not a calendar.
+ */
+export function readParishCalendar(ics: string, now = new Date()): ParishCalendarData | null {
   if (!ics.includes('BEGIN:VCALENDAR')) return null;
 
   const calendar = new ICAL.Component(ICAL.parse(ics));
   for (const zone of calendar.getAllSubcomponents('vtimezone')) ICAL.TimezoneService.register(zone);
 
   const today = parishStamp(now).day;
-  let sunday = addDays(today, (7 - new Date(`${today}T00:00:00Z`).getUTCDay()) % 7);
-  const all = occurrences(calendar, addDays(sunday, 7));
-  let onTheDay = all.filter((entry) => happensOn(entry, sunday));
+  const all = occurrences(calendar, addDays(today, AGENDA_AFTER));
+  const on = (day: string) => all.filter((entry) => happensOn(entry, day)).sort((a, b) => order(a).localeCompare(order(b)));
 
-  const timed = onTheDay.filter((entry) => !entry.allDay);
-  if (sunday === today && timed.length > 0 && timed.every((entry) => entry.endsAt <= now.getTime())) {
-    sunday = addDays(sunday, 7);
-    onTheDay = all.filter((entry) => happensOn(entry, sunday));
-  }
+  const timedToday = on(today).filter((entry) => !entry.allDay);
+  const first = timedToday.length > 0 && timedToday.every((entry) => entry.endsAt <= now.getTime()) ? addDays(today, 1) : today;
 
-  return {
-    date: sunday,
-    entries: onTheDay
-      .sort((a, b) => order(a).localeCompare(order(b)))
-      .map(({ title, description, allDay, start, end }) => ({
-        title,
-        description,
-        ...(allDay ? {} : { start: start.time, end: end.time }),
-      })),
+  const daysBetween = (from: string, count: number, describe: (entry: Occurrence) => ProgramEntry): DayProgram[] => {
+    const found: DayProgram[] = [];
+    for (let offset = 0; offset < count; offset += 1) {
+      const date = addDays(from, offset);
+      const entries = on(date).map(describe);
+      if (entries.length > 0) found.push({ date, entries });
+    }
+    return found;
   };
+
+  const weeks: CalendarWeek[] = [];
+  for (let week = 0; week < WEEKS_AHEAD; week += 1) {
+    const from = addDays(first, week * WEEK_DAYS);
+    weeks.push({ from, to: addDays(from, WEEK_DAYS - 1), days: daysBetween(from, WEEK_DAYS, toEntry) });
+  }
+  // Nobody needs to page through empty weeks at the end.
+  while (weeks.length > 1 && weeks[weeks.length - 1].days.length === 0) weeks.pop();
+
+  const laterFrom = addDays(first, WEEK_DAYS);
+  const laterTo = addDays(first, LATER_DAYS);
+  const later = all
+    .filter((entry) => !entry.repeats && homeDay(entry) >= laterFrom && homeDay(entry) <= laterTo)
+    .sort((a, b) => `${a.start.day} ${a.start.time}`.localeCompare(`${b.start.day} ${b.start.time}`))
+    .slice(0, LATER_LIMIT)
+    .map((entry) => ({ date: homeDay(entry), ...toEntry(entry) }));
+
+  const agendaFrom = addDays(today, -AGENDA_BEFORE);
+  const agenda: CalendarAgenda = {
+    from: agendaFrom,
+    to: addDays(today, AGENDA_AFTER),
+    days: daysBetween(agendaFrom, AGENDA_BEFORE + AGENDA_AFTER + 1, ({ title, allDay, start, end }) => ({
+      title,
+      ...(allDay ? {} : { start: start.time, end: end.time }),
+    })),
+  };
+
+  return { days: weeks[0].days, weeks, later, agenda };
 }
 
 const words = (text: string) => text.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').trim();

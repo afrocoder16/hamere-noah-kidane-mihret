@@ -58,7 +58,7 @@ Tests use Node's built-in test runner. No extra framework is needed.
 | --- | --- |
 | [`tests/ethiopic.test.ts`](../tests/ethiopic.test.ts) | Calendar conversion, Easter, Genna, Timket, fast days, and the feast countdown. |
 | [`tests/journal.test.ts`](../tests/journal.test.ts) | Reading the sheet: dates, ordering, pinning, images, and warnings. |
-| [`tests/calendar.test.ts`](../tests/calendar.test.ts) | Reading the parish calendar: the coming Sunday, repeating and changed events, time zone, and recognizing titles. |
+| [`tests/calendar.test.ts`](../tests/calendar.test.ts) | Reading the parish calendar: the coming week, later weeks and the agenda, the later list, repeating and changed events, time zone, and recognizing titles. |
 | [`tests/assets.test.ts`](../tests/assets.test.ts) | Every image named in the source exists. |
 
 Node runs these TypeScript files directly. A module that a test imports must therefore write relative imports with the `.ts` extension and must not depend on Astro features.

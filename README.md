@@ -4,14 +4,14 @@ The website of Hamere Noah Kidane Mihret Ethiopian Orthodox Tewahedo Church in S
 
 **Current address:** <https://afrocoder16.github.io/hamere-noah-kidane-mihret/>
 
-The site introduces the parish, its faith, and its services, shows the day in the Ethiopian Orthodox calendar and the coming Sunday’s times from a Google Calendar, and publishes parish news written in a Google Sheet. Visitors can switch the interface between English and Amharic.
+The site introduces the parish, its faith, and its services, shows the day in the Ethiopian Orthodox calendar and the week’s services and events from a Google Calendar, and publishes parish news written in a Google Sheet. Visitors can switch the interface between English and Amharic.
 
 ## Find what you need
 
 | I want to… | Read |
 | --- | --- |
 | Post parish news | [Parish journal and Google Sheets](docs/parish-journal-google-sheets.md) |
-| Change the Sunday times on the home page | [Sunday times and Google Calendar](docs/parish-calendar.md) |
+| Change the services and events on the home page | [Services, events and Google Calendar](docs/parish-calendar.md) |
 | Change service times, contact details, clergy, photos, or documents | [Content guide](docs/content-guide.md) |
 | See what must be confirmed before the site launches | [Launch checklist](docs/launch-checklist.md) |
 | Run the site on my computer | [Development guide](docs/development.md) |
@@ -27,7 +27,7 @@ All guides are listed in [docs/](docs/README.md).
 
 | Address | Page | State |
 | --- | --- | --- |
-| `/` | Home: welcome, today's calendar, name, latest news, the Sunday times | Live; shows the usual times until the Google Calendar is connected |
+| `/` | Home: welcome, today's calendar, name, latest news, the week's services and events | Live; shows the usual times until the Google Calendar is connected |
 | `/about` | The parish, its clergy, and Church history | Live |
 | `/faith` | Creed, five mysteries, sacraments, monthly calendar | Live |
 | `/services` | Prayer, sacraments, guidance, teaching, hall rental, and a first visit | Live; its request form is a preview |
@@ -56,7 +56,7 @@ Before sending a change:
 
 ```bash
 npm run check   # type check
-npm test        # calendar, journal, Sunday times, and image tests
+npm test        # calendar, journal, services and events, and image tests
 npm run build   # production build into dist/
 ```
 
@@ -71,7 +71,7 @@ The site runs without either address; the journal is simply empty and the usual 
 │   ├── layouts/        the shell shared by every page
 │   ├── components/     page building blocks, grouped by feature
 │   ├── data/           parish facts, gallery text, and website credits
-│   ├── lib/            calendar arithmetic, journal and Sunday times, link helpers
+│   ├── lib/            calendar arithmetic, journal and calendar events, link helpers
 │   ├── i18n/           Amharic dictionaries and the language switch
 │   └── styles/         colours, type, and shared styles
 ├── public/             files published exactly as they are
@@ -88,7 +88,7 @@ The site runs without either address; the journal is simply empty and the usual 
 
 - The site is built with [Astro](https://astro.build/) and Tailwind CSS into plain files. There is no server or database.
 - GitHub Actions builds it and publishes it to GitHub Pages after every change to the `main` branch, and again several times a day.
-- Parish news is read from a published Google Sheet, and the Sunday times from a public Google Calendar, during each build. Google is the parish’s chosen back end, so that editors need no code: the forms will be connected to Google Forms.
+- Parish news is read from a published Google Sheet, and the services and events from a public Google Calendar, during each build. Google is the parish’s chosen back end, so that editors need no code: the forms will be connected to Google Forms.
 - Feasts, fasts, and the Ethiopian date are calculated by the site itself, then refreshed in the visitor's browser.
 
 ## Credits

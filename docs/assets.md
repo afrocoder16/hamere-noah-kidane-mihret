@@ -12,6 +12,7 @@ Everything in `public/` is copied into the website unchanged, and anyone can dow
 | `public/images/parish/community/` | Parish gatherings and events. |
 | `public/images/parish/ministries/` | Mahlet and Sunday School. |
 | `public/images/parish/decorative/` | Artwork used as decoration or background. |
+| `public/images/parish/faith/` | The six pictures on Our Faith: the Nicene Creed and the five mysteries. |
 | `public/images/heritage/` | Third-party photographs from Wikimedia Commons. |
 | `public/icons/` | The browser tab icon. |
 | `public/documents/` | Approved parish council PDFs. |
@@ -32,6 +33,7 @@ Everything in `public/` is copied into the website unchanged, and anyone can dow
 | --- | --- |
 | `parish/church/hero-church.webp` | Home hero, and the default picture for news posts. Keep this name. |
 | `parish/church/share-card.jpg` | Shown when a page is shared on social media. 1200 × 630 pixels. |
+| `parish/faith/*.webp` | Web copies (about 200 KB each) of the six full-size pictures in [`archive/images/art/mysteries/`](../archive/images/README.md), which are kept untouched. `nicene-creed.webp` is cropped square to remove a Greek caption; `baptism.webp` is upright (900 × 1200). To replace one, upload a new file with the same name. |
 | `parish/brand/church-emblem.webp` | The header emblem, 228 × 256 pixels with a transparent background, made from the full-size file in [`archive/images/originals/`](../archive/images/README.md). The wording beside it is `PARISH.brandName` in `src/data/parish.ts`. |
 
 ## AI-enhanced images

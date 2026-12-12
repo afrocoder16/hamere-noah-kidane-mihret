@@ -7,7 +7,7 @@ For the parish office and volunteers: how to change what the website says and sh
 | Content | Where you change it | How soon it appears |
 | --- | --- | --- |
 | News, announcements, celebrations | The parish Google Sheet. See the [journal guide](parish-journal-google-sheets.md). | At the next rebuild. |
-| Sunday times on the home page | The parish Google Calendar. See the [calendar guide](parish-calendar.md). | At the next rebuild. |
+| Services and events on the home page | The parish Google Calendar. See the [calendar guide](parish-calendar.md). | At the next rebuild. |
 | Everything else | Files in the website's GitHub repository, as described below. | A few minutes after you save. |
 
 ## Editing a file on GitHub
@@ -125,7 +125,7 @@ The file name becomes the title, with hyphens and underscores shown as spaces: `
 | Page or section | File | List to edit |
 | --- | --- | --- |
 | About: Church history | `src/pages/about.astro` | `TIMELINE` |
-| Our Faith: Creed and five mysteries | `src/components/faith/FiveMysteries.astro` | `CREED`, `MYSTERIES` |
+| Our Faith: Creed and five mysteries, with their pictures | `src/components/faith/FiveMysteries.astro` | `CREED` (shown in its own panel), `MYSTERIES` (the five slides) |
 | Services: each service and its description | `src/pages/services.astro` | `GROUPS` |
 | Services: first-visit questions | `src/pages/services.astro` | `EXPECT` |
 | Membership benefits and form | `src/components/give/MembershipSection.astro` | `BENEFITS`, `SERVE` |

@@ -31,6 +31,8 @@ The photographs of the deacons and of the three priests returned to the website 
 - `credits-before-archive.json` preserves the source and licence records of all 27 pictures credited at that time.
 - `gallery-before-archive.ts.txt` preserves the earlier Sacred Art descriptions.
 
+Six pictures in `art/mysteries/` (the Nicene Creed and the five mysteries) returned to the website on 11 December 2026, on Our Faith. The site uses lighter WebP copies in `public/images/parish/faith/`; these full-size files are their originals and stay untouched. The Creed picture also carries a Greek caption, which the published copy crops away.
+
 Seven Wikimedia pictures stayed in use, in `public/images/heritage/`. Their records, kept while the site credited its images, were moved here on 11 December 2026 as `credits-at-removal.json`, when the parish office said credits were not needed. The original Gondar ceiling photograph is here; an AI-enhanced crop of it is published as `decorative/gondar-ceiling.webp`.
 
 ## `starter-icons/`

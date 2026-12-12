@@ -20,7 +20,7 @@ export interface Builder {
 export const BUILDERS: Builder[] = [
   { name: 'Samson Tadesse', links: [{ label: 'LinkedIn', href: 'https://www.linkedin.com/in/samsontadesse' }] },
   { name: 'Kaleab Debela' },
-  { name: 'Freezer Kabede' },
+  { name: 'Frezer Berhanu', links: [{ label: 'LinkedIn', href: 'https://www.linkedin.com/in/frezer-berhanu-a01302223/' }] },
   { name: 'Darik Kebede', links: [{ label: 'LinkedIn', href: 'https://www.linkedin.com/in/darikkebede/' }] },
 ];
 

@@ -1,3 +1,23 @@
+---
+/**
+ * FaithCalendar: the Ethiopian month calendar. Days that have a service or event
+ * on the parish's Google Calendar carry a small diamond, and choosing one lists
+ * them beside the day's feasts and fasts. The events are read at build time.
+ */
+import { loadParishCalendar } from '../../lib/calendar/load';
+
+const calendar = await loadParishCalendar();
+
+// Each day becomes a list of [start, end, title]; the script reads it from the page.
+const agenda = calendar && {
+  from: calendar.agenda.from,
+  to: calendar.agenda.to,
+  days: Object.fromEntries(calendar.agenda.days.map((day) => [day.date, day.entries.map((entry) => [entry.start ?? '', entry.end ?? '', entry.title])])),
+};
+// "<" is escaped so that a title can never close the script tag.
+const agendaJson = agenda ? JSON.stringify(agenda).replace(/</g, '\\u003c') : '';
+---
+
 <div class="calendar-layout" data-faith-calendar>
   <div class="calendar-main">
     <div class="calendar-head">
@@ -16,6 +36,7 @@
       <div class="calendar-days" data-calendar-days></div>
     </div>
     <p class="calendar-swipe">Swipe sideways to see the full week →</p>
+    <p class="calendar-legend" data-calendar-legend hidden><span aria-hidden="true">◆</span><span data-legend-text>Parish service or event</span></p>
   </div>
   <aside class="calendar-aside">
     <div class="calendar-panel selected-panel">
@@ -23,6 +44,10 @@
       <h4 data-selected-title></h4>
       <p class="gregorian-date" data-selected-gregorian></p>
       <div class="selected-observance" data-selected-observance></div>
+      <div class="selected-parish" data-selected-parish hidden>
+        <p class="parish-kicker"><span aria-hidden="true">◆</span><span data-parish-label>Parish services & events</span></p>
+        <ul class="parish-list" data-parish-list></ul>
+      </div>
     </div>
     <div class="calendar-panel month-panel">
       <p class="panel-kicker"><span aria-hidden="true">✧</span><span data-month-label>This month</span></p>
@@ -30,6 +55,7 @@
     </div>
   </aside>
   <noscript>Enable JavaScript to view the monthly calendar.</noscript>
+  {agendaJson && <script type="application/json" data-parish-agenda set:html={agendaJson} />}
 </div>
 
 <style>
@@ -49,7 +75,7 @@
   .calendar-weekdays :global(span:last-child) { border-right: 0; }
   .calendar-days { grid-auto-rows: minmax(7.1rem, auto); }
   .calendar-days :global(.calendar-empty) { background: color-mix(in oklab, var(--color-malachite-700) 10%, var(--color-vellum-50)); }
-  .calendar-days :global(.calendar-day) { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; padding: .55rem .55rem .45rem; border: 1px solid transparent; background: transparent; color: var(--color-ink-800); text-align: left; cursor: pointer; }
+  .calendar-days :global(.calendar-day) { position: relative; display: flex; flex-direction: column; align-items: flex-start; min-width: 0; padding: .55rem .55rem .45rem; border: 1px solid transparent; background: transparent; color: var(--color-ink-800); text-align: left; cursor: pointer; }
   .calendar-days :global(.calendar-day:hover) { background: var(--color-gold-200); }
   .calendar-days :global(.calendar-day.is-selected) { border-color: var(--color-malachite-700); background: color-mix(in oklab, var(--color-malachite-400) 23%, var(--color-vellum-50)); }
   .calendar-days :global(.calendar-day.is-today .day-number) { color: var(--color-madder-800); text-decoration: underline; text-underline-offset: .18em; }
@@ -57,6 +83,10 @@
   .calendar-days :global(.day-gregorian) { margin-top: .2rem; color: var(--color-ink-600); font-family: var(--font-ui); font-size: .62rem; line-height: 1.4; }
   .calendar-days :global(.day-event) { display: -webkit-box; overflow: hidden; margin-top: auto; padding-top: .6rem; color: var(--color-malachite-800); font-family: var(--font-ui); font-size: .65rem; line-height: 1.3; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
   .calendar-days :global(.day-fast) { color: var(--color-madder-700); }
+  .calendar-days :global(.day-parish) { position: absolute; top: .6rem; right: .6rem; color: var(--color-gold-700); font-size: .7rem; line-height: 1; }
+  .calendar-legend { display: flex; align-items: center; gap: .5rem; padding: .6rem 1.2rem .9rem; border-top: 1px solid rgb(30 92 74 / 15%); color: var(--color-ink-600); font-family: var(--font-ui); font-size: .68rem; letter-spacing: .04em; }
+  .calendar-legend[hidden] { display: none; }
+  .calendar-legend > span:first-child { color: var(--color-gold-700); font-size: .7rem; }
   .calendar-aside { display: grid; gap: 1.25rem; }
   .calendar-panel { min-height: 8rem; padding: 1.3rem 1.4rem; border: 1px solid rgb(30 92 74 / 28%); background: var(--color-vellum-50); }
   .selected-panel { min-height: 12rem; background: color-mix(in oklab, var(--color-malachite-700) 8%, var(--color-vellum-50)); }
@@ -67,6 +97,15 @@
   .selected-observance { margin-top: 1.4rem; color: var(--color-ink-700); font-family: var(--font-ui); font-size: .78rem; line-height: 1.6; }
   .selected-observance :global(.selected-feast) { margin-bottom: .55rem; color: var(--color-malachite-800); font-weight: 600; }
   .selected-observance :global(.selected-fast) { color: var(--color-madder-700); }
+  .selected-parish { margin-top: 1.5rem; padding-top: 1.2rem; border-top: 1px solid rgb(138 98 26 / 32%); }
+  .selected-parish[hidden] { display: none; }
+  .parish-kicker { display: flex; align-items: center; gap: .55rem; color: var(--color-gold-700); font-family: var(--font-ui); font-size: .66rem; font-weight: 600; letter-spacing: .17em; text-transform: uppercase; }
+  .parish-kicker > span:first-child { font-size: .7rem; }
+  .parish-list { display: grid; gap: .85rem; margin: .9rem 0 0; padding: 0; list-style: none; }
+  .parish-list :global(.parish-item) { display: grid; gap: .1rem; font-family: var(--font-ui); font-size: .8rem; line-height: 1.5; }
+  .parish-list :global(.parish-time) { color: var(--color-madder-800); font-size: .72rem; font-weight: 600; letter-spacing: .03em; }
+  .parish-list :global(.parish-title) { color: var(--color-ink-900); font-weight: 600; overflow-wrap: anywhere; }
+  .parish-list :global(.parish-none) { color: var(--color-ink-700); font-weight: 400; }
   .month-panel :global(.month-feast) { padding-top: 1.3rem; color: var(--color-ink-900); font-family: var(--font-ui); font-size: .8rem; font-weight: 600; line-height: 1.4; }
   .month-panel :global(.month-feast-date) { display: block; margin-top: .25rem; color: var(--color-ink-600); font-size: .72rem; font-weight: 400; }
   .month-panel :global(.month-empty) { margin-top: 1.2rem; color: var(--color-ink-600); font-family: var(--font-ui); font-size: .76rem; }
@@ -75,9 +114,16 @@
 </style>
 
 <script>
+  import { timeSpan } from '../../lib/calendar/format';
   import { MONTHS, WEEKDAYS, fixedFeasts, movableFeasts, fromEthiopic, toEthiopic, isEthiopicLeap, fastStatus, toGeez, type EthDate, type Observance } from '../../lib/ethiopic';
 
   const root = document.querySelector<HTMLElement>('[data-faith-calendar]');
+
+  // The parish's services and events, by day ("2026-12-13"), as written into the page.
+  type AgendaEntry = [start: string, end: string, title: string];
+  const agendaText = root?.querySelector('[data-parish-agenda]')?.textContent;
+  const agenda: { from: string; to: string; days: Record<string, AgendaEntry[]> } | null = agendaText ? JSON.parse(agendaText) : null;
+  const isoDay = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
   const today = new Date();
   const todayEth = toEthiopic(today);
   let view = { year: todayEth.year, month: todayEth.month };
@@ -109,6 +155,8 @@
       '[data-selected-label]': am() ? 'የተመረጠ ቀን' : 'Selected day',
       '[data-month-label]': am() ? 'የወሩ በዓላት' : 'This month',
       '[data-calendar-today]': am() ? 'ዛሬ' : 'Today',
+      '[data-parish-label]': am() ? 'የደብሩ አገልግሎትና ዝግጅት' : 'Parish services & events',
+      '[data-legend-text]': am() ? 'የደብር አገልግሎት ወይም ዝግጅት' : 'Parish service or event',
     };
     for (const [selector, value] of Object.entries(labels)) { const node = el(selector); if (node) node.textContent = value; }
     const weekdays = el('[data-calendar-weekdays]');
@@ -119,6 +167,9 @@
         return span;
       }));
     }
+
+    const legend = el('[data-calendar-legend]');
+    if (legend) legend.hidden = !agenda;
 
     const feasts = observances();
     const byDay = new Map<number, Observance[]>();
@@ -146,10 +197,16 @@
         button.className = 'calendar-day';
         if (selected.year === view.year && selected.month === view.month && selected.day === day) button.classList.add('is-selected');
         if (dateKey(date) === dateKey(today)) button.classList.add('is-today');
-        button.setAttribute('aria-label', `${monthName(view.month)} ${dayNumber(day)}, ${am() ? toGeez(view.year) : view.year}; ${gregorian(date)}${event ? '; ' + feastName(event) : ''}`);
+        const parish = agenda?.days[isoDay(date)] ?? [];
+        const parishNote = parish.length ? '; ' + (am() ? `የደብር ዝግጅት ${toGeez(parish.length)}` : `${parish.length} parish ${parish.length === 1 ? 'event' : 'events'}`) : '';
+        button.setAttribute('aria-label', `${monthName(view.month)} ${dayNumber(day)}, ${am() ? toGeez(view.year) : view.year}; ${gregorian(date)}${event ? '; ' + feastName(event) : ''}${parishNote}`);
         const number = document.createElement('span'); number.className = 'day-number'; number.textContent = dayNumber(day);
         const gDate = document.createElement('span'); gDate.className = 'day-gregorian'; gDate.textContent = gregorian(date);
         button.append(number, gDate);
+        if (parish.length) {
+          const mark = document.createElement('span'); mark.className = 'day-parish'; mark.setAttribute('aria-hidden', 'true'); mark.textContent = '◆';
+          button.append(mark);
+        }
         if (event || fast) {
           const label = document.createElement('span');
           label.className = `day-event${event ? '' : ' day-fast'}`;
@@ -179,6 +236,28 @@
       if (fast.fasting) { const line = document.createElement('p'); line.className = 'selected-fast'; line.textContent = am() ? `ጾም · ${fast.geez}` : `Fast · ${fast.tr}`; fragments.push(line); }
       selectedBox.replaceChildren(...fragments);
     }
+    const parishBox = el('[data-selected-parish]');
+    const parishList = el('[data-parish-list]');
+    if (parishBox && parishList) {
+      const key = isoDay(selectedDate);
+      const entries = agenda?.days[key];
+      // Say "none listed" only for days the calendar was read for.
+      parishBox.hidden = !agenda || (!entries && (key < agenda.from || key > agenda.to));
+      const items = (entries ?? []).map(([start, end, title]) => {
+        const item = document.createElement('li'); item.className = 'parish-item';
+        const time = document.createElement('span'); time.className = 'parish-time'; time.textContent = timeSpan({ start, end });
+        const name = document.createElement('span'); name.className = 'parish-title'; name.textContent = title;
+        item.append(time, name);
+        return item;
+      });
+      if (!items.length) {
+        const none = document.createElement('li'); none.className = 'parish-item parish-none';
+        none.textContent = am() ? 'ለዚህ ቀን የተዘረዘረ የደብር አገልግሎት ወይም ዝግጅት የለም።' : 'No parish services or events are listed for this day.';
+        items.push(none);
+      }
+      parishList.replaceChildren(...items);
+    }
+
     const monthFeasts = el('[data-month-feasts]');
     if (monthFeasts) {
       const listed = feasts.filter((o) => o.kind === 'feast' || o.kind === 'patronal');

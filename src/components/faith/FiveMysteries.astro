@@ -1,9 +1,14 @@
 ---
 import MeskelCross from '../ornament/MeskelCross.astro';
+import { u } from '../../lib/url';
+
+/** The pictures are web copies of the originals kept in archive/images/art/mysteries/. */
+const PICTURES = '/images/parish/faith';
 
 const CREED = {
   geez: 'የሃይማኖት ጸሎት',
   title: 'The Nicene Creed',
+  image: { file: 'nicene-creed.webp', alt: 'Icon of the emperor and the bishops of the Council of Nicaea, who gave the Church the Creed', position: 'center 30%', width: 1000, height: 1000 },
   paragraphs: [
     'We believe in one God, God the Father, the Pantocrator, Creator of heaven and earth, and of all things seen and unseen.',
     'We believe in one Lord, Jesus Christ, the only-begotten Son of God, begotten of the Father before all ages. Light of Light, true God of true God; begotten, not created; of one essence with the Father; by whom all things were made.',
@@ -19,31 +24,37 @@ const MYSTERIES = [
   {
     geez: 'ምሥጢረ ሥላሴ',
     title: 'Mystery of the Holy Trinity',
+    image: { file: 'holy-trinity.webp', alt: 'Ethiopian Orthodox icon of the Holy Trinity, shown as three persons seated together', position: 'center', width: 1000, height: 1000 },
     paragraphs: ['At the heart of our faith is the mystery of the Holy Trinity: one God in three persons - Father, Son, and Holy Spirit who are co-eternal, co-equal and consubstantial. God is eternal, creator, and sustainer of all, existing beyond time and space. We believe in One divine essence in Three Persons, each with distinct roles but united in Their nature. The Holy Trinity works inseparably in all divine actions, revealing the profound mystery of our faith.'],
   },
   {
     geez: 'ምሥጢረ ሥጋዌ',
     title: 'Mystery of the Incarnation',
+    image: { file: 'incarnation.webp', alt: 'Ethiopian Orthodox icon depicting the Nativity of Christ', position: 'center', width: 1000, height: 1000 },
     paragraphs: ['The Lord Jesus Christ, the Son of God, was born from the Holy Virgin Mary while remaining fully divine to save humanity from sin and reconcile us with God. In His life, the Lord Jesus demonstrated divine power by performing miracles and healing, yet also experienced human vulnerabilities like hunger and suffering. His sinless life and sacrificial death on the cross defeated sin and death, opening the way for eternal life. His resurrection affirms the promise of victory over death, emphasizing that through Him, believers are called to share in divine life forever.'],
   },
   {
     geez: 'ምሥጢረ ጥምቀት',
     title: 'Mystery of Baptism',
+    image: { file: 'baptism.webp', alt: 'Ethiopian Orthodox icon of Christ being baptized in the Jordan River', position: 'center 18%', width: 900, height: 1200 },
     paragraphs: ['Baptism is the spiritual rebirth and initiation into the Christian life and is necessary for one’s salvation. Baptism unites us with Christ’s death and resurrection, giving us new life in Him and making us members of His Church. Baptism is a one-time, permanent sacrament that signifies our entrance into the community of believers and our participation in Christ’s saving work.'],
   },
   {
     geez: 'ምሥጢረ ቁርባን',
     title: 'Mystery of Holy Communion',
+    image: { file: 'holy-communion.webp', alt: 'Ethiopian Orthodox icon depicting Christ and the apostles at the Last Supper', position: 'center', width: 1000, height: 1000 },
     paragraphs: ['Holy Communion, or the Eucharist, is the most sacred sacrament, where believers receive the true Body and Blood of Jesus Christ in the form of bread and wine. Instituted by the Lord Jesus Christ at the Last Supper, this sacrament unites us with Christ and with each other, offering spiritual nourishment and eternal life. The Church teaches that through the Holy Spirit, the Priesthood, and the Prayer of the Liturgy, the bread and wine become the actual flesh and blood of Christ, not merely symbols. Participating worthily in this mystery brings forgiveness, spiritual growth, and unity with Christ and His Church.'],
   },
   {
     geez: 'ምሥጢረ ትንሣኤ ሙታን',
     title: 'Mystery of the Resurrection of the Dead',
+    image: { file: 'resurrection.webp', alt: 'Ethiopian Orthodox icon showing Christ, the righteous, and the final judgment', position: 'center', width: 1000, height: 1000 },
     paragraphs: ['Our faith teaches that all people will be resurrected at Christ’s second coming, with spirit, soul and body reunited. Those who have lived righteously will inherit eternal life in the Kingdom of Heaven, forever enjoying everlasting joy and peace with God. Those who reject God’s grace face eternal separation from Him in Gehenna (Hell). The doctrine of the resurrection affirms the sacredness of our bodies, and the final judgment will determine our eternal destiny based on how we lived. This hope encourages us to live faithfully and in repentance.'],
   },
 ];
 
-const SLIDES = [CREED, ...MYSTERIES];
+const SLIDES = MYSTERIES;
+const picture = (slide: typeof CREED) => ({ ...slide.image, src: u(`${PICTURES}/${slide.image.file}`) });
 ---
 
 <section id="five-mysteries" class="mysteries" aria-labelledby="mysteries-title">
@@ -55,31 +66,44 @@ const SLIDES = [CREED, ...MYSTERIES];
       <p class="intro-text">The Nicene Creed and the mysteries it confesses are at the heart of our shared faith. Read the Creed, then move through five teachings that reveal the life of the Church.</p>
     </div>
 
+    <div class="creed" data-reveal style="--reveal-delay:80ms">
+      <article class="mystery-leaf" aria-labelledby="creed-title">
+        <div class="leaf-content">
+          <p class="leaf-count">The Creed</p>
+          <p class="leaf-geez geez">{CREED.geez}</p>
+          <h4 id="creed-title">{CREED.title}</h4>
+          <div class="leaf-rule" aria-hidden="true"></div>
+          {CREED.paragraphs.map((paragraph) => <p class="leaf-body">{paragraph}</p>)}
+        </div>
+        <div class="leaf-image">
+          <figure class="leaf-figure">
+            <img src={picture(CREED).src} alt={CREED.image.alt} width={CREED.image.width} height={CREED.image.height} style={`object-position:${CREED.image.position}`} loading="lazy" decoding="async" />
+          </figure>
+        </div>
+      </article>
+    </div>
+
     <div class="reader-heading" data-reveal>
       <div><p class="reader-rubric">A closer reading</p><h3>One confession, five mysteries</h3></div>
-      <p>Move through the Creed and mysteries with the arrows or numbered buttons.</p>
+      <p>Move through the five mysteries with the arrows or numbered buttons.</p>
     </div>
 
     <div class="reader" data-reveal style="--reveal-delay:120ms">
       <button class="reader-arrow arrow-prev" type="button" data-mystery-prev aria-label="Previous slide" disabled>←</button>
-      <div class="reader-track" data-mystery-track aria-label="The Nicene Creed and five mysteries of faith" tabindex="0">
+      <div class="reader-track" data-mystery-track aria-label="The five mysteries of faith" tabindex="0">
         {SLIDES.map((m, i) => (
           <article class="mystery-leaf">
             <div class="leaf-content">
-              {i === 0 ? (
-                <p class="leaf-count">The Creed</p>
-              ) : (
-                <p class="leaf-count">{String(i).padStart(2, '0')} <span></span> 05</p>
-              )}
+              <p class="leaf-count">{String(i + 1).padStart(2, '0')} <span></span> {String(SLIDES.length).padStart(2, '0')}</p>
               <p class="leaf-geez geez">{m.geez}</p>
               <h4>{m.title}</h4>
               <div class="leaf-rule" aria-hidden="true"></div>
               {m.paragraphs.map((paragraph) => <p class="leaf-body">{paragraph}</p>)}
             </div>
-            <div class="leaf-image" aria-hidden="true">
-              <span class="leaf-image-emblem"><MeskelCross size={112} stroke="var(--color-gold-300)" accent="var(--color-madder-500)" /></span>
-              <span class="leaf-image-geez geez">{m.geez}</span>
-              <span class="leaf-image-index">{String(i + 1).padStart(2, '0')} / 06</span>
+            <div class="leaf-image">
+              <figure class="leaf-figure">
+                <img src={picture(m).src} alt={m.image.alt} width={m.image.width} height={m.image.height} style={`object-position:${m.image.position}`} loading="lazy" decoding="async" />
+              </figure>
             </div>
           </article>
         ))}
@@ -92,7 +116,7 @@ const SLIDES = [CREED, ...MYSTERIES];
       <div class="reader-dots" role="group" aria-label="Choose a slide">
         {SLIDES.map((m, i) => (
           <button type="button" class:list={['reader-dot', i === 0 && 'is-active']} data-mystery-dot={i} aria-label={m.title} aria-current={i === 0 ? 'step' : undefined}>
-            <span>{i === 0 ? '✝' : String(i).padStart(2, '0')}</span>
+            <span>{String(i + 1).padStart(2, '0')}</span>
           </button>
         ))}
       </div>
@@ -114,9 +138,12 @@ const SLIDES = [CREED, ...MYSTERIES];
   .reader-heading h3 { margin-top: .4rem; color: var(--color-ink-900); font-size: clamp(1.7rem, 3vw, 2.5rem); }
   .reader-heading > p { max-width: 18rem; color: var(--color-ink-600); font-size: .9rem; line-height: 1.5; text-align: right; }
   .reader { position: relative; margin-top: 1.2rem; }
-  .reader-track { display: flex; align-items: flex-start; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; border: 1px solid var(--rule-gold); background: var(--color-vellum-50); box-shadow: 0 22px 48px rgb(41 30 20 / 8%); transition: height 260ms ease; }
+  .creed { margin-top: 2.6rem; border: 1px solid var(--rule-gold); background: var(--color-vellum-50); box-shadow: 0 22px 48px rgb(41 30 20 / 8%); }
+  /* Every slide stretches to the tallest one, so the reader keeps one height and nothing moves when the slide changes. */
+  .reader-track { display: flex; align-items: stretch; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; border: 1px solid var(--rule-gold); background: var(--color-vellum-50); box-shadow: 0 22px 48px rgb(41 30 20 / 8%); }
   .reader-track::-webkit-scrollbar { display: none; }
-  .mystery-leaf { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); align-self: flex-start; flex: 0 0 100%; min-width: 0; min-height: 28rem; scroll-snap-align: start; color: var(--color-ink-800); background: var(--color-vellum-50); }
+  .mystery-leaf { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); min-width: 0; min-height: 28rem; color: var(--color-ink-800); background: var(--color-vellum-50); }
+  .reader-track > .mystery-leaf { flex: 0 0 100%; scroll-snap-align: start; }
   .leaf-content { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; min-width: 0; padding: clamp(2.5rem, 5vw, 5rem); }
   .leaf-count { display: flex; align-items: center; gap: .7rem; color: var(--color-gold-800); font-family: var(--font-ui); font-size: .72rem; font-weight: 600; letter-spacing: .14em; }
   .leaf-count span { width: 3rem; height: 1px; background: currentColor; }
@@ -124,12 +151,10 @@ const SLIDES = [CREED, ...MYSTERIES];
   .leaf-content h4 { max-width: 22ch; margin-top: .4rem; font-family: var(--font-display); font-size: clamp(1.9rem, 3.2vw, 3rem); line-height: 1.12; }
   .leaf-rule { width: 6rem; height: 1px; margin-top: 1.35rem; background: var(--color-gold-700); }
   .leaf-body { max-width: 37rem; margin-top: .9rem; color: var(--color-ink-700); font-size: 1rem; line-height: 1.65; white-space: pre-line; }
-  .leaf-image { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.5rem; min-width: 0; min-height: 28rem; overflow: hidden; background: radial-gradient(circle at 50% 42%, rgb(192 145 46 / 20%), transparent 57%), var(--color-ink-950); color: var(--color-gold-200); text-align: center; }
-  .leaf-image::before { position: absolute; inset: 1.2rem; border: 1px solid rgb(227 190 99 / 32%); content: ''; pointer-events: none; }
-  .leaf-image::after { position: absolute; inset: 2rem; border: 1px solid rgb(227 190 99 / 13%); content: ''; pointer-events: none; }
-  .leaf-image-emblem, .leaf-image-geez, .leaf-image-index { position: relative; z-index: 1; }
-  .leaf-image-geez { max-width: 20rem; padding-inline: 1.5rem; font-size: clamp(1.1rem, 2vw, 1.45rem); line-height: 1.5; }
-  .leaf-image-index { font: 600 .65rem/1.3 var(--font-ui); letter-spacing: .22em; color: var(--color-gold-300); }
+  .leaf-image { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; padding: 2.6rem 2.2rem; overflow: hidden; background: radial-gradient(circle at 50% 42%, rgb(192 145 46 / 22%), transparent 60%), var(--color-ink-950); }
+  .leaf-image::before { position: absolute; inset: .9rem; border: 1px solid rgb(227 190 99 / 30%); content: ''; pointer-events: none; }
+  .leaf-figure { position: relative; z-index: 1; width: 100%; max-width: 26rem; margin: 0; }
+  .leaf-figure img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border: 1px solid rgb(227 190 99 / 55%); background: var(--color-ink-900); box-shadow: 0 16px 36px rgb(0 0 0 / 42%); }
   .reader-arrow { position: absolute; z-index: 3; top: 50%; display: grid; width: 3.4rem; height: 3.4rem; place-items: center; border: 1px solid var(--color-gold-600); border-radius: 50%; background: var(--color-madder-900); color: #fffaf0; box-shadow: 0 7px 24px rgb(41 30 20 / 20%); font-size: 1.3rem; transform: translateY(-50%); cursor: pointer; transition: background 180ms ease, transform 180ms ease; }
   .reader-arrow:not(:disabled):hover { background: var(--color-madder-700); transform: translateY(-50%) scale(1.06); }
   .reader-arrow:disabled { opacity: .45; cursor: default; }
@@ -140,7 +165,7 @@ const SLIDES = [CREED, ...MYSTERIES];
   .reader-dots { display: flex; gap: .45rem; }
   .reader-dot { width: 2.7rem; height: 2.7rem; border: 1px solid var(--rule-gold); color: var(--color-ink-700); font-family: var(--font-ui); font-size: .68rem; cursor: pointer; transition: background 180ms ease, color 180ms ease; }
   .reader-dot:hover, .reader-dot.is-active { border-color: var(--color-madder-800); background: var(--color-madder-800); color: white; }
-  @media (max-width: 800px) { .mystery-leaf { grid-template-columns: 1fr; } .leaf-image { min-height: 18rem; max-height: 23rem; grid-row: 1; } .leaf-content { min-height: 26rem; padding: 2.5rem 3.3rem; } }
+  @media (max-width: 800px) { .mystery-leaf { grid-template-columns: 1fr; min-height: 0; } .leaf-image { grid-row: 1; padding: 1.7rem 1.4rem; } .leaf-figure { max-width: 19rem; } .leaf-content { padding: 2.5rem 3.3rem; } .reader-arrow { top: 11rem; } }
   @media (max-width: 700px) { .mysteries-shell { padding: 3.25rem 1.25rem 3rem; } .reader-heading { display: block; margin-top: 2.5rem; } .reader-heading > p { margin-top: .65rem; text-align: left; } .leaf-content { padding: 2.5rem 2.3rem; } .reader-arrow { width: 2.8rem; height: 2.8rem; } .arrow-prev { left: -.8rem; } .arrow-next { right: -.8rem; } .reader-footer { flex-direction: column; align-items: flex-start; gap: 1rem; } }
   @media (prefers-reduced-motion: reduce) { .reader-arrow, .reader-dot { transition: none; } }
 </style>
@@ -153,15 +178,10 @@ const SLIDES = [CREED, ...MYSTERIES];
   const dots = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-mystery-dot]'));
   let active = 0;
 
-  function syncTrackHeight() {
-    if (track && slides[active]) track.style.height = `${slides[active].offsetHeight}px`;
-  }
-
   function update(index: number) {
     active = Math.max(0, Math.min(slides.length - 1, index));
     if (prev) prev.disabled = active === 0;
     if (next) next.disabled = active === slides.length - 1;
-    requestAnimationFrame(syncTrackHeight);
     dots.forEach((dot, i) => {
       dot.classList.toggle('is-active', i === active);
       if (i === active) dot.setAttribute('aria-current', 'step');
@@ -187,10 +207,5 @@ const SLIDES = [CREED, ...MYSTERIES];
     if (event.key === 'ArrowRight') { event.preventDefault(); go(active + 1); }
     if (event.key === 'ArrowLeft') { event.preventDefault(); go(active - 1); }
   });
-  window.addEventListener('resize', syncTrackHeight, { passive: true });
-  if (slides.length && 'ResizeObserver' in window) {
-    const slideObserver = new ResizeObserver(syncTrackHeight);
-    slides.forEach((slide) => slideObserver.observe(slide));
-  }
   requestAnimationFrame(() => update(0));
 </script>

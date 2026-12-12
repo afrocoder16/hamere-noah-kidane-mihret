@@ -24,7 +24,7 @@ The notes that said the Visit page's times and email were awaiting confirmation,
 | ✔ | Question | Options |
 | --- | --- | --- |
 | ☐ | Online giving | Keep the preview, remove the page, or connect a payment processor. The Give page still says that nothing is charged, because that is true. |
-| ☐ | The Sunday times on the home page | [Connect the parish’s Google Calendar](parish-calendar.md#connect-the-calendar-once). |
+| ☐ | The services and events on the home page | [Connect the parish’s Google Calendar](parish-calendar.md#connect-the-calendar-once). |
 | ☐ | The membership application and the service request form, which send nothing | Connect them to Google Forms (the parish’s choice). The parish needs to create the forms: see the [content guide](content-guide.md#membership-form). |
 | ☐ | A domain name | Stay on the GitHub address, or [move to a domain](deployment.md#moving-to-a-domain-name). |
 

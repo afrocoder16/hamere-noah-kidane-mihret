@@ -7,7 +7,7 @@ import Harag from '../components/ornament/Harag.astro';
 import ArchFrame from '../components/ornament/ArchFrame.astro';
 import Divider from '../components/ornament/Divider.astro';
 import CrossDivider from '../components/ornament/CrossDivider.astro';
-import SundayProgram from '../components/home/SundayProgram.astro';
+import ParishEvents from '../components/home/ParishEvents.astro';
 import { PARISH, NAME_MEANING, SERVICES } from '../data/parish';
 import { toGeez } from '../lib/ethiopic';
 import { u } from '../lib/url';
@@ -251,18 +251,19 @@ const posts = await loadParishJournal();
     <div class="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-madder-500/80 to-transparent" aria-hidden="true"></div>
   </div>
 
-  <!-- ══════════════════════════ SUNDAY MORNING ══════════════════════════ -->
-  <section id="sunday-order" class="relative overflow-hidden border-b border-[var(--rule)] bg-vellum-100/70">
+  <!-- ══════════════════════════ SERVICES & EVENTS ══════════════════════════ -->
+  <section id="sunday-order" class="relative overflow-clip border-b border-[var(--rule)] bg-vellum-100/70">
     <div class="absolute inset-x-0 top-0 opacity-40"><Harag variant="vine" height={24} /></div>
 
     <div class="mx-auto max-w-[1240px] px-5 py-24 lg:px-8 lg:py-28">
       <div class="grid gap-14 lg:grid-cols-[.9fr_1.1fr] lg:gap-20">
-        <div data-reveal>
-          <p class="rubric">Sunday morning · እሑድ ጠዋት</p>
-          <h2 class="mt-4 text-[clamp(1.75rem,3.6vw,2.5rem)]">What happens, in order</h2>
+        <div class="lg:sticky lg:top-28 lg:self-start" data-reveal>
+          <p class="rubric">Services & events · አገልግሎትና ዝግጅት</p>
+          <h2 class="mt-4 text-[clamp(1.75rem,3.6vw,2.5rem)]">What is on, and when</h2>
           <p class="mt-6 text-[1.05rem] leading-relaxed text-ink-600">
-            A Sunday here begins in the night and ends with the sermon. These are the times, so
-            you know when to arrive if you cannot stay for all of it.
+            A Sunday here begins in the night and ends with the sermon. These are the times of
+            every service and event on the parish calendar, so you know when to arrive if you
+            cannot stay for all of it.
           </p>
           <a href={u('/visit')}
              class="group mt-7 inline-flex items-center gap-3 font-ui text-[.74rem] tracking-[.14em] text-madder-800 uppercase">
@@ -281,7 +282,7 @@ const posts = await loadParishJournal();
         </div>
 
         <div class="min-w-0 self-start">
-          <SundayProgram />
+          <ParishEvents />
         </div>
       </div>
     </div>
