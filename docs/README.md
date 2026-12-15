@@ -16,6 +16,7 @@
 
 | Guide | Covers |
 | --- | --- |
+| [Technical reference](TECHNICAL.md) | Where everything is, settings, security notes and known issues |
 | [Development](development.md) | Setup, commands, tests, conventions, troubleshooting |
 | [Architecture](architecture.md) | How the code is organised and how data flows |
 | [Deployment](deployment.md) | The publishing workflow, settings, rollback, domain names |
