@@ -8,6 +8,7 @@ This is the technical reference in Midvora's two-file format. It points to the g
 
 ## Changelog
 
+- **2026-12-15** — Added the open tasks for Samson (section 9).
 - **2026-12-15** — Created. Checked the repository, its GitHub settings, the live site and the build, and recorded what was found in the known-issues table. No website code was changed.
 
 ## 1. What this is
@@ -80,6 +81,20 @@ Checked 2026-12-15:
 | K6 | Content | Four pictures were enhanced with AI and no page says so ([assets.md](assets.md#ai-enhanced-images)) | Open. Decision for Samson and the parish |
 | K7 | Info | `.claude/` and `.vscode/settings.json` sit untracked in the laptop folder. Do not commit them | Open |
 
-## 9. Resolved
+## 9. Open tasks for Samson
+
+Do these the next time you work on the church site. None is urgent.
+
+1. **Update Astro** (known issue K3).
+   1. Upgrade Node.js to 22.23.4 or newer on every machine that builds the site. The laptop's default is 22.22.3; Node 24.15.0 is also installed there. The workflow already uses the newest Node 22. The home lab's Node version is unconfirmed, needs verification.
+   2. Run `npm install astro@latest`, then change `engines.node` in `package.json` to match, and keep Astro pinned to the exact version as it is now.
+   3. Run `npm run check && npm test && npm run build`, then push to `main`.
+   - Tried on 2026-12-15 with Astro 7.5.1 on Node 24.15.0 and then undone: the type check, tests and build all passed. The four audit warnings stayed, so this will not clear them.
+2. **Decide about the photo credits** (K1). Either restore them or leave them off. The records are in `archive/images/credits-at-removal.json`.
+3. **Back up the originals** in `archive/` outside the repository, then decide what to delete (K2, and the [launch checklist](launch-checklist.md#before-publishing)).
+4. **Switch on Dependabot alerts** in the repository's GitHub settings (K4). It needs your login.
+5. **Confirm the facts** in the [launch checklist](launch-checklist.md) with the parish office (K5).
+
+## 10. Resolved
 
 None recorded yet.
