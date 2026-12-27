@@ -12,8 +12,10 @@ interface Props {
   position?: string;
   /** what closes the header: the vine strip (default), a single cross, or nothing */
   closing?: 'vine' | 'cross' | 'none';
+  /** show the English title only in English (for pages whose Ge'ez title already says the same in Amharic) */
+  titleEnglishOnly?: boolean;
 }
-const { eyebrow, geez, title, lede, image, imageAlt = '', position = 'center', closing = 'vine' } = Astro.props;
+const { eyebrow, geez, title, lede, image, imageAlt = '', position = 'center', closing = 'vine', titleEnglishOnly = false } = Astro.props;
 ---
 
 <header class="relative overflow-hidden bg-ink-950 text-vellum-200">
@@ -29,16 +31,19 @@ const { eyebrow, geez, title, lede, image, imageAlt = '', position = 'center', c
 
   <div class="relative mx-auto max-w-3xl px-6 pt-32 pb-20 text-center sm:pt-40 sm:pb-24">
     <div class="flex justify-center" data-reveal>
-      <MeskelCross size={54} stroke="var(--color-gold-400)" accent="var(--color-madder-500)" />
+      <slot name="emblem">
+        <MeskelCross size={54} stroke="var(--color-gold-400)" accent="var(--color-madder-500)" />
+      </slot>
     </div>
     <p class="rubric mt-6 !text-gold-400/85" data-reveal style="--reveal-delay:100ms">{eyebrow}</p>
     <h1 class="geez mt-4 text-[clamp(1.7rem,5.5vw,3rem)] leading-tight gilt" data-reveal style="--reveal-delay:180ms">
       {geez}
     </h1>
-    <p class="mt-3 font-display text-[clamp(1.3rem,3.4vw,2.1rem)] leading-tight text-vellum-100"
-       data-reveal style="--reveal-delay:260ms">
+    <p class:list={['mt-3 font-display text-[clamp(1.3rem,3.4vw,2.1rem)] leading-tight text-vellum-100', titleEnglishOnly && 'ph-en']}
+       data-reveal style="--reveal-delay:260ms" translate={titleEnglishOnly ? 'no' : undefined}>
       {title}
     </p>
+    <slot name="verse" />
     {lede && (
       <p class="mx-auto mt-6 max-w-xl text-[1.05rem] leading-relaxed text-vellum-200/70"
          data-reveal style="--reveal-delay:340ms">{lede}</p>
@@ -58,3 +63,7 @@ const { eyebrow, geez, title, lede, image, imageAlt = '', position = 'center', c
     )}
   </div>
 </header>
+
+<style>
+  :global(html[lang='am']) .ph-en { display: none; }
+</style>

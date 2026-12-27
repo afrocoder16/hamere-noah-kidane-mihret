@@ -13,7 +13,7 @@ const TIMELINE = [
     body:
       'The Acts of the Apostles records Philip meeting an Ethiopian court official who ' +
       'was reading Isaiah. Philip proclaimed Christ to him and baptised him on the road ' +
-      'from Jerusalem to Gaza—an early biblical witness cherished by Ethiopian Christians.',
+      'from Jerusalem to Gaza, an early biblical witness cherished by Ethiopian Christians.',
   },
   {
     when: '4th c.',
@@ -50,7 +50,8 @@ const TIMELINE = [
   },
   {
     when: '1959',
-    geez: 'ራስ ገዝ',
+    geez: 'ራስ ገዝነት',
+    sameInAmharic: true, // the title reads the same in Amharic, so the small label is hidden there
     head: 'Autocephaly',
     body:
       'The installation of Abuna Basilios as the first Patriarch of Ethiopia completed ' +
@@ -58,7 +59,7 @@ const TIMELINE = [
   },
   {
     when: 'Today',
-    geez: 'ሲዩክስ ፎልስ',
+    geez: 'ሱ ፎልስ',
     head: 'The faith lived in Sioux Falls',
     body:
       `Hamere Noah Kidane Mihret now gathers at ${PARISH.address.street}. Here the parish ` +
@@ -72,14 +73,33 @@ const TIMELINE = [
   description="About Hamere Noah Kidane Mihret Ethiopian Orthodox Tewahedo Church in Sioux Falls, its parish life, clergy, and faith."
 >
   <PageHeader
-    eyebrow="About us · ስለ እኛ"
-    geez="ስለ ቤተ ክርስቲያናችን"
-    title="Ancient faith, a living parish"
-    lede="An Ethiopian Orthodox Tewahedo parish serving the faithful in Sioux Falls, South Dakota."
+    eyebrow="About our parish"
+    geez="ሐመረ ኖኅ ኪዳነ ምሕረት"
+    title="Hamere Noh Kidane Meheret"
+    titleEnglishOnly
+    lede="Our spiritual home, where we stand firm in the Tewahedo faith, gather in prayer, and become one in the love of Christ."
     image={u('/images/heritage/bete-giyorgis.jpg')}
     imageAlt=""
     closing="cross"
-  />
+  >
+    <!-- the gold cross stands above the name, with a soft glow behind it -->
+    <div slot="emblem" class="hero-cross">
+      <img src={u('/images/parish/decorative/processional-cross.webp')} alt="" width="180" height="360" fetchpriority="high" />
+    </div>
+
+    <!-- the verse for the house of prayer, in the language of the page -->
+    <figure slot="verse" class="hero-verse" data-reveal style="--reveal-delay:300ms">
+      <div class="verse-rule" aria-hidden="true"><span></span><i></i><span></span></div>
+      <blockquote>
+        <p class="en-only verse-text" lang="en" translate="no">“My house shall be called a house of prayer.”</p>
+        <p class="am-only verse-text geez" lang="am" translate="no">«ቤቴ የጸሎት ቤት ትባላለች።»</p>
+      </blockquote>
+      <figcaption class="verse-ref">
+        <span class="en-only" lang="en" translate="no">Matthew 21:13</span>
+        <span class="am-only geez" lang="am" translate="no">የማቴዎስ ወንጌል 21፥13</span>
+      </figcaption>
+    </figure>
+  </PageHeader>
 
   <!-- ══════════ opening ══════════ -->
   <section id="parish" class="mx-auto max-w-[1240px] px-5 py-20 lg:px-8 lg:py-28">
@@ -140,24 +160,38 @@ const TIMELINE = [
     <div class="relative mx-auto max-w-[1240px] px-5 py-24 lg:px-8 lg:py-32">
       <header class="grid gap-8 lg:grid-cols-[.78fr_1.22fr] lg:gap-20" data-reveal>
         <div>
-          <p class="rubric">Our spiritual fathers · መንፈሳዊ አባቶቻችን</p>
-          <h2 class="mt-4 text-[clamp(2rem,4.6vw,3.35rem)]">A ministry entrusted to service</h2>
+          <p class="rubric">Our spiritual fathers</p>
+          <h2 class="mt-4 text-[clamp(2rem,4.6vw,3.35rem)]">A Sacred Calling to Serve</h2>
         </div>
         <div class="grid gap-5 text-[1.05rem] leading-[1.78] text-ink-700 sm:grid-cols-2">
           <p>
-            In the Ethiopian Orthodox Tewahedo Church, ordained authority is understood as
-            <em>diakonia</em>—service. Priests are entrusted with the sacramental life of the
-            parish and with teaching and preaching the faith received by the Church.
+            In the Ethiopian Orthodox Tewahedo Church, the priesthood is a sacred gift from God and a profound
+            responsibility. Our spiritual fathers shepherd the faithful with love, proclaiming the Holy Gospel,
+            administering the Holy Mysteries, and guiding the faithful through prayer, spiritual counsel, and blessings.
           </p>
           <p>
-            Deacons assist the bishop and priests in worship, proclaim the Scriptures, and
-            help preserve good order. Clergy and faithful serve together as one body, sharing
-            responsibility for the prayer, unity, and care of the parish.
+            Our deacons assist the priests during the Divine Liturgy and other sacred services, read the Holy
+            Scriptures, and call the faithful to prayer. United in the love of Christ, priests, deacons, and
+            parishioners serve together for the glory of God and the growth of His Church.
           </p>
         </div>
       </header>
 
-      <div class="mx-auto mt-20 max-w-[36rem] lg:mt-24" data-reveal>
+      <!-- the verse that stands over the clergy, with the cross above it -->
+      <figure class="clergy-verse mx-auto mt-16 max-w-2xl text-center lg:mt-20" data-reveal>
+        <img src={u('/images/parish/decorative/processional-cross.webp')} alt="" width="180" height="360"
+             class="mx-auto h-[76px] w-auto" loading="lazy" />
+        <blockquote class="mt-5">
+          <p class="en-only font-serif text-[clamp(1.3rem,2.6vw,1.75rem)] leading-snug text-madder-900 italic" lang="en" translate="no">“Feed the flock of God which is among you.”</p>
+          <p class="am-only geez text-[clamp(1.3rem,2.6vw,1.75rem)] leading-snug text-madder-900" lang="am" translate="no">«በእናንተ ዘንድ ያለውን የእግዚአብሔርን መንጋ ጠብቁ።»</p>
+        </blockquote>
+        <figcaption class="mt-3 font-ui text-[.7rem] tracking-[.18em] text-gold-800 uppercase">
+          <span class="en-only" lang="en" translate="no">1 Peter 5:2</span>
+          <span class="am-only geez" lang="am" translate="no">1ኛ ጴጥሮስ 5፥2</span>
+        </figcaption>
+      </figure>
+
+      <div class="mx-auto mt-16 max-w-[36rem] lg:mt-20" data-reveal>
         <figure class="group border border-gold-700/35 bg-vellum-50 p-2.5 shadow-lifted sm:p-3">
           <div class="overflow-hidden bg-ink-950">
             <img
@@ -212,15 +246,6 @@ const TIMELINE = [
         ))}
       </div>
 
-      <blockquote class="mx-auto mt-20 grid max-w-4xl items-center gap-5 border-y border-gold-700/35 py-7 text-center sm:grid-cols-[1fr_auto_1fr] sm:text-left" data-reveal>
-        <p class="font-display text-[clamp(1.2rem,2.4vw,1.55rem)] leading-snug text-madder-900">
-          “Shepherd the flock of God which is among you.”
-        </p>
-        <span class="hidden h-10 w-px bg-gold-700/35 sm:block" aria-hidden="true"></span>
-        <cite class="font-ui text-[.66rem] tracking-[.18em] text-gold-800 not-italic uppercase sm:text-right">
-          1 Peter 5:2 · ፩ ጴጥሮስ ፭፥፪
-        </cite>
-      </blockquote>
     </div>
   </section>
 
@@ -235,19 +260,19 @@ const TIMELINE = [
       </p>
     </div>
 
-    <ol class="relative mx-auto max-w-3xl">
+    <ol class="tl relative mx-auto max-w-3xl">
       <!-- the rule the whole story hangs from -->
-      <div class="absolute top-2 bottom-2 left-[calc(6rem+1px)] hidden w-px bg-[var(--rule-gold)] sm:block"></div>
+      <div class="absolute top-2 bottom-2 left-[calc(var(--when-col)+1px)] hidden w-px bg-[var(--rule-gold)] sm:block"></div>
 
       {TIMELINE.map((t, i) => (
-        <li class="relative grid gap-x-8 gap-y-2 pb-11 last:pb-0 sm:grid-cols-[6rem_1fr]"
+        <li class="relative grid gap-x-8 gap-y-2 pb-11 last:pb-0 sm:grid-cols-[var(--when-col)_1fr]"
             data-reveal style={`--reveal-delay:${i * 70}ms`}>
           <div class="sm:text-right">
-            <span class="font-display text-[1.05rem] whitespace-nowrap text-madder-800">{t.when}</span>
+            <span class="tl-when font-display text-[1.05rem] whitespace-nowrap text-madder-800">{t.when}</span>
           </div>
           <div class="relative sm:pl-8">
             <span class="absolute top-2 -left-[5px] hidden h-[9px] w-[9px] rotate-45 border border-gold-700 bg-vellum sm:block"></span>
-            <p class="geez text-[1.05rem] leading-tight text-gold-700">{t.geez}</p>
+            <p class:list={['geez text-[1.05rem] leading-tight text-gold-700', t.sameInAmharic && 'tl-dup']}>{t.geez}</p>
             <h3 class="mt-1 font-display text-[1.2rem] text-madder-900">{t.head}</h3>
             <p class="mt-2 text-[1rem] leading-relaxed text-ink-700">{t.body}</p>
           </div>
@@ -270,23 +295,22 @@ const TIMELINE = [
     </div>
 
     <div class="relative mx-auto max-w-[1240px] px-5 py-24 lg:px-8 lg:py-32">
-      <div class="grid items-end gap-10 lg:grid-cols-[.86fr_1.14fr] lg:gap-20">
+      <div class="grid items-center gap-10 lg:grid-cols-[.86fr_1.14fr] lg:gap-20">
         <header data-reveal>
-          <p class="rubric">The word itself · ተዋሕዶ</p>
-          <h2 class="geez mt-5 text-[clamp(3.4rem,8vw,6.7rem)] leading-[.9] text-madder-900">
+          <h2 class="geez text-[clamp(3.4rem,8vw,6.7rem)] leading-[.9] text-madder-900">
             ተዋሕዶ
           </h2>
-          <p class="mt-5 font-display text-[clamp(1.35rem,2.6vw,1.85rem)] tracking-wide text-ink-800">
-            Tewahedo — “made one”
-          </p>
+          <p class="en-only mt-5 font-display text-[clamp(1.35rem,2.6vw,1.85rem)] tracking-wide text-ink-800" translate="no">Tewahedo</p>
         </header>
 
         <div class="relative border-l-2 border-madder-800 pl-6 sm:pl-9" data-reveal style="--reveal-delay:120ms">
+          <p class="text-[clamp(1.1rem,1.6vw,1.28rem)] leading-[1.75] text-ink-800">The great mystery of the union of divinity and humanity in Christ, without change, confusion, or separation.</p>
+          <p class="mt-5 text-[1.05rem] leading-[1.8] text-ink-600">Our holy faith, received from the Holy Apostles, inherited from our Fathers, and faithfully passed down from generation to generation.</p>
           <a
             href={u('/faith')}
-            class="group inline-flex items-center gap-3 font-ui text-[.76rem] tracking-[.14em] text-madder-800 uppercase"
+            class="group mt-8 inline-flex items-center gap-3 font-ui text-[.76rem] tracking-[.14em] text-madder-800 uppercase"
           >
-            What we believe
+            Discover our faith
             <span class="inline-block transition-transform duration-300 group-hover:translate-x-1.5">→</span>
           </a>
         </div>
@@ -364,4 +388,34 @@ const TIMELINE = [
 
 <style is:global>
   html[lang='am'] .clergy-translation { display: none; }
+</style>
+
+<style>
+  /* Words that belong to one language only. The Amharic is in the page itself, not in the dictionary. */
+  .am-only { display: none; }
+  :global(html[lang='am']) .am-only { display: revert; }
+  :global(html[lang='am']) .en-only { display: none; }
+
+  /* The hero: a gold cross above the name, and the verse under it. */
+  .hero-cross { position: relative; width: clamp(66px, 9vw, 92px); }
+  .hero-cross::before {
+    content: ''; position: absolute; inset: -22% -95%; pointer-events: none;
+    background: radial-gradient(closest-side, rgba(214, 160, 70, .3), rgba(214, 160, 70, .08) 55%, transparent 72%);
+  }
+  .hero-cross img { position: relative; display: block; width: 100%; height: auto; filter: drop-shadow(0 8px 22px rgba(0, 0, 0, .6)); }
+  .hero-verse { margin: 1.7rem auto 0; max-width: 34rem; }
+  .verse-rule { display: flex; align-items: center; justify-content: center; gap: .9rem; }
+  .verse-rule span { height: 1px; width: min(5.5rem, 18vw); background: linear-gradient(90deg, transparent, rgba(201, 162, 75, .75)); }
+  .verse-rule span:last-child { transform: scaleX(-1); }
+  .verse-rule i { width: 7px; height: 7px; border: 1px solid var(--color-gold-500); transform: rotate(45deg); }
+  .verse-text { margin-top: 1.1rem; font-size: clamp(1.2rem, 2.8vw, 1.65rem); line-height: 1.4; color: var(--color-gold-200); }
+  .verse-text:not(.geez) { font-family: var(--font-serif); font-style: italic; }
+  .verse-ref { margin-top: .8rem; font-family: var(--font-ui); font-size: .68rem; letter-spacing: .2em; text-transform: uppercase; color: var(--color-gold-400); }
+  .verse-ref .geez { letter-spacing: .08em; text-transform: none; font-size: .85rem; }
+
+  /* The date column. Amharic dates are longer ("5ኛው–6ኛው መቶ ክፍለ ዘመን"), so the column is wider and the date may wrap. */
+  .tl { --when-col: 6rem; }
+  :global(html[lang='am']) .tl { --when-col: 10rem; }
+  :global(html[lang='am']) .tl-dup { display: none; }
+  :global(html[lang='am']) .tl-when { display: block; white-space: normal; line-height: 1.4; }
 </style>

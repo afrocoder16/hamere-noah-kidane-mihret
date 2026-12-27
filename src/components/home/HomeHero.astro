@@ -1,0 +1,122 @@
+---
+/**
+ * The Home hero: the iconostasis wall across the whole screen, with the parish emblem and the
+ * names set on the cream curtain in the middle of it, like a nameplate. No frame: the picture is
+ * the page.
+ *
+ * The picture (2880 x 3236, the whole wall from the ceiling down to the foot of the curtain; the carpet is cut off) comes in four sizes, so a
+ * phone gets the lighter copy and a large or sharp screen gets all of it. The writing is dark red and
+ * ink, because the curtain is light; a pale glow behind the letters keeps them crisp over the folds.
+ *
+ * The writing is sized from the picture, not from the screen. The picture is scaled to cover the
+ * hero (`--s` is how many screen pixels one pixel of the picture takes up). On a wide screen only
+ * the top of the picture shows, so the ceiling above the Holy Trinity is cropped away (`--shift`).
+ * The curtain's top edge (`--top`) and the end of the curtain (`--bottom`) are then known places,
+ * and the room between them (`--avail`) decides how big the writing may be (`--k`). That keeps the name on the curtain on a phone, a laptop and
+ * a very wide monitor, instead of running over the arch or the Holy Trinity.
+ *
+ * The first version of the hero (the whole nave, with white and gold writing) used
+ * church-interior-enhanced-*.webp, which are now in archive/images/unused/.
+ */
+import { u } from '../../lib/url';
+
+const sizes = [760, 1200, 1800, 2880];
+const srcset = sizes.map((width) => `${u(`/images/parish/church/hero-iconostasis-${width}.webp`)} ${width}w`).join(', ');
+---
+
+<section class="home-hero relative isolate flex justify-center overflow-hidden bg-ink-950">
+  <img
+    src={u('/images/parish/church/hero-iconostasis-1800.webp')}
+    srcset={srcset}
+    sizes="(orientation: portrait) 90vh, 100vw"
+    alt=""
+    width="2880" height="3236"
+    class="hero-picture absolute inset-0 h-full w-full object-cover"
+    fetchpriority="high"
+    aria-hidden="true"
+  />
+  <!-- shading: only the menu at the top and a little round the edges; the curtain stays light for the name -->
+  <div class="hero-shade pointer-events-none absolute inset-0" aria-hidden="true"></div>
+
+  <div class="hero-copy relative px-6 text-center">
+    <div class="flex justify-center" data-reveal>
+      <img
+        src={u('/images/parish/brand/church-emblem.webp')}
+        alt="The parish emblem: two angels, a wreath of vine and the Ge'ez book"
+        width="228" height="256"
+        class="emblem w-auto"
+      />
+    </div>
+    <p class="rubric hero-kicker !text-madder-800" data-reveal style="--reveal-delay:120ms">Ethiopian Orthodox Tewahedo Church</p>
+    <h1 class="geez hero-title text-madder-900" data-reveal style="--reveal-delay:220ms">
+      ሐመረ ኖኅ<br />ኪዳነ ምሕረት
+    </h1>
+    <p class="hero-name font-display text-ink-900" data-reveal style="--reveal-delay:320ms">Hamere Noah Kidane Mihret</p>
+  </div>
+</section>
+
+<script>
+  // The writing is always on the first screen, so show it as soon as the page is ready. (The page-wide fade-in waits
+  // for an element to clear the bottom edge of the screen, and the name can sit just inside it on a wide screen.)
+  const showHeroCopy = () =>
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => document.querySelectorAll('.hero-copy [data-reveal]').forEach((el) => el.classList.add('revealed'))),
+    );
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', showHeroCopy);
+  else showHeroCopy();
+</script>
+
+<style>
+  .home-hero {
+    /* the height of the hero: the screen, but never so short that the writing would not fit (a phone on its side) */
+    --hh: max(100svh, 36rem);
+
+    --s: max(100vw / 2880, var(--hh) / 3236);
+    /* when the picture is taller than the hero, crop the ceiling above the Holy Trinity (--crop is how much, in picture pixels;
+       the halos start about 400 down, and the menu covers the first 70 or so screen pixels) */
+    --crop: 250;
+    --shift: min(max(0px, 3236 * var(--s) - var(--hh)), var(--crop) * var(--s));
+    /* the curtain starts 1140 down the picture; its writing room ends 3150 down (the picture itself ends at 3236, the hem of the curtain, so no carpet shows) */
+    --top: calc(1140 * var(--s) - var(--shift));
+    --bottom: min(var(--hh), 3150 * var(--s) - var(--shift));
+    --avail: calc(var(--bottom) - var(--top));
+    /* one unit of writing: the room on the curtain, but no wider than the curtain can hold */
+    --k: max(.55rem, min(var(--avail) / 21, 60 * var(--s)));
+
+    min-height: var(--hh);
+  }
+
+  /* (`~`, not `+`: while the site runs on a computer the page's script sits between the two) with a notice under it, leave the top of the notice showing above the fold: who wrote it and how many days it has left */
+  .home-hero:has(~ :global([data-notice-until]:not([hidden]))) { --hh: max(100svh - 9rem, 36rem); }
+
+  .hero-picture { object-position: 50% calc(0px - var(--shift)); }
+
+  /* a very wide screen shows only a thin strip of the wall: crop a little more ceiling, to leave room for the writing */
+  @media (min-aspect-ratio: 19/10) { .home-hero { --crop: 330; } }
+
+  .hero-shade {
+    background:
+      radial-gradient(ellipse 80% 70% at 50% 48%, transparent 62%, rgba(20, 16, 12, .16) 100%),
+      linear-gradient(to bottom, rgba(20, 16, 12, .55), rgba(20, 16, 12, .18) 9%, transparent 18%);
+  }
+
+  /* the writing sits on the curtain, in the middle of the room below the arch */
+  .hero-copy {
+    margin-top: var(--top);
+    min-height: var(--avail);
+    max-width: 48rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding-bottom: calc(var(--k) * .6);
+  }
+
+  .emblem { height: max(3.75rem, calc(var(--k) * 5)); filter: drop-shadow(0 4px 14px rgba(251, 245, 230, .8)) drop-shadow(0 2px 5px rgba(30, 24, 17, .35)); }
+  .hero-kicker { max-width: calc(1330 * var(--s) * .86); margin-top: calc(var(--k) * .8); font-size: max(.6875rem, calc(var(--k) * .5)); letter-spacing: .24em; text-wrap: balance; }
+  .hero-title { margin-top: calc(var(--k) * .45); font-size: max(2rem, calc(var(--k) * 3.1)); line-height: 1.14; font-weight: 600; }
+  .hero-name { margin-top: calc(var(--k) * .55); font-size: max(.95rem, min(calc(var(--k) * 1.35), 4.3vw)); letter-spacing: .05em; }
+
+  /* the writing is dark on the cream curtain; a pale glow keeps the letters crisp over the folds and at its edge */
+  .hero-copy :is(p, h1) { text-shadow: 0 0 .5em rgba(251, 245, 230, .95), 0 0 1.1em rgba(251, 245, 230, .7); }
+</style>

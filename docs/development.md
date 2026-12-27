@@ -23,6 +23,7 @@ Then open `.env` and add the published journal sheet address. `.env` is ignored 
 | Variable | Used for | Required |
 | --- | --- | --- |
 | `PARISH_JOURNAL_SHEET_CSV_URL` | Published CSV address of the journal sheet. Read while the site is built. | No. Without it the journal is empty. |
+| `PARISH_NOTICES_SHEET_CSV_URL` | Alternative notices CSV address, useful for testing. Read while the site is built. | No. The site reads the parish workbook by default. |
 | `PARISH_CALENDAR_ICS_URL` | Public iCal address of the parish calendar. Read while the site is built. | No. Without it the usual Sunday times are shown. |
 
 On GitHub the same name is set as a repository Actions variable. See [Deployment](deployment.md).

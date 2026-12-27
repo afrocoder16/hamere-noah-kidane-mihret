@@ -6,13 +6,12 @@ import Harag from '../components/ornament/Harag.astro';
 import MeskelCross from '../components/ornament/MeskelCross.astro';
 import MembershipSection from '../components/give/MembershipSection.astro';
 import { PARISH, GIVING_HANDLES } from '../data/parish';
-import { toGeez } from '../lib/ethiopic';
 import { u } from '../lib/url';
 
-/* ── online giving — PREVIEW ONLY ───────────────────────────────────────
+/* ── online giving: PREVIEW ONLY ───────────────────────────────────────
  * The form below is a mock for the parish council to review. No payment is
  * taken, card fields are switched off, and nothing is sent or saved. Handles
- * live in GIVING_HANDLES (src/data/parish.ts). TODO — parish council: choose a
+ * live in GIVING_HANDLES (src/data/parish.ts). TODO: parish council: choose a
  * card processor and confirm the handles before this goes live.
  */
 
@@ -43,7 +42,7 @@ const APPS = [
       'Send to the address above, or scan the code.',
       'Put the fund in the memo so the office can record it.',
     ],
-    note: 'Bank to bank, with no fees — the full gift reaches the parish.' },
+    note: 'Bank to bank, with no fees. The full gift reaches the parish.' },
   { id: 'cashapp', name: 'Cash App', color: '#00C244', mark: '$', seed: 19,
     label: '$Cashtag', handle: GIVING_HANDLES.cashapp,
     shows: 'Hamere Noah Church',
@@ -82,13 +81,13 @@ const WAYS = [
   { geez: 'አሥራት', tr: 'Asrat', en: 'The tithe',
     body: 'A tenth, given regularly. The oldest and plainest form of giving in the Scriptures, and the one the parish is built on.' },
   { geez: 'መባ', tr: 'Meba', en: 'Offering',
-    body: 'Given at the Liturgy, or at any time — for the building, for the feast-day meal, for whatever the parish needs that month.' },
+    body: 'Given at the Liturgy, or at any time, for the building, for the feast-day meal, for whatever the parish needs that month.' },
   { geez: 'ስለት', tr: 'Silet', en: 'A vow',
-    body: 'A gift promised for a particular intention — a recovery, a safe journey, a child. Kept when the prayer is answered.' },
+    body: 'A gift promised for a particular intention: a recovery, a safe journey, a child. Kept when the prayer is answered.' },
   { geez: 'ተዝካር', tr: 'Tezkar', en: 'In memory',
     body: 'Alms given for the repose of someone who has died, on the fortieth day and at each year’s remembrance.' },
   { geez: 'ምጽዋት', tr: 'Mitswat', en: 'Alms',
-    body: 'Given directly to the poor. Our Lady’s covenant names it explicitly — even a cup of cold water given in her memory.' },
+    body: 'Given directly to the poor. Our Lady’s covenant names it explicitly: even a cup of cold water given in her memory.' },
 ];
 
 const ASSURANCES = [
@@ -144,7 +143,7 @@ const fieldLabel = 'mb-1.5 block font-ui text-[.68rem] font-500 tracking-[.12em]
         <p class="rubric">Give online · በመስመር ላይ</p>
         <h2 class="mt-4 text-[clamp(1.75rem,3.6vw,2.5rem)]">Give from wherever you are</h2>
         <!-- one line, so the Amharic switch can match it -->
-        <p class="mt-6 max-w-[52ch] text-[1.05rem] leading-[1.75] text-ink-700">For households who no longer carry a chequebook, and for those who have moved away but still count this parish as home. When online giving opens, you will choose a fund and an amount, then pay by card — or straight from your phone with Zelle, Cash App or Venmo.</p>
+        <p class="mt-6 max-w-[52ch] text-[1.05rem] leading-[1.75] text-ink-700">For households who no longer carry a chequebook, and for those who have moved away but still count this parish as home. When online giving opens, you will choose a fund and an amount, then pay by card, or straight from your phone with Zelle, Cash App or Venmo.</p>
 
         <p class="rubric mt-9">Planned for online giving</p>
         <ul class="mt-5 grid gap-x-8 gap-y-6 sm:grid-cols-2">
@@ -217,9 +216,9 @@ const fieldLabel = 'mb-1.5 block font-ui text-[.68rem] font-500 tracking-[.12em]
           </p>
 
           <form data-give-form class="space-y-8 p-6 sm:p-8" novalidate>
-            <!-- ፩ how often -->
+            <!-- 1 how often -->
             <fieldset>
-              <legend class={step}><span class={stepNum}>{toGeez(1)}</span> How often</legend>
+              <legend class={step}><span class={stepNum}>1</span> How often</legend>
               <div class="mt-3 grid grid-cols-2 gap-1 border border-[var(--rule)] bg-vellum-100 p-1">
                 <label class={`${chip} border-transparent py-2.5 font-ui text-[.86rem]`}>
                   <input type="radio" name="frequency" value="once" class="sr-only" checked />
@@ -232,9 +231,9 @@ const fieldLabel = 'mb-1.5 block font-ui text-[.68rem] font-500 tracking-[.12em]
               </div>
             </fieldset>
 
-            <!-- ፪ toward -->
+            <!-- 2 toward -->
             <fieldset>
-              <legend class={step}><span class={stepNum}>{toGeez(2)}</span> Toward</legend>
+              <legend class={step}><span class={stepNum}>2</span> Toward</legend>
               <div class="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
                 {FUNDS.map((f, i) => (
                   <label class={`${chip} flex-col gap-0.5 px-2 py-3 text-center`}>
@@ -247,13 +246,13 @@ const fieldLabel = 'mb-1.5 block font-ui text-[.68rem] font-500 tracking-[.12em]
               <div class="mt-3">
                 <label for="give-intention" class="sr-only">Intention or remembrance (optional)</label>
                 <input id="give-intention" name="intention" type="text" class={field}
-                       placeholder="Intention or remembrance (optional) — e.g. for the repose of my father" />
+                       placeholder="Intention or remembrance (optional), e.g. for the repose of my father" />
               </div>
             </fieldset>
 
-            <!-- ፫ how much -->
+            <!-- 3 how much -->
             <fieldset>
-              <legend class={step}><span class={stepNum}>{toGeez(3)}</span> How much</legend>
+              <legend class={step}><span class={stepNum}>3</span> How much</legend>
               <div class="mt-3 grid grid-cols-3 gap-2">
                 {AMOUNTS.map((a) => (
                   <label class={`${chip} py-3.5 font-display text-[1.2rem]`}>
@@ -274,9 +273,9 @@ const fieldLabel = 'mb-1.5 block font-ui text-[.68rem] font-500 tracking-[.12em]
               </div>
             </fieldset>
 
-            <!-- ፬ pay with -->
+            <!-- 4 pay with -->
             <fieldset>
-              <legend class={step}><span class={stepNum}>{toGeez(4)}</span> Pay with</legend>
+              <legend class={step}><span class={stepNum}>4</span> Pay with</legend>
               <div class="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
                 {METHODS.map((m, i) => (
                   <label class={`${chip} gap-2 px-2 py-3 font-ui text-[.84rem]`}>
@@ -428,7 +427,7 @@ const fieldLabel = 'mb-1.5 block font-ui text-[.68rem] font-500 tracking-[.12em]
             <div class="flex justify-center">
               <MeskelCross size={58} stroke="var(--color-madder-800)" accent="var(--color-gold-500)" />
             </div>
-            <p class="mt-6 font-display text-[1.35rem] text-madder-900">Preview — no payment is taken</p>
+            <p class="mt-6 font-display text-[1.35rem] text-madder-900">Preview: no payment is taken</p>
             <p class="mx-auto mt-4 max-w-sm text-[1rem] leading-relaxed text-ink-600" data-success-body data-language-label></p>
 
             <dl class="mx-auto mt-8 max-w-sm divide-y divide-[var(--rule)] border-y border-[var(--rule)] text-left font-ui text-[.88rem]">
@@ -447,7 +446,7 @@ const fieldLabel = 'mb-1.5 block font-ui text-[.68rem] font-500 tracking-[.12em]
           </div>
         </div>
         <p class="mt-3 text-center font-ui text-[.64rem] tracking-[.16em] text-ink-500/80 uppercase">
-          Preview — no payment is taken
+          Preview: no payment is taken
         </p>
       </div>
     </div>
@@ -494,7 +493,7 @@ const fieldLabel = 'mb-1.5 block font-ui text-[.68rem] font-500 tracking-[.12em]
 </Base>
 
 <script>
-  // Online giving — a front-end preview only. Nothing is sent anywhere.
+  // Online giving, a front-end preview only. Nothing is sent anywhere.
   const form = document.querySelector<HTMLFormElement>('[data-give-form]');
   const success = document.querySelector<HTMLElement>('[data-give-success]');
 

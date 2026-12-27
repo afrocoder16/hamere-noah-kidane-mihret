@@ -1,0 +1,821 @@
+---
+/**
+ * NewsBoard: notices, journal posts and events on one board, in that order, each under its own
+ * heading so a reader knows which is which. Each heading names the time it is showing, on the
+ * same line ("December 2026 Notices"). The board opens on the current month (Sioux Falls time)
+ * and can be narrowed to one kind, one year or month, or one writer. Notices are white paper
+ * notes that hold every word, because readers will not click to find out more. Journal posts
+ * show a picture and a few lines, and "Read more" opens the rest on top of the page. Events are
+ * small, one card a day. Without scripts the three lists simply follow each other with every
+ * word showing.
+ */
+import { Image } from 'astro:assets';
+import NoticeText from './NoticeText.astro';
+import Attachments from './Attachments.astro';
+import ParishEvents from '../home/ParishEvents.astro';
+import { PARISH, SUNDAY_PARTS } from '../../data/parish';
+import { findPart, PARISH_TIME_ZONE, type ParishCalendarData, type ProgramEntry } from '../../lib/calendar/parse-ics';
+import { timeSpan } from '../../lib/calendar/format';
+import { MONTHS, WEEKDAYS, toEthiopic } from '../../lib/ethiopic';
+import { eventDays, isoDay, pickerYears } from '../../lib/news/board';
+import { describeLinks } from '../../lib/link-types';
+import { LINK_LABELS } from '../../lib/link-labels';
+import { splitText } from '../../lib/links';
+import type { ParishNotice } from '../../lib/notices/parse-csv';
+import type { JournalUpdate } from '../../lib/journal/load';
+import { u } from '../../lib/url';
+
+interface Props {
+  notices: ParishNotice[];
+  posts: JournalUpdate[];
+  calendar: ParishCalendarData | null;
+}
+
+const { notices, posts, calendar } = Astro.props;
+
+const today = new Intl.DateTimeFormat('en-CA', {
+  timeZone: PARISH_TIME_ZONE, year: 'numeric', month: '2-digit', day: '2-digit',
+}).format(new Date());
+
+// Noon, so the day is the same whatever time zone the build runs in.
+const atNoon = (day: string) => new Date(`${day}T12:00:00`);
+const format = (locale: string, options: Intl.DateTimeFormatOptions) =>
+  new Intl.DateTimeFormat(locale, { ...options, calendar: 'gregory' });
+const english = {
+  long: format('en-US', { month: 'long', day: 'numeric', year: 'numeric' }),
+  day: format('en-US', { weekday: 'long', month: 'long', day: 'numeric' }),
+  month: format('en-US', { month: 'long' }),
+  monthShort: format('en-US', { month: 'short' }),
+  weekdayShort: format('en-US', { weekday: 'short' }),
+};
+const amharic = {
+  long: format('am-ET', { month: 'long', day: 'numeric', year: 'numeric' }),
+  month: format('am-ET', { month: 'long' }),
+};
+
+function describe(iso: string) {
+  const date = atNoon(iso);
+  const ethiopic = toEthiopic(date);
+  const month = MONTHS[ethiopic.month - 1].geez;
+  const weekday = WEEKDAYS[date.getDay()].geez;
+  return {
+    long: english.long.format(date),
+    longAm: amharic.long.format(date),
+    day: english.day.format(date),
+    dayAm: `${weekday}፣ ${month} ${ethiopic.day}`,
+    weekday: date.toLocaleDateString('en-US', { weekday: 'long' }),
+    weekdayShort: english.weekdayShort.format(date),
+    weekdayAm: weekday,
+    monthShort: english.monthShort.format(date),
+    monthAm: amharic.month.format(date),
+    dayNumber: String(date.getDate()),
+    // the Ethiopian date, in plain numbers
+    ethDay: String(ethiopic.day),
+    ethMonth: month,
+  };
+}
+
+const WRITERS: Record<string, { tone: string; am: string }> = {
+  'Priesthood': { tone: 'priest', am: 'ካህናት' },
+  'Melake Berhan': { tone: 'berhan', am: 'መልአከ ብርሃን' },
+  'Sebeka Gubaye': { tone: 'gubaye', am: 'ሰበካ ጉባኤ' },
+};
+const toneOf = (writer: string) => WRITERS[writer]?.tone ?? 'other';
+const writerAm = (writer: string) => WRITERS[writer]?.am ?? '';
+
+// The links in a row's own columns, then any address typed into its words.
+const filesOf = (links: readonly string[], ...texts: Array<string | undefined>) => describeLinks(
+  [...new Set([...links, ...texts.flatMap((text) => splitText(text ?? '').flatMap((part) => part.url ?? []))])],
+  (url) => console.warn(`[news board] ${url} is not shared with anyone who has the link.`),
+);
+const noticeItems = await Promise.all(notices.map(async (notice) => ({
+  notice,
+  iso: isoDay(notice.date),
+  ...describe(isoDay(notice.date)),
+  // a notice shows its typed addresses as links in its words, so only the sheet's own links are listed
+  files: await filesOf(notice.links ?? (notice.url ? [notice.url] : [])),
+})));
+const postItems = await Promise.all(posts.map(async (post) => ({
+  post,
+  iso: isoDay(post.data.publicationDate),
+  ...describe(isoDay(post.data.publicationDate)),
+  files: await filesOf(post.data.links, post.data.summaryEnglish, post.data.summaryAmharic),
+})));
+
+// "5:00 AM – 6:00 AM" fits one line as "5:00–6:00 AM"
+const compactTime = (text: string) => text.replace(/^(\d{1,2}:\d{2}) (AM|PM) – (\d{1,2}:\d{2}) \2$/, '$1–$3 $2');
+const rowsOf = (entries: readonly ProgramEntry[]) => entries.map((entry) => {
+  const match = findPart(entry.title, SUNDAY_PARTS);
+  return {
+    time: compactTime(timeSpan(entry)),
+    heading: match?.exact ? match.part.geez : entry.title,
+    exact: Boolean(match?.exact),
+    part: match?.part,
+    body: entry.description ?? match?.part.body,
+  };
+});
+const events = eventDays(calendar).map(({ date, entries }) => ({ iso: date, rows: rowsOf(entries), ...describe(date) }));
+const ROWS_ON_CARD = 4;
+
+/* the year and month drop-downs */
+const years = pickerYears([...noticeItems, ...postItems, ...events].map(({ iso }) => iso), 2016, Math.max(2030, Number(today.slice(0, 4)) + 1));
+const months = Array.from({ length: 12 }, (_, index) => {
+  const date = new Date(2000, index, 15, 12);
+  return { value: String(index + 1).padStart(2, '0'), name: english.month.format(date), nameAm: amharic.month.format(date) };
+});
+
+const writerOrder = Object.keys(WRITERS);
+const writersShown = [...new Set(notices.map((notice) => notice.writer).filter(Boolean))]
+  .sort((a, b) => (writerOrder.indexOf(a) + 1 || 9) - (writerOrder.indexOf(b) + 1 || 9));
+
+const clip = 'm13 7.5-5.2 5.2a3 3 0 0 1-4.3-4.3L9 2.9a2 2 0 0 1 2.9 2.9L6.4 11.2a1 1 0 0 1-1.4-1.4l4.8-4.8';
+---
+
+<div class="board" data-board data-today={today}>
+  <!-- ── kinds ── -->
+  <div class="tabs live-only">
+    <nav class="tabs-row" aria-label="Show">
+      <a href="#news-board" data-tab="all" aria-current="true"><NoticeText english="All" amharic="ሁሉም" /> <b data-count="all"></b></a>
+      <a href="#church-news" data-tab="notice"><NoticeText english="Notices" amharic="ማስታወቂያዎች" /> <b data-count="notice"></b></a>
+      <a href="#parish-journal" data-tab="journal"><NoticeText english="Journal" amharic="ማስታወሻ" /> <b data-count="journal"></b></a>
+      <a href="#events" data-tab="event"><NoticeText english="Events" amharic="ዝግጅቶች" /> <b data-count="event"></b></a>
+    </nav>
+  </div>
+
+  <div class="layout" id="news-board">
+    <!-- ── which year and month, and the way back to this month or to every date ── -->
+    <div class="top live-only">
+      <div class="pickers">
+        <label class="picker">
+          <span class="picker-label"><NoticeText english="Year" amharic="ዓመት" /></span>
+          <select data-year translate="no">
+            <option value="" data-en="All years" data-am="ሁሉም ዓመታት">All years</option>
+            {years.map(({ year, ethiopian }) => <option value={year}>{`${year} · ${ethiopian} ዓ.ም.`}</option>)}
+          </select>
+        </label>
+        <label class="picker">
+          <span class="picker-label"><NoticeText english="Month" amharic="ወር" /></span>
+          <select data-month translate="no" disabled>
+            <option value="" data-en="All months" data-am="ሁሉም ወራት">All months</option>
+            {months.map((month) => <option value={month.value} data-en={month.name} data-am={month.nameAm}>{month.name}</option>)}
+          </select>
+        </label>
+      </div>
+      <div class="status-buttons">
+        <button type="button" data-this-month hidden><NoticeText english="This month" amharic="ይህ ወር" /></button>
+        <button type="button" data-all-dates hidden><NoticeText english="All dates" amharic="ሁሉም ጊዜ" /></button>
+      </div>
+      <!-- said aloud to a screen reader whenever the time changes; the headings below show it to everyone else -->
+      <p class="sr-only status-live" aria-live="polite" data-status></p>
+    </div>
+
+    {writersShown.length > 1 && (
+      <div class="writers live-only" role="group" aria-label="Writer" data-writers>
+        <p class="writers-label"><NoticeText english="Notices from" amharic="ማስታወቂያዎች ከ" /></p>
+        {writersShown.map((writer) => (
+          <button type="button" class={`chip tone-${toneOf(writer)}`} data-writer-chip={writer} aria-pressed="false">
+            <i></i><NoticeText english={writer} amharic={writerAm(writer)} />
+          </button>
+        ))}
+      </div>
+    )}
+
+    <div class="results">
+      <div class="sections" data-sections>
+        <!-- ── notices ── -->
+        <section id="church-news" class="sec" aria-labelledby="church-news-title" data-section="notice">
+          <header class="sec-head">
+            <h2 id="church-news-title"><span class="sec-period" data-period hidden></span><span class="sec-kind"><NoticeText english="Notices" amharic="ማስታወቂያዎች" /></span> <b class="sec-count" data-sec-count></b></h2>
+            <p class="sec-hint"><NoticeText english="Announcements from the church" amharic="የቤተ ክርስቲያኑ ማስታወቂያዎች" /></p>
+          </header>
+          {noticeItems.length === 0 && <p class="none">No church news or notices have been posted yet.</p>}
+          <ul class="cards" data-cards>
+            {noticeItems.map(({ notice, iso, long, longAm, ethDay, ethMonth, files }) => (
+              <li data-item data-kind="notice" data-day={iso} data-writer={notice.writer}>
+                <article id={notice.id} tabindex="-1" class={`card card-notice tone-${toneOf(notice.writer)}`}>
+                  <span class="pin" aria-hidden="true"></span>
+                  <header class="card-head">
+                    <div>
+                      {notice.writer && <p class="writer"><NoticeText english={notice.writer} amharic={writerAm(notice.writer)} /></p>}
+                      <time datetime={iso}><NoticeText english={long} amharic={longAm} /></time>
+                    </div>
+                    <p class="stamp geez" translate="no" aria-hidden="true"><b>{ethDay}</b><span>{ethMonth}</span></p>
+                  </header>
+                  <h3><NoticeText english={notice.titleEnglish} amharic={notice.titleAmharic} /></h3>
+                  {(notice.bodyEnglish || notice.bodyAmharic) && (
+                    <p class="full-text"><NoticeText english={notice.bodyEnglish} amharic={notice.bodyAmharic} links="tap" /></p>
+                  )}
+                  {files.length > 0 && (
+                    <ul class="clips">
+                      {files.map((file) => (
+                        <li><a class={`clip clip-${file.kind}`} href={file.url} target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d={clip} /></svg><NoticeText english={LINK_LABELS[file.kind].en} amharic={LINK_LABELS[file.kind].am} /></a></li>
+                      ))}
+                    </ul>
+                  )}
+                </article>
+              </li>
+            ))}
+          </ul>
+          <p class="sec-none" data-none hidden><NoticeText english="No notices for this time." amharic="ለዚህ ጊዜ ማስታወቂያ የለም።" /></p>
+          <button type="button" class="show-more live-only" data-more="notice" hidden><NoticeText english="Show more" amharic="ተጨማሪ አሳይ" /></button>
+        </section>
+
+        <!-- ── journal ── -->
+        <section id="parish-journal" class="sec" aria-labelledby="journal-title" data-section="journal">
+          <header class="sec-head">
+            <h2 id="journal-title"><span class="sec-period" data-period hidden></span><span class="sec-kind"><NoticeText english="Journal" amharic="ማስታወሻ" /></span> <b class="sec-count" data-sec-count></b></h2>
+            <p class="sec-hint"><NoticeText english="Stories from parish life" amharic="ከደብሩ ሕይወት የተወሰዱ ታሪኮች" /></p>
+          </header>
+          {postItems.length === 0 && <p class="none">No parish journal entries have been posted yet.</p>}
+          <ul class="cards" data-cards>
+            {postItems.map(({ post, iso, long, longAm, ethDay, ethMonth, files }) => {
+              const photo = post.data.photos[0];
+              return (
+                <li data-item data-kind="journal" data-day={iso}>
+                  <article id={post.id} tabindex="-1" class="card card-journal">
+                    <span class="pin" aria-hidden="true"></span>
+                    <figure class="photo">
+                      {photo.src.startsWith('https://drive.usercontent.google.com/') ? (
+                        <Image src={photo.src} alt={photo.alt} width={960} height={540} style={`object-position:${photo.position ?? 'center center'}`} loading="lazy" data-fallback-src={u('/images/parish/church/hero-church.webp')} />
+                      ) : (
+                        <img src={u(photo.src)} alt={photo.alt} style={`object-position:${photo.position ?? 'center center'}`} loading="lazy" data-fallback-src={u('/images/parish/church/hero-church.webp')} />
+                      )}
+                    </figure>
+                    <header class="card-head">
+                      <div>
+                        <p class="writer">
+                          <NoticeText english="Parish Journal" amharic="የደብሩ ማስታወሻ" />
+                          {post.data.pinned && <span class="pinned"> · <NoticeText english="Pinned" amharic="የተሰካ" /></span>}
+                        </p>
+                        <time datetime={iso}><NoticeText english={long} amharic={longAm} /></time>
+                      </div>
+                      <p class="stamp geez" translate="no" aria-hidden="true"><b>{ethDay}</b><span>{ethMonth}</span></p>
+                    </header>
+                    <h3>
+                      {post.data.titleAmharic && <span class="geez block" lang="am">{post.data.titleAmharic}</span>}
+                      {post.data.titleEnglish && <span class="block" lang="en">{post.data.titleEnglish}</span>}
+                    </h3>
+                    <p class="excerpt">
+                      <NoticeText english={post.data.summaryEnglish ?? ''} amharic={post.data.summaryAmharic ?? ''} links="short" />
+                    </p>
+                    {files.length > 0 && (
+                      <ul class="clips">
+                        {files.slice(0, 3).map((file) => (
+                          <li><a class={`clip clip-${file.kind}`} href={file.url} target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d={clip} /></svg><NoticeText english={LINK_LABELS[file.kind].short} amharic={LINK_LABELS[file.kind].shortAm} /></a></li>
+                        ))}
+                        {files.length > 3 && <li class="clip-more">+{files.length - 3}</li>}
+                      </ul>
+                    )}
+                    <div class="actions">
+                      <button type="button" class="more live-only" data-open={`read-${post.id}`}><NoticeText english="Read more" amharic="ተጨማሪ ያንብቡ" /></button>
+                    </div>
+                  </article>
+                </li>
+              );
+            })}
+          </ul>
+          <p class="sec-none" data-none hidden><NoticeText english="No journal posts for this time." amharic="ለዚህ ጊዜ የደብሩ ማስታወሻ የለም።" /></p>
+          <button type="button" class="show-more live-only" data-more="journal" hidden><NoticeText english="Show more" amharic="ተጨማሪ አሳይ" /></button>
+        </section>
+
+        <!-- ── events ── -->
+        <section id="events" class="sec" aria-labelledby="events-title" data-section="event">
+          <header class="sec-head">
+            <h2 id="events-title"><span class="sec-period" data-period hidden></span><span class="sec-kind"><NoticeText english="Events" amharic="ዝግጅቶች" /></span> <b class="sec-count" data-sec-count></b></h2>
+            <p class="sec-hint"><NoticeText english="Services and gatherings" amharic="አገልግሎቶችና ስብሰባዎች" /></p>
+          </header>
+          <ul class="events" data-cards>
+            {events.map((event) => (
+              <li data-item data-kind="event" data-day={event.iso} hidden={event.iso < today}>
+                <article class:list={['ev', event.iso === today && 'is-today']}>
+                  <div class="ev-date">
+                    <p class="ev-wd"><NoticeText english={event.weekdayShort} amharic={event.weekdayAm} /></p>
+                    <p class="ev-num">{event.dayNumber}</p>
+                    <p class="ev-mo"><NoticeText english={event.monthShort} amharic={event.monthAm} /></p>
+                  </div>
+                  <div class="ev-body">
+                    <ol class="ev-rows">
+                      {event.rows.slice(0, ROWS_ON_CARD).map((row) => (
+                        <li>
+                          <span class="ev-time">{row.time}</span>
+                          <span class="ev-what">
+                            <span class:list={[row.exact && 'geez']}>{row.heading}</span>
+                            {row.part && <span class="ev-en">{row.part.en}</span>}
+                          </span>
+                        </li>
+                      ))}
+                    </ol>
+                    {(event.rows.length > ROWS_ON_CARD || event.rows.some((row) => row.body)) && (
+                      <button type="button" class="more live-only" data-open={`read-day-${event.iso}`}>
+                        <NoticeText english="Details" amharic="ዝርዝር" />{event.rows.length > ROWS_ON_CARD && <b> +{event.rows.length - ROWS_ON_CARD}</b>}
+                      </button>
+                    )}
+                  </div>
+                </article>
+              </li>
+            ))}
+          </ul>
+          {events.length === 0 && <div class="usual" data-usual><ParishEvents /></div>}
+          <p class="sec-none" data-none hidden><NoticeText english="No services or events for this time." amharic="ለዚህ ጊዜ አገልግሎት ወይም ዝግጅት የለም።" /></p>
+          <button type="button" class="show-more live-only" data-more="event" hidden><NoticeText english="Show more" amharic="ተጨማሪ አሳይ" /></button>
+          <p class="events-foot">
+            <span><NoticeText english="For more information, call the church" amharic="ለበለጠ መረጃ ወደ ቤተ ክርስቲያኑ ይደውሉ" /></span>
+            <a href={PARISH.phoneHref} translate="no">{PARISH.phone}</a>
+            <a href={u('/faith#calendar')}>Open the monthly calendar</a>
+          </p>
+        </section>
+      </div>
+
+      <div class="empty live-only" data-empty hidden>
+        <p><NoticeText english="Nothing is posted for this time." amharic="ለዚህ ጊዜ የተለጠፈ ነገር የለም።" /></p>
+        <div class="empty-buttons">
+          <button type="button" data-this-month><NoticeText english="This month" amharic="ይህ ወር" /></button>
+          <button type="button" data-all-dates><NoticeText english="All dates" amharic="ሁሉም ጊዜ" /></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── the notes that open on top: journal posts and the days of events ── -->
+  {postItems.map(({ post, long, longAm, files }) => (
+    <dialog id={`read-${post.id}`} class="reader tone-journal" aria-labelledby={`read-${post.id}-title`}>
+      <form method="dialog"><button class="close"><span aria-hidden="true">×</span><span class="sr-only"><NoticeText english="Close" amharic="ዝጋ" /></span></button></form>
+      <div class="reader-body">
+        <p class="writer"><NoticeText english="Parish Journal" amharic="የደብሩ ማስታወሻ" /></p>
+        <p class="reader-date"><NoticeText english={long} amharic={longAm} /></p>
+        <h2 id={`read-${post.id}-title`}>
+          {post.data.titleAmharic && <span class="geez block" lang="am">{post.data.titleAmharic}</span>}
+          {post.data.titleEnglish && <span class="block" lang="en">{post.data.titleEnglish}</span>}
+        </h2>
+        {post.data.summaryAmharic && <p class="full"><NoticeText english="" amharic={post.data.summaryAmharic} links="tap" /></p>}
+        {post.data.summaryEnglish && <p class="full"><NoticeText english={post.data.summaryEnglish} amharic="" links="tap" /></p>}
+        <Attachments files={files} />
+        {post.data.photos.map((photo) => (
+          <figure>
+            {photo.src.startsWith('https://drive.usercontent.google.com/') ? (
+              <Image src={photo.src} alt={photo.alt} width={960} height={540} loading="lazy" data-fallback-src={u('/images/parish/church/hero-church.webp')} />
+            ) : (
+              <img src={u(photo.src)} alt={photo.alt} loading="lazy" data-fallback-src={u('/images/parish/church/hero-church.webp')} />
+            )}
+            {photo.caption && <figcaption>{photo.caption}</figcaption>}
+          </figure>
+        ))}
+      </div>
+    </dialog>
+  ))}
+  {events.filter((event) => event.rows.length > ROWS_ON_CARD || event.rows.some((row) => row.body)).map((event) => (
+    <dialog id={`read-day-${event.iso}`} class="reader tone-event" aria-labelledby={`read-day-${event.iso}-title`}>
+      <form method="dialog"><button class="close"><span aria-hidden="true">×</span><span class="sr-only"><NoticeText english="Close" amharic="ዝጋ" /></span></button></form>
+      <div class="reader-body">
+        <p class="writer"><NoticeText english="Services & events" amharic="አገልግሎትና ዝግጅት" /></p>
+        <h2 id={`read-day-${event.iso}-title`}><NoticeText english={event.day} amharic={event.dayAm} /></h2>
+        <ol class="program">
+          {event.rows.map((row) => (
+            <li>
+              <p class="time">{row.time}</p>
+              <p class="what"><span class:list={[row.exact && 'geez']}>{row.heading}</span>{row.part && <span class="what-en">{row.part.en}</span>}</p>
+              {row.body && <p class="note">{splitText(row.body).map((part) => part.url ? <a href={part.url} target="_blank" rel="noopener noreferrer">{part.text}</a> : part.text)}</p>}
+            </li>
+          ))}
+        </ol>
+      </div>
+    </dialog>
+  ))}
+</div>
+
+<script>
+  const board = document.querySelector<HTMLElement>('[data-board]');
+
+  if (board) {
+    const all = <T extends HTMLElement>(selector: string) => [...board.querySelectorAll<T>(selector)];
+    const one = <T extends HTMLElement>(selector: string) => board.querySelector<T>(selector);
+    const PAGE = 6;
+    const EVENT_PAGE = 8;
+    const KINDS = ['notice', 'journal', 'event'] as const;
+    type Kind = typeof KINDS[number];
+    const KIND_HASH: Record<string, string> = { notice: '#church-news', journal: '#parish-journal', event: '#events' };
+
+    // Sioux Falls' today, so "this month" and "coming up" are right between builds.
+    const today = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'America/Chicago', year: 'numeric', month: '2-digit', day: '2-digit',
+    }).format(new Date());
+    const thisYear = today.slice(0, 4);
+    const thisMonth = today.slice(0, 7);
+
+    const yearPick = one<HTMLSelectElement>('select[data-year]')!;
+    const monthPick = one<HTMLSelectElement>('select[data-month]')!;
+    const usual = one('[data-usual]');
+    const empty = one('[data-empty]')!;
+
+    // The board opens on the month it is now.
+    const startLimits = (): Record<Kind, number> => ({ notice: PAGE, journal: PAGE, event: EVENT_PAGE });
+    const state = { kind: 'all', year: thisYear, month: thisMonth, writer: '', limit: startLimits() };
+
+    // Events soonest first; notices and posts newest first.
+    const byDay = (a: HTMLElement, b: HTMLElement) => a.dataset.day!.localeCompare(b.dataset.day!);
+    const lists = {} as Record<Kind, HTMLLIElement[]>;
+    const sections = {} as Record<Kind, HTMLElement>;
+    for (const kind of KINDS) {
+      sections[kind] = one(`[data-section="${kind}"]`)!;
+      lists[kind] = all<HTMLLIElement>(`[data-item][data-kind="${kind}"]`).sort((a, b) => (kind === 'event' ? byDay(a, b) : byDay(b, a)));
+      sections[kind].querySelector('[data-cards]')?.append(...lists[kind]);
+    }
+    board.classList.add('is-live');
+
+    const filtered = () => Boolean(state.month || state.year);
+    const inDates = (day: string) => day.startsWith(state.month || state.year);
+    // With no date chosen, events mean the ones still to come.
+    const matches = (item: HTMLElement) => {
+      const { kind, day, writer } = item.dataset as { kind: Kind; day: string; writer?: string };
+      if (kind === 'event') return filtered() ? inDates(day) : day >= today;
+      if (kind === 'notice' && state.writer && writer !== state.writer) return false;
+      return inDates(day);
+    };
+
+    function render() {
+      const counts = { event: 0, notice: 0, journal: 0 } as Record<Kind, number>;
+      let showing = 0;
+      for (const kind of KINDS) {
+        const matched = lists[kind].filter(matches);
+        counts[kind] = matched.length;
+        const shown = new Set(matched.slice(0, state.limit[kind]));
+        for (const item of lists[kind]) {
+          item.hidden = !shown.has(item);
+          item.classList.toggle('is-past', kind === 'event' && item.dataset.day! < today);
+          item.classList.toggle('is-today', kind === 'event' && item.dataset.day === today);
+        }
+        if (state.kind === 'all' || state.kind === kind) showing += matched.length;
+      }
+      // Events as they are with nothing from the calendar: the usual week, on the Events tab only.
+      const usualShowing = Boolean(usual) && state.kind === 'event';
+
+      for (const kind of KINDS) {
+        const section = sections[kind];
+        const inView = state.kind === 'all' || state.kind === kind;
+        section.hidden = !inView;
+        section.querySelector('[data-sec-count]')!.textContent = String(counts[kind]);
+        section.querySelector<HTMLElement>('[data-more]')!.hidden = counts[kind] <= state.limit[kind];
+        section.querySelector<HTMLElement>('[data-none]')!.hidden = counts[kind] > 0 || showing === 0 || (kind === 'event' && usualShowing);
+        const foot = section.querySelector<HTMLElement>('.events-foot');
+        if (foot) foot.hidden = false;
+      }
+      if (usual) usual.hidden = !usualShowing;
+
+      all('[data-count]').forEach((badge) => {
+        const kind = badge.dataset.count!;
+        badge.textContent = String(kind === 'all' ? counts.event + counts.notice + counts.journal : counts[kind as Kind]);
+      });
+      yearPick.value = state.year;
+      monthPick.value = state.month.slice(5);
+      monthPick.disabled = !state.year;
+
+      all('[data-tab]').forEach((tab) => {
+        if (tab.dataset.tab === state.kind) tab.setAttribute('aria-current', 'true');
+        else tab.removeAttribute('aria-current');
+      });
+      all('[data-writer-chip]').forEach((chip) => {
+        chip.setAttribute('aria-pressed', String(chip.dataset.writerChip === state.writer));
+      });
+      const writers = one('[data-writers]');
+      if (writers) writers.hidden = state.kind === 'journal' || state.kind === 'event';
+
+      status();
+      empty.hidden = showing > 0 || usualShowing;
+    }
+
+    /* "December 2026", in both languages; the page's CSS picks one. It goes in front of each heading
+       ("December 2026 Notices") and is said aloud to a screen reader when it changes. */
+    function status() {
+      let period: { en: string; am: string } | null = null;
+      if (state.month) {
+        const month = monthPick.selectedOptions[0];
+        period = { en: `${month.dataset.en} ${state.year}`, am: `${month.dataset.am} ${state.year}` };
+      } else if (state.year) {
+        period = { en: state.year, am: state.year };
+      }
+      const span = (lang: 'en' | 'am', text: string) => {
+        const element = document.createElement('span');
+        element.lang = lang;
+        element.setAttribute('translate', 'no');
+        element.className = lang === 'en' ? 'say-en' : 'say-am geez';
+        element.textContent = text;
+        return element;
+      };
+      const say = (target: HTMLElement, words: { en: string; am: string } | null) => {
+        target.hidden = !words;
+        target.replaceChildren(...(words ? [span('en', words.en), span('am', words.am)] : []));
+      };
+      say(one('[data-status]')!, period ?? { en: 'All dates', am: 'ሁሉም ጊዜ' });
+      for (const kind of KINDS) {
+        // with no date chosen the events are the ones still to come; notices and posts need no word
+        say(sections[kind].querySelector<HTMLElement>('[data-period]')!, period ?? (kind === 'event' ? { en: 'Upcoming', am: 'የሚመጡ' } : null));
+      }
+      all<HTMLButtonElement>('[data-this-month]').forEach((button) => { button.hidden = state.month === thisMonth; });
+      all<HTMLButtonElement>('[data-all-dates]').forEach((button) => { button.hidden = !filtered(); });
+    }
+
+    function set(change: Partial<Omit<typeof state, 'limit'>>) {
+      Object.assign(state, { limit: startLimits() }, change);
+      render();
+    }
+
+    function setKind(kind: string) {
+      set({ kind, writer: kind === 'journal' || kind === 'event' ? '' : state.writer });
+      history.replaceState(null, '', KIND_HASH[kind] ?? location.pathname + location.search);
+    }
+
+    /* A file is fetched only when someone asks to see it here. */
+    function preview(button: HTMLElement) {
+      const shown = button.getAttribute('aria-expanded') === 'true';
+      button.setAttribute('aria-expanded', String(!shown));
+      if (shown) { button.parentElement!.querySelector('iframe')?.remove(); return; }
+      const frame = document.createElement('iframe');
+      frame.src = button.dataset.preview!;
+      frame.title = button.dataset.previewTitle!;
+      frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-popups allow-forms');
+      button.after(frame);
+    }
+
+    yearPick.addEventListener('change', () => {
+      const year = yearPick.value;
+      const month = state.month.slice(5);
+      set({ year, month: year && month ? `${year}-${month}` : '' });
+    });
+    monthPick.addEventListener('change', () => {
+      set({ month: monthPick.value ? `${state.year}-${monthPick.value}` : '' });
+    });
+
+    // A drop-down choice cannot hold both languages, so its words are swapped here.
+    const sayChoices = () => {
+      const key = document.documentElement.lang === 'am' ? 'am' : 'en';
+      all<HTMLOptionElement>('option[data-en]').forEach((option) => { option.textContent = option.dataset[key]!; });
+    };
+    sayChoices();
+    new MutationObserver(sayChoices).observe(document.documentElement, { attributeFilter: ['lang'] });
+
+    function open(dialog: HTMLDialogElement) {
+      if (!dialog.open) dialog.showModal();
+    }
+
+    board.addEventListener('click', (event) => {
+      const target = event.target as HTMLElement;
+      const hit = <T extends HTMLElement>(selector: string) => target.closest<T>(selector);
+
+      const tab = hit('[data-tab]');
+      if (tab) { event.preventDefault(); setKind(tab.dataset.tab!); return; }
+
+      const chip = hit('[data-writer-chip]');
+      if (chip) {
+        const writer = chip.dataset.writerChip!;
+        set({ writer: state.writer === writer ? '' : writer });
+        return;
+      }
+
+      if (hit('[data-this-month]')) { set({ year: thisYear, month: thisMonth }); return; }
+      if (hit('[data-all-dates]')) { set({ year: '', month: '' }); return; }
+      const more = hit('[data-more]');
+      if (more) { state.limit[more.dataset.more as Kind] += more.dataset.more === 'event' ? EVENT_PAGE : PAGE; render(); return; }
+
+      const peek = hit('[data-preview]');
+      if (peek) { preview(peek); return; }
+
+      const opener = hit('[data-open]');
+      if (opener) { open(document.getElementById(opener.dataset.open!) as HTMLDialogElement); return; }
+
+      // a tap outside the note closes it
+      if (target instanceof HTMLDialogElement) target.close();
+    });
+
+    // Closing a note that was opened by a link leaves a clean address behind.
+    all<HTMLDialogElement>('dialog').forEach((dialog) => {
+      dialog.addEventListener('close', () => {
+        // shut any preview, so a video stops with the note
+        dialog.querySelectorAll('[data-preview][aria-expanded="true"]').forEach((button) => preview(button as HTMLElement));
+        if (location.hash === `#${dialog.id.slice('read-'.length)}`) history.replaceState(null, '', location.pathname + location.search);
+      });
+    });
+
+    /* Links from elsewhere: menus and the Home page name a kind, or one notice or post. A link that
+       names something asks to see it, wherever in time it is, so these links look at all dates. */
+    function follow() {
+      const id = decodeURIComponent(location.hash.slice(1));
+      if (!id) return;
+      const kind = Object.keys(KIND_HASH).find((key) => KIND_HASH[key] === `#${id}`);
+      if (kind) {
+        set({ kind, year: '', month: '', writer: '' });
+        board!.scrollIntoView();
+        return;
+      }
+      const card = document.getElementById(id);
+      const item = card?.closest<HTMLLIElement>('[data-item]');
+      if (!card || !item) return;
+      const itemKind = item.dataset.kind as Kind;
+      set({ kind: itemKind, year: '', month: '', writer: '' });
+      const at = lists[itemKind].indexOf(item);
+      if (at >= state.limit[itemKind]) { state.limit[itemKind] = at + 1; render(); }
+      card.scrollIntoView({ block: 'center' });
+      if (itemKind === 'journal') open(document.getElementById(`read-${id}`) as HTMLDialogElement);
+    }
+
+    render();
+    follow();
+    window.addEventListener('hashchange', follow);
+
+    all<HTMLImageElement>('img[data-fallback-src]').forEach((image) => {
+      const fallback = image.dataset.fallbackSrc!;
+      const useFallback = () => {
+        if (image.getAttribute('src') !== fallback) { image.removeAttribute('srcset'); image.src = fallback; }
+      };
+      image.addEventListener('error', useFallback);
+      if (image.complete && image.naturalWidth === 0) useFallback();
+    });
+  }
+</script>
+
+<style>
+  .board {
+    --rule-soft: color-mix(in oklab, var(--color-gold-700) 30%, transparent);
+    scroll-margin-top: 5rem;
+    background-color: var(--color-vellum-100);
+    background-image: radial-gradient(circle at 1px 1px, rgba(110, 78, 18, .12) 1px, transparent 0);
+    background-size: 18px 18px;
+  }
+  .board:not(.is-live) :global(.live-only) { display: none; }
+  [hidden] { display: none !important; }
+
+  /* ── tabs ── */
+  .tabs { position: sticky; top: 4rem; z-index: 6; background: color-mix(in oklab, var(--color-vellum-50) 95%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--rule-soft); }
+  @media (min-width: 64rem) { .tabs { top: 4.75rem; } }
+  .tabs-row { display: flex; gap: .25rem; max-width: 76rem; margin: auto; padding: .5rem .75rem; }
+  .tabs-row a { display: inline-flex; flex: 1 1 0; min-width: 0; flex-direction: column; align-items: center; justify-content: center; gap: .25rem; min-height: 3rem; padding: .4rem .15rem; border: 1px solid transparent; font: 600 .76rem/1.2 var(--font-ui); letter-spacing: .03em; color: var(--color-madder-900); text-align: center; }
+  .tabs-row a:hover { border-color: var(--rule-soft); }
+  .tabs-row a[aria-current='true'] { background: var(--color-madder-800); color: var(--color-vellum-50); }
+  .tabs-row b { font: 600 .68rem/1 var(--font-ui); padding: .2rem .35rem; border-radius: 1rem; background: color-mix(in oklab, var(--color-gold-500) 24%, transparent); }
+  @media (min-width: 40rem) { .tabs-row { padding-inline: 2rem; gap: .5rem; } .tabs-row a { flex: 0 0 auto; flex-direction: row; gap: .45rem; min-width: 9rem; min-height: 2.75rem; padding-inline: .6rem; font-size: .9rem; } }
+
+  /* ── layout ── */
+  .layout { max-width: 76rem; margin: auto; padding: 1.25rem 1rem 4rem; scroll-margin-top: 8rem; }
+  @media (min-width: 40rem) { .layout { padding: 2rem 2rem 5rem; } }
+
+  /* ── year and month, with the way back to this month or to every date ── */
+  .top { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .75rem 1rem; margin-bottom: 1rem; }
+  .status-buttons { display: flex; flex-wrap: wrap; gap: .5rem; }
+  @media (max-width: 39.99rem) {
+    .pickers { flex: 1 1 100%; }
+    .status-buttons { flex: 1 1 100%; }
+  }
+  .pickers { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: .5rem; }
+  @media (min-width: 40rem) { .pickers { grid-template-columns: repeat(2, minmax(0, 15rem)); gap: 1rem; } }
+  .picker-label { display: block; margin-bottom: .3rem; font: 600 .66rem/1.4 var(--font-ui); letter-spacing: .18em; text-transform: uppercase; color: var(--color-gold-800); }
+  .picker select { width: 100%; min-height: 2.75rem; padding: .4rem .25rem; border: 1px solid color-mix(in oklab, var(--color-gold-700) 50%, transparent); background: var(--color-vellum-50); font: 600 1rem/1.3 var(--font-ui); color: var(--color-ink-900); cursor: pointer; }
+  .picker select:disabled { opacity: .55; cursor: default; }
+
+  /* ── writers ── */
+  .writers { display: flex; align-items: center; gap: .4rem; overflow-x: auto; margin-bottom: 1.25rem; padding-bottom: .25rem; scrollbar-width: thin; }
+  @media (min-width: 64rem) { .writers { flex-wrap: wrap; overflow: visible; } }
+  .writers-label { display: none; margin-right: .5rem; font: 600 .66rem/1.4 var(--font-ui); letter-spacing: .18em; text-transform: uppercase; color: var(--color-gold-800); }
+  @media (min-width: 64rem) { .writers-label { display: block; } }
+  .chip { display: inline-flex; flex: none; align-items: center; gap: .45rem; min-height: 2.5rem; padding: .35rem .75rem; border: 1px solid var(--rule-soft); background: var(--color-vellum-50); font: 600 .78rem/1.2 var(--font-ui); color: var(--color-ink-800); cursor: pointer; }
+  .chip i { width: .65rem; height: .65rem; border-radius: 1rem; background: var(--tone); }
+  .chip[aria-pressed='true'] { border-color: var(--tone); background: var(--tone); color: var(--color-vellum-50); }
+  .chip[aria-pressed='true'] i { background: var(--color-vellum-50); }
+
+  .tone-priest { --tone: var(--color-madder-800); }
+  .tone-berhan { --tone: var(--color-lapis-800); }
+  .tone-gubaye { --tone: var(--color-malachite-800); }
+  .tone-other { --tone: var(--color-gold-800); }
+  .tone-journal { --tone: var(--color-lapis-950); }
+  .tone-event { --tone: var(--color-madder-800); }
+
+  /* ── the results ── */
+  .results { min-width: 0; }
+  .status-live :global(.say-am) { display: none; }
+  :global(html[lang='am']) .status-live :global(.say-am) { display: inline; }
+  :global(html[lang='am']) .status-live :global(.say-en) { display: none; }
+  .empty-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; }
+  .status-buttons button, .empty button, .show-more { min-height: 2.75rem; padding: .35rem 1rem; border: 1px solid var(--color-madder-800); font: 600 .8rem/1.2 var(--font-ui); letter-spacing: .06em; color: var(--color-madder-800); cursor: pointer; }
+  .status-buttons button:hover, .empty button:hover, .show-more:hover { background: var(--color-madder-800); color: var(--color-vellum-50); }
+
+  /* ── the three kinds, each under its own heading ── */
+  .sec + .sec { margin-top: 3rem; }
+  .sec { scroll-margin-top: 8rem; }
+  .sec-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .15rem 1.25rem; margin-bottom: 1.1rem; padding-bottom: .55rem; border-bottom: 2px solid var(--color-gold-500); }
+  .sec-head h2 { display: flex; flex-wrap: wrap; align-items: center; gap: .1rem .6rem; font: 500 clamp(1.4rem, 4vw, 2.15rem)/1.2 var(--font-display); color: var(--color-madder-900); }
+  /* the time and the kind of thing, side by side: "December 2026 Events" */
+  .sec-period { color: var(--color-gold-800); }
+  .sec-period :global(.say-am) { display: none; }
+  :global(html[lang='am']) .sec-period :global(.say-am) { display: inline; }
+  :global(html[lang='am']) .sec-period :global(.say-en) { display: none; }
+  .sec-count { min-width: 1.6rem; padding: .22rem .5rem; border-radius: 1rem; background: color-mix(in oklab, var(--color-gold-500) 26%, transparent); font: 600 .72rem/1 var(--font-ui); text-align: center; color: var(--color-gold-900); }
+  .sec-hint { font: italic 400 1rem/1.4 var(--font-serif); color: var(--color-ink-600); }
+  .sec-none { padding: .35rem 0 .1rem; font: italic 400 1.02rem/1.5 var(--font-serif); color: var(--color-ink-500); }
+  .none { color: var(--color-ink-600); }
+
+  /* ── events: small, one card a day ── */
+  .events { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: .6rem; align-items: stretch; list-style: none; }
+  .events > :global(li) { display: flex; }
+  .ev { flex: 1; }
+  .ev { display: grid; grid-template-columns: 3.7rem minmax(0, 1fr); border: 1px solid var(--rule-soft); background: var(--color-vellum-50); }
+  .ev-date { display: grid; align-content: center; justify-items: center; gap: .05rem; padding: .55rem .2rem; background: var(--color-madder-800); color: var(--color-vellum-50); text-align: center; }
+  .ev-wd, .ev-mo { font: 600 .58rem/1.3 var(--font-ui); letter-spacing: .12em; text-transform: uppercase; color: var(--color-gold-300); }
+  .ev-num { font: 500 1.65rem/1.05 var(--font-display); }
+  .ev-body { min-width: 0; padding: .5rem .75rem .5rem; }
+  .ev-rows li { display: grid; grid-template-columns: 6.3rem minmax(0, 1fr); gap: .5rem; align-items: baseline; padding-block: .17rem; }
+  .ev-time { font: 600 .68rem/1.4 var(--font-ui); letter-spacing: .02em; color: var(--color-gold-900); white-space: nowrap; }
+  .ev-what { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .5rem; min-width: 0; font: 500 .98rem/1.4 var(--font-serif); color: var(--color-madder-900); overflow-wrap: anywhere; }
+  .ev-what .geez { font-size: .98rem; }
+  .ev-en { font: 500 .8rem/1.3 var(--font-serif); color: var(--color-ink-600); }
+  :global(html[lang='am']) .ev-en { display: none; }
+  .ev .more { padding-block: .3rem .15rem; font-size: .74rem; }
+  .ev .more b { font-weight: 600; text-decoration: none; }
+  .ev.is-today { border-color: var(--color-gold-600); box-shadow: 0 0 0 1px var(--color-gold-600); }
+  .ev.is-today .ev-date { background: var(--color-gold-700); }
+  .ev.is-today .ev-wd, .ev.is-today .ev-mo { color: var(--color-vellum-50); }
+  .events > :global(li.is-past) .ev { opacity: .72; }
+  .events > :global(li.is-past) .ev:hover { opacity: 1; }
+
+  /* ── notices and journal: paper pinned to the board ── */
+  .cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.6rem 1.25rem; align-items: start; list-style: none; padding-top: .5rem; }
+  @media (min-width: 48rem) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 68rem) { .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+  .card { position: relative; border: 1px solid var(--rule-soft); border-top: 4px solid var(--tone, var(--color-gold-500)); background: linear-gradient(170deg, var(--color-vellum-50), color-mix(in oklab, var(--color-vellum-100) 60%, var(--color-vellum-50))); padding: 1.25rem 1.25rem 1.1rem; box-shadow: 0 1.1rem 2rem -1.6rem rgba(41, 30, 20, .55); scroll-margin-top: 9rem; }
+  .card:target { outline: 2px solid var(--color-gold-600); outline-offset: .4rem; }
+  .is-live .cards > :global(li:nth-child(odd)) .card { rotate: -.4deg; }
+  .is-live .cards > :global(li:nth-child(even)) .card { rotate: .4deg; }
+  .card { transition: rotate .2s ease, translate .2s ease, box-shadow .2s ease; }
+  .is-live .cards > :global(li) .card:hover, .is-live .cards > :global(li) .card:focus-within { rotate: 0deg; translate: 0 -3px; box-shadow: 0 1.6rem 2.6rem -1.6rem rgba(41, 30, 20, .55); }
+  .pin { position: absolute; top: -.65rem; left: 50%; width: .95rem; height: .95rem; translate: -50% 0; border-radius: 1rem; background: radial-gradient(circle at 35% 30%, var(--color-gold-200), var(--color-gold-600) 60%, var(--color-gold-900)); box-shadow: 0 3px 5px rgba(41, 30, 20, .4); }
+  .card-head { display: flex; justify-content: space-between; gap: .75rem; }
+  .writer { font: 600 .66rem/1.5 var(--font-ui); letter-spacing: .16em; text-transform: uppercase; color: var(--tone, var(--color-gold-800)); }
+  time { display: block; margin-top: .15rem; font: 500 .8rem/1.4 var(--font-ui); color: var(--color-ink-500); }
+  .stamp { flex: none; min-width: 3rem; text-align: center; color: var(--color-gold-900); }
+  /* the Ethiopian date is for Amharic readers; English readers have the date written out beside it */
+  :global(html:not([lang='am'])) .stamp { display: none; }
+  .stamp b { display: block; font-size: 1.3rem; line-height: 1.15; font-weight: 600; }
+  .stamp span { display: block; font-size: .7rem; line-height: 1.2; }
+  .card h3 { margin-top: .5rem; font: 500 1.4rem/1.25 var(--font-serif); color: var(--color-ink-950); overflow-wrap: anywhere; }
+  .card h3 .geez { font-family: var(--font-geez); font-size: .9em; line-height: 1.6; }
+
+  /* a notice shows all of its words: people should not have to click to read it */
+  .full-text { margin-top: .6rem; font: 400 1.04rem/1.7 var(--font-serif); color: var(--color-ink-800); white-space: pre-line; overflow-wrap: anywhere; }
+  .full-text :global(.geez) { line-height: 1.85; }
+  .excerpt { margin-top: .55rem; font: 400 1rem/1.65 var(--font-serif); color: var(--color-ink-700); white-space: pre-line; overflow-wrap: anywhere; }
+  .is-live .excerpt { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; white-space: normal; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1.25rem; margin-top: .6rem; }
+  .more { display: inline-block; padding-block: .55rem; font: 600 .8rem/1.3 var(--font-ui); color: var(--color-madder-800); text-decoration: underline; text-underline-offset: .3em; cursor: pointer; }
+  /* what is attached, on the card itself; a tap goes straight to it */
+  .clips { position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin-top: .9rem; list-style: none; }
+  .clip { display: inline-flex; align-items: center; gap: .35rem; min-height: 2.25rem; padding: .3rem .7rem; border: 1px solid color-mix(in oklab, var(--color-gold-700) 45%, transparent); background: var(--color-vellum-100); font: 600 .76rem/1.2 var(--font-ui); color: var(--color-ink-800); }
+  .clip:hover { border-color: var(--color-madder-700); color: var(--color-madder-800); }
+  .clip svg { width: .9rem; height: .9rem; }
+  .clip-pdf { border-color: var(--color-madder-700); color: var(--color-madder-800); }
+  .clip-more { font: 600 .76rem var(--font-ui); color: var(--color-ink-500); }
+
+  /* the whole journal card opens its story */
+  .card-journal .more::after { content: ''; position: absolute; inset: 0; }
+
+  .photo { margin: -1.25rem -1.25rem 1rem; aspect-ratio: 1.9; overflow: hidden; background: var(--color-ink-900); }
+  .photo :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .pinned { color: var(--color-gold-800); }
+
+  .usual { margin-top: 1rem; }
+  .events-foot { display: flex; flex-wrap: wrap; gap: .5rem 1rem; margin-top: 1.25rem; padding-top: .9rem; border-top: 1px solid var(--rule-soft); font-size: .95rem; color: var(--color-ink-600); }
+  .events-foot a { color: var(--color-madder-800); text-decoration: underline; text-underline-offset: .25em; }
+
+  .empty { margin-top: 1rem; padding: 2.5rem 1rem; border: 1px dashed color-mix(in oklab, var(--color-gold-700) 50%, transparent); background: var(--color-vellum-50); text-align: center; }
+  .empty p { margin-bottom: 1rem; color: var(--color-ink-600); }
+  .empty-buttons { justify-content: center; }
+  .show-more { display: block; margin: 1.5rem auto 0; padding-inline: 2rem; }
+
+  /* ── the open note ── */
+  .reader { width: min(42rem, 100vw - 1.5rem); max-height: min(52rem, 100svh - 2rem); margin: auto; padding: 0; border: 1px solid color-mix(in oklab, var(--color-gold-700) 55%, transparent); border-top: 6px solid var(--tone, var(--color-gold-500)); background: var(--color-vellum-50); color: var(--color-ink-800); box-shadow: 0 2rem 5rem rgba(15, 10, 6, .45); overscroll-behavior: contain; }
+  .reader::backdrop { background: rgba(10, 14, 28, .66); backdrop-filter: blur(3px); }
+  .reader form { position: sticky; top: 0; z-index: 1; display: flex; justify-content: flex-end; height: 0; }
+  .close { display: inline-flex; align-items: center; justify-content: center; width: 2.75rem; height: 2.75rem; margin: .5rem; border: 1px solid var(--rule-soft); border-radius: 2rem; background: var(--color-vellum-50); font-size: 1.6rem; line-height: 1; color: var(--color-madder-800); cursor: pointer; }
+  .reader-body { padding: 1.75rem 1.4rem 2rem; }
+  @media (min-width: 40rem) { .reader-body { padding: 2.25rem 2.75rem 2.5rem; } }
+  .reader-body > .writer { padding-right: 3rem; }
+  .reader-date { margin-top: .25rem; padding-right: 3rem; font: 500 .85rem/1.5 var(--font-ui); color: var(--color-ink-500); }
+  .reader h2 { margin-top: .8rem; padding-bottom: .9rem; border-bottom: 1px solid var(--rule-soft); font: 500 clamp(1.6rem, 4.5vw, 2.3rem)/1.2 var(--font-serif); color: var(--color-ink-950); overflow-wrap: anywhere; }
+  .full { margin-top: 1rem; font: 400 1.12rem/1.8 var(--font-serif); white-space: pre-line; overflow-wrap: anywhere; }
+  .reader figure { margin: 1.25rem 0 0; }
+  .reader figure :global(img) { width: 100%; height: auto; }
+  .reader figcaption { margin-top: .35rem; font: 500 .8rem/1.4 var(--font-ui); color: var(--color-ink-500); }
+  .program li { padding-block: .85rem; border-bottom: 1px solid var(--rule-soft); }
+  .program li:last-child { border-bottom: 0; }
+  .program .time { font: 600 .74rem/1.4 var(--font-ui); letter-spacing: .03em; color: var(--color-gold-900); }
+  .program .what { display: flex; flex-wrap: wrap; align-items: baseline; gap: .1rem .6rem; font-size: 1.12rem; line-height: 1.45; color: var(--color-madder-900); overflow-wrap: anywhere; }
+  .what-en { font: 500 .9rem/1.4 var(--font-serif); color: var(--color-ink-700); }
+  .note { margin-top: .35rem; font: 400 .95rem/1.6 var(--font-serif); color: var(--color-ink-600); }
+  .note a { color: var(--color-madder-800); text-decoration: underline; text-underline-offset: .2em; overflow-wrap: anywhere; }
+  :global(body:has(.reader[open])) { overflow: hidden; }
+
+  :global(html[lang='am']) :is(.writer, .chip, .status-buttons button, .empty button, .show-more, .tabs-row a, .more, .clip, .picker-label) { font-family: var(--font-geez); letter-spacing: normal; }
+
+  @media (prefers-reduced-motion: reduce) { .card { transition: none; } }
+  @media (prefers-reduced-motion: no-preference) {
+    .reader[open] { animation: note-in .22s ease-out; }
+    @keyframes note-in { from { opacity: 0; translate: 0 1rem; } }
+  }
+</style>

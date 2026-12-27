@@ -1,12 +1,12 @@
 /**
- * ethiopic.ts — the Bahire Hasab (ባሕረ ሐሳብ, "sea of computation")
+ * ethiopic.ts, the Bahire Hasab (ባሕረ ሐሳብ, "sea of computation")
  *
  * The reckoning that the Ethiopian Orthodox Tewahedo Church has used since
  * antiquity to fix the calendar: thirteen months, the Paschalion that governs
  * every movable feast and fast, the monthly commemorations of the saints, and
  * the hours of the day counted from dawn.
  *
- * Everything here is pure arithmetic — no data is fetched, nothing is guessed.
+ * Everything here is pure arithmetic, no data is fetched, nothing is guessed.
  */
 
 /* ─────────────────────────  months & numerals  ───────────────────────── */
@@ -118,12 +118,12 @@ export function formatEth(e: EthDate, style: 'geez' | 'tr' | 'both' = 'both'): s
   const m = MONTHS[e.month - 1];
   if (style === 'geez') return `${m.geez} ${e.day} ቀን ${e.year} ዓ.ም.`;
   if (style === 'tr') return `${m.tr} ${e.day}, ${e.year} E.C.`;
-  return `${m.geez} ${toGeez(e.day)} — ${m.tr} ${e.day}, ${e.year} E.C.`;
+  return `${m.geez} ${e.day} · ${m.tr} ${e.day}, ${e.year} E.C.`;
 }
 
 /* ─────────────────────────  the hours of the day  ─────────────────────────
  * Ethiopian time counts from dawn: 7:00 AM is "1 o'clock in the morning."
- * The clock turns twice — ጠዋት/ከሰዓት by day, ማታ/ለሊት by night.
+ * The clock turns twice, ጠዋት/ከሰዓት by day, ማታ/ለሊት by night.
  */
 
 /** Parse a label like "6:30 PM" or "6:00 AM" into 24-hour parts. */
@@ -135,7 +135,7 @@ export function parseClock(label: string): { h: number; m: number } {
   return { h, m: Number(m[2] ?? 0) };
 }
 
-/** The Ethiopian reading of a label like "6:30 PM" — minutes carried through. */
+/** The Ethiopian reading of a label like "6:30 PM", minutes carried through. */
 export function ethiopianClockOf(label: string) {
   const { h, m } = parseClock(label);
   return toEthiopianClock(h, m);
@@ -154,7 +154,7 @@ export function toEthiopianClock(h24: number, min = 0) {
 
 /* ─────────────────────────  the Paschalion  ─────────────────────────
  * Fasika is fixed by the Julian computus the Church has always kept.
- * Every movable feast and fast is measured out from it in days —
+ * Every movable feast and fast is measured out from it in days,
  * the "tewsak" (ተውሳክ), the appointed increment.
  */
 
@@ -195,11 +195,11 @@ export function movableFeasts(gYear: number): Observance[] {
 
   return [
     F('nenewe',   'ጾመ ነነዌ',      'Tsome Nenewe',    'Fast of Nineveh',        -69, 'fast-start', 'minor', 'Three days, in memory of Jonah’s preaching.'),
-    F('abiy',     'ዓቢይ ጾም',      'Abiy Tsom',       'Great Lent begins',      -55, 'fast-start', 'great', 'Fifty-five days — the longest fast of the year.'),
+    F('abiy',     'ዓቢይ ጾም',      'Abiy Tsom',       'Great Lent begins',      -55, 'fast-start', 'great', 'Fifty-five days, the longest fast of the year.'),
     F('debrezeit','ደብረ ዘይት',     'Debre Zeit',      'Mount of Olives Sunday', -28, 'feast',      'minor', 'Mid-Lent; the Lord’s discourse on the last things.'),
     F('hosanna',  'ሆሳዕና',        'Hosanna',         'Palm Sunday',             -7, 'feast',      'major'),
     F('siklet',   'ስቅለት',        'Siklet',          'Good Friday',             -2, 'fast',       'great', 'Kept in the church from morning until the ninth hour.'),
-    F('fasika',   'ትንሣኤ / ፋሲካ',  'Tinsae · Fasika', 'Resurrection — Pascha',    0, 'feast',      'great', 'The feast of feasts. The night vigil ends at cockcrow.'),
+    F('fasika',   'ትንሣኤ / ፋሲካ',  'Tinsae · Fasika', 'Resurrection (Pascha)',    0, 'feast',      'great', 'The feast of feasts. The night vigil ends at cockcrow.'),
     F('rikbe',    'ርክበ ካህናት',    'Rikbe Kahnat',    'Council of the Fathers',  24, 'feast',      'minor'),
     F('erget',    'ዕርገት',        'Erget',           'Ascension',               39, 'feast',      'major'),
     F('peraklit', 'በዓለ ጰራቅሊጦስ', 'Peraklitos',      'Pentecost',               49, 'feast',      'great'),
@@ -211,16 +211,16 @@ export function movableFeasts(gYear: number): Observance[] {
 type DayOfMonth = number | ((ethYear: number) => number);
 
 const FIXED: Array<[number, DayOfMonth, string, string, string, Observance['kind'], Observance['rank'], string?]> = [
-  [1,  1,  'እንቁጣጣሽ',        'Enkutatash',       'Ethiopian New Year',           'feast', 'great', 'Meskerem 1 — the rains end and the meskel daisies open.'],
+  [1,  1,  'እንቁጣጣሽ',        'Enkutatash',       'Ethiopian New Year',           'feast', 'great', 'Meskerem 1: the rains end and the meskel daisies open.'],
   [1,  17, 'መስቀል',          'Meskel',           'Finding of the True Cross',    'feast', 'great', 'The Demera bonfire is lit on the eve.'],
   [2,  10, 'በዓለ መስቀል',      'Ba’ale Meskel',    'Commemoration of the Cross',   'feast', 'minor'],
   [3,  15, 'ጾመ ነቢያት',       'Tsome Nebiyat',    'Advent Fast begins',           'fast-start', 'major', 'Forty-three days of preparation for the Nativity.'],
   [3,  21, 'ማርያም ጽዮን',      'Mariam Tsion',     'Our Lady of Zion, Axum',       'feast', 'major'],
   [4,  gennaDay, 'ልደት / ገና', 'Ledet · Genna',   'Nativity of Our Lord',         'feast', 'great', 'The liturgy begins on the eve and runs through the night.'],
   [5,  10, 'ጾመ ገሀድ',        'Tsome Gahad',      'Fast on the eve of Timket',    'fast', 'minor'],
-  [5,  11, 'ጥምቀት',          'Timket',           'Theophany — Baptism of Christ','feast', 'great', 'The tabot is carried out in procession to the water.'],
+  [5,  11, 'ጥምቀት',          'Timket',           'Theophany (Baptism of Christ)','feast', 'great', 'The tabot is carried out in procession to the water.'],
   [5,  12, 'ቃና ዘገሊላ',       'Kana Zegelila',    'Wedding at Cana',              'feast', 'minor'],
-  [6,  16, 'ኪዳነ ምሕረት',      'Kidane Mihret',    'The Covenant of Mercy',        'patronal', 'great', 'The patronal feast of this parish — the day Our Lady received the covenant.'],
+  [6,  16, 'ኪዳነ ምሕረት',      'Kidane Mihret',    'The Covenant of Mercy',        'patronal', 'great', 'The patronal feast of this parish, the day Our Lady received the covenant.'],
   [7,  27, 'መድኃኔ ዓለም',      'Medhane Alem',     'Saviour of the World',         'feast', 'major'],
   [8,  23, 'ቅዱስ ጊዮርጊስ',     'Kidus Giorgis',    'St George the Martyr',         'feast', 'major'],
   [9,  1,  'ልደታ ለማርያም',     'Lideta LeMariam',  'Nativity of Our Lady',         'feast', 'major'],
@@ -266,9 +266,13 @@ export function daysUntil(date: Date, from = new Date()): number {
 export const countdownLabel = (days: number) =>
   days === 0 ? 'today' : days === 1 ? 'tomorrow' : `in ${days} days`;
 
+/** The same, in Amharic: ዛሬ, ነገ, "after 13 days". */
+export const countdownLabelAm = (days: number) =>
+  days === 0 ? 'ዛሬ' : days === 1 ? 'ነገ' : `ከ${days} ቀን በኋላ`;
+
 /* ─────────────────────────  the monthly commemorations  ─────────────────────────
  * Every day of every Ethiopian month keeps its own remembrance. The 16th is
- * Kidane Mihret — which is why this parish keeps a monthly feast as well as
+ * Kidane Mihret, which is why this parish keeps a monthly feast as well as
  * the great one in Yekatit.
  */
 
@@ -324,21 +328,21 @@ export function fastStatus(date = new Date()): FastStatus {
   const between = (a: Date, b: Date) => d >= a && d <= b;
   const p = fasika(gy);
 
-  // Great Lent — the fifty-five days, Nineveh, and Passion week.
+  // Great Lent, the fifty-five days, Nineveh, and Passion week.
   if (between(addDays(p, -55), addDays(p, -1)))
-    return { fasting: true, geez: 'ዓቢይ ጾም', tr: 'Abiy Tsom', reason: 'Great Lent — the fast of fifty-five days.' };
+    return { fasting: true, geez: 'ዓቢይ ጾም', tr: 'Abiy Tsom', reason: 'Great Lent: the fast of fifty-five days.' };
   if (between(addDays(p, -69), addDays(p, -67)))
     return { fasting: true, geez: 'ጾመ ነነዌ', tr: 'Tsome Nenewe', reason: 'The three-day Fast of Nineveh.' };
 
-  // The fifty days of Pascha — no fasting at all, even Wednesday and Friday.
+  // The fifty days of Pascha, no fasting at all, even Wednesday and Friday.
   if (between(p, addDays(p, 49)))
     return { fasting: false, geez: 'ሰሙነ ትንሣኤ', tr: 'Days of the Resurrection', reason: 'The fifty days after Fasika: the fast is loosed, even on Wednesday and Friday.' };
 
-  // Apostles' Fast — Pentecost + 1 through Hamle 5.
+  // Apostles' Fast, Pentecost + 1 through Hamle 5.
   if (between(addDays(p, 50), fromEthiopic({ year: toEthiopic(p).year, month: 11, day: 5 })))
     return { fasting: true, geez: 'ጾመ ሐዋርያት', tr: 'Tsome Hawaryat', reason: 'The Fast of the Apostles.' };
 
-  // Filseta — Nehase 1–16.
+  // Filseta, Nehase 1–16.
   if (eth.month === 12 && eth.day <= 16)
     return { fasting: true, geez: 'ጾመ ፍልሰታ', tr: 'Tsome Filseta', reason: 'The Fast of the Assumption of Our Lady.' };
 
@@ -348,19 +352,19 @@ export function fastStatus(date = new Date()): FastStatus {
   if (eth.month === 5 && eth.day === 11)
     return { ...NOT_FASTING, reason: 'Timket: the feast of the Theophany lifts the fast.' };
 
-  // Gahad — the eve of Timket. (The eve of Genna already falls within Advent.)
+  // Gahad, the eve of Timket. (The eve of Genna already falls within Advent.)
   if (eth.month === 5 && eth.day === 10)
     return { fasting: true, geez: 'ጾመ ገሀድ', tr: 'Tsome Gahad', reason: 'Gahad, the fast on the eve of Timket.' };
 
-  // Advent — Hidar 15 up to the eve of Genna.
+  // Advent, Hidar 15 up to the eve of Genna.
   if ((eth.month === 3 && eth.day >= 15) || (eth.month === 4 && eth.day < gennaDay(eth.year)))
     return { fasting: true, geez: 'ጾመ ነቢያት', tr: 'Tsome Nebiyat', reason: 'The Fast of the Prophets, before the Nativity.' };
 
   // The weekly fast.
   if (dow === 3 || dow === 5)
     return { fasting: true, geez: 'ጾመ ድኅነት', tr: 'Tsome Dihnet', reason: dow === 3
-      ? 'Wednesday — the day the counsel was taken against Our Lord.'
-      : 'Friday — the day of the Crucifixion.' };
+      ? 'Wednesday: the day the counsel was taken against Our Lord.'
+      : 'Friday: the day of the Crucifixion.' };
 
   return { ...NOT_FASTING, reason: 'No fast is appointed today.' };
 }
@@ -375,8 +379,6 @@ export function dayReport(date = new Date()) {
     eth,
     month,
     weekday,
-    geezDay: toGeez(eth.day),
-    geezYear: toGeez(eth.year),
     commemoration: MONTHLY[eth.day] ?? null,
     fast: fastStatus(date),
     formatted: formatEth(eth),

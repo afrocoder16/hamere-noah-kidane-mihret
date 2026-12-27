@@ -57,3 +57,6 @@ The monthly calendar writes its own Amharic, in [`FaithCalendar.astro`](../src/c
 ## Keeping translations current
 
 When an English sentence changes, its old entry stops matching and the new sentence appears in English until a new entry is added. Check Amharic after editing page text.
+
+
+A few Amharic date labels on the About timeline (for example "4ኛው መቶ ክፍለ ዘመን") use non-breaking spaces between the words of "መቶ ክፍለ ዘመን", so the phrase stays together when the label wraps. They look like ordinary spaces. Keep them when you edit those entries, or copy the whole value.

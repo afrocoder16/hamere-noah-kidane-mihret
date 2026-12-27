@@ -1,0 +1,22 @@
+---
+import { splitText } from '../../lib/links';
+
+interface Props {
+  english: string;
+  amharic: string;
+  /** addresses typed in the text: `tap` makes them links, `short` only shortens them */
+  links?: 'tap' | 'short';
+}
+const { english, amharic, links } = Astro.props;
+const parts = (text: string) => (links ? splitText(text) : [{ text }]);
+---
+
+{english && <span class:list={[amharic && 'notice-english']} lang="en" translate="no">{parts(english).map((part) => part.url && links === 'tap' ? <a class="typed-link" href={part.url} target="_blank" rel="noopener noreferrer">{part.text}</a> : part.text)}</span>}
+{amharic && <span class:list={['geez', english && 'notice-amharic']} lang="am" translate="no">{parts(amharic).map((part) => part.url && links === 'tap' ? <a class="typed-link" href={part.url} target="_blank" rel="noopener noreferrer">{part.text}</a> : part.text)}</span>}
+
+<style>
+  .notice-amharic { display: none; }
+  :global(html[lang='am']) .notice-amharic { display: inline; }
+  :global(html[lang='am']) .notice-english { display: none; }
+  .typed-link { color: var(--color-madder-800); text-decoration: underline; text-underline-offset: .2em; overflow-wrap: anywhere; }
+</style>

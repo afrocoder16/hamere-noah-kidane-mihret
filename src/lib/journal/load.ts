@@ -1,28 +1,8 @@
 /** load.ts: reads the published Google Sheet for the parish journal at build time. */
-import { DEFAULT_JOURNAL_IMAGE, parseJournalCsv, type JournalUpdate, type ParsedJournal } from './parse-csv';
+import { readSheet } from '../read-sheet';
+import { DEFAULT_JOURNAL_IMAGE, parseJournalCsv, type JournalUpdate } from './parse-csv';
 
 export type { JournalUpdate };
-
-async function readSheet(sheetUrl: string): Promise<ParsedJournal> {
-  // A build gets three tries; the dev server answers at once.
-  const delays = import.meta.env.DEV ? [0] : [0, 2_000, 5_000];
-  let failure: unknown;
-
-  for (const delay of delays) {
-    if (delay) await new Promise((resolve) => setTimeout(resolve, delay));
-    try {
-      const response = await fetch(sheetUrl, { signal: AbortSignal.timeout(10_000) });
-      if (!response.ok) throw new Error(`Google Sheets returned ${response.status}`);
-      const parsed = parseJournalCsv(await response.text());
-      if (!parsed) throw new Error('The published sheet is missing required journal columns.');
-      return parsed;
-    } catch (error) {
-      failure = error;
-    }
-  }
-
-  throw failure;
-}
 
 async function withAvailableDriveImages(updates: JournalUpdate[]): Promise<JournalUpdate[]> {
   const driveUrls = [...new Set(updates.flatMap((update) => update.data.photos.map((photo) => photo.src)))]
@@ -30,22 +10,31 @@ async function withAvailableDriveImages(updates: JournalUpdate[]): Promise<Journ
   const availability = new Map(await Promise.all(driveUrls.map(async (src) => {
     try {
       const response = await fetch(src, { method: 'HEAD', signal: AbortSignal.timeout(10_000) });
-      return [src, response.ok && response.headers.get('content-type')?.startsWith('image/') === true] as const;
+      const type = response.headers.get('content-type') ?? '';
+      return [src, { picture: response.ok && type.startsWith('image/'), file: response.ok && /^(application|audio|video)\//.test(type) }] as const;
     } catch {
-      return [src, false] as const;
+      return [src, { picture: false, file: false }] as const;
     }
   })));
 
-  return updates.map((update) => ({
-    ...update,
-    data: {
-      ...update.data,
-      photos: update.data.photos.map((photo) => ({
-        ...photo,
-        src: availability.get(photo.src) === false ? DEFAULT_JOURNAL_IMAGE : photo.src,
-      })),
-    },
-  }));
+  return updates.map((update) => {
+    const files = update.data.photos
+      .filter((photo) => availability.get(photo.src)?.file)
+      .map((photo) => `https://drive.google.com/file/d/${new URL(photo.src).searchParams.get('id')}/view`);
+    const links = [...new Set([...update.data.links, ...files])];
+    return {
+      ...update,
+      data: {
+        ...update.data,
+        link: links[0],
+        links,
+        photos: update.data.photos.map((photo) => ({
+          ...photo,
+          src: availability.get(photo.src)?.picture === false ? DEFAULT_JOURNAL_IMAGE : photo.src,
+        })),
+      },
+    };
+  });
 }
 
 async function readParishJournal(): Promise<JournalUpdate[]> {
@@ -54,7 +43,9 @@ async function readParishJournal(): Promise<JournalUpdate[]> {
   if (!sheetUrl) return [];
 
   try {
-    const { updates, warnings } = await readSheet(sheetUrl);
+    const { updates, warnings } = await readSheet(
+      sheetUrl, parseJournalCsv, 'The published sheet is missing required journal columns.',
+    );
     for (const warning of warnings) console.warn(`[parish journal] ${warning}`);
     return await withAvailableDriveImages(updates);
   } catch (error) {

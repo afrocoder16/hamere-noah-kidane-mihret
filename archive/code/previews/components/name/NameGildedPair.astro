@@ -1,0 +1,135 @@
+---
+/**
+ * PREVIEW ONLY. Name section design 3, "The Gilded Pair" (closest to today).
+ * The same parchment section, with each name on its own gilded plaque. A cross in a roundel ties each plaque
+ * to the icon in its arch, and the feast days hang below as a gold-and-red ribbon.
+ */
+import CrossDivider from '../../ornament/CrossDivider.astro';
+import Harag from '../../ornament/Harag.astro';
+import ArchFrame from '../../ornament/ArchFrame.astro';
+import MeskelCross from '../../ornament/MeskelCross.astro';
+import { NAME } from '../../../data/preview-name';
+import { toGeez } from '../../../lib/ethiopic';
+import { u } from '../../../lib/url';
+
+const [first, second] = NAME.names;
+---
+
+<section class="relative overflow-hidden border-b border-[var(--rule)] bg-vellum-50">
+  <div class="absolute inset-0 opacity-35" aria-hidden="true"
+       style="background-image:radial-gradient(circle at 1px 1px,rgba(110,78,18,.18) 1px,transparent 0);background-size:18px 18px"></div>
+  <div class="absolute inset-x-0 top-0"><CrossDivider tone="light" size={38} /></div>
+  <div class="pointer-events-none absolute inset-0" aria-hidden="true">
+    <img src={u('/images/parish/decorative/cherub.webp')} alt="" class="absolute top-9 -left-8 w-32 -rotate-6 opacity-[.13] mix-blend-multiply sm:w-48 lg:-top-2 lg:left-1 lg:w-72 lg:opacity-[.15]" loading="lazy" />
+    <img src={u('/images/parish/decorative/cherub.webp')} alt="" class="absolute top-9 -right-8 w-32 rotate-6 opacity-[.13] mix-blend-multiply sm:w-48 lg:-top-2 lg:right-1 lg:w-72 lg:opacity-[.15]" loading="lazy" />
+  </div>
+
+  <div class="relative z-10 mx-auto max-w-[1240px] px-5 py-20 lg:px-8 lg:py-28">
+    <header class="mb-14 max-w-2xl">
+      <p class="rubric">{NAME.kicker}</p>
+      <h2 class="mt-4 text-[clamp(1.9rem,4vw,2.9rem)]">{NAME.heading}</h2>
+      <p class="mt-4 max-w-xl text-[1.05rem] leading-relaxed text-ink-600">{NAME.intro}</p>
+    </header>
+
+    <div class="grid gap-y-3 xl:grid-cols-[1fr_5.5rem_auto_5.5rem_1fr] xl:items-stretch xl:gap-y-0">
+      <!-- the first plaque -->
+      <article class="plaque relative mx-auto w-full max-w-2xl xl:max-w-none" data-reveal>
+          <div class="plaque-numeral" aria-hidden="true"><span class="geez">{toGeez(1)}</span></div>
+          <div class="relative h-full border-2 border-gold-600/70 bg-vellum-100 px-7 pt-12 pb-9 shadow-lifted sm:px-10 xl:px-8">
+            <div class="pointer-events-none absolute inset-[6px] border border-gold-700/35" aria-hidden="true"></div>
+            <div class="absolute inset-x-3 top-3 opacity-80" aria-hidden="true"><Harag variant="chain" height={14} /></div>
+            <p class="geez relative mt-3 text-[clamp(2.4rem,7vw,3.9rem)] xl:text-[clamp(2.2rem,3.4vw,3rem)] leading-tight text-madder-800">{first.geez}</p>
+            <p class="relative mt-3 font-display text-[1.15rem] tracking-[.08em] text-gold-800 uppercase">{first.tr}</p>
+            <p class="relative mt-1 text-[1.02rem] italic text-ink-600">“{first.en}”</p>
+            <div class="relative my-5 h-px w-24 bg-gold-700/45"></div>
+            <p class="relative max-w-[50ch] text-[1.02rem] leading-[1.72] text-ink-700">{first.body}</p>
+          </div>
+        </article>
+
+      <!-- the first cross -->
+      <div class="tie self-center" aria-hidden="true">
+        <span class="tie-cord"></span><span class="relative z-10 flex h-16 w-16 shrink-0 items-center justify-center rounded-full border border-gold-600/70 bg-vellum-50 shadow-panel"><MeskelCross size={42} stroke="var(--color-madder-700)" accent="var(--color-gold-500)" /></span><span class="tie-cord"></span>
+      </div>
+
+      <!-- the icon, in its arch -->
+      <figure class="mx-auto w-[min(76vw,17.5rem)] self-center py-2" data-reveal style="--reveal-delay:120ms">
+        <ArchFrame
+          src={u(NAME.iconSrc)}
+          alt={NAME.iconAlt}
+          ratio="3 / 4.2"
+          position="50% 22%"
+          loading="lazy"
+        />
+        <figcaption class="mt-5 text-center">
+          <span class="geez block text-[1.3rem] text-madder-800">{second.geez}</span>
+          <span class="mt-1 block font-ui text-[.62rem] tracking-[.2em] text-ink-500 uppercase">{second.en}</span>
+        </figcaption>
+      </figure>
+
+      <!-- the second cross -->
+      <div class="tie self-center" aria-hidden="true">
+        <span class="tie-cord"></span><span class="relative z-10 flex h-16 w-16 shrink-0 items-center justify-center rounded-full border border-gold-600/70 bg-vellum-50 shadow-panel"><MeskelCross size={42} stroke="var(--color-madder-700)" accent="var(--color-gold-500)" /></span><span class="tie-cord"></span>
+      </div>
+
+      <!-- the second plaque -->
+      <article class="plaque relative mx-auto w-full max-w-2xl xl:max-w-none" data-reveal style="--reveal-delay:160ms">
+        <div class="plaque-numeral" aria-hidden="true"><span class="geez">{toGeez(2)}</span></div>
+        <div class="relative h-full border-2 border-gold-600/70 bg-vellum-100 px-7 pt-12 pb-9 shadow-lifted sm:px-10 xl:px-8">
+          <div class="pointer-events-none absolute inset-[6px] border border-gold-700/35" aria-hidden="true"></div>
+          <div class="absolute inset-x-3 top-3 opacity-80" aria-hidden="true"><Harag variant="chain" height={14} flip /></div>
+          <p class="geez relative mt-3 text-[clamp(2.4rem,7vw,3.9rem)] xl:text-[clamp(2.2rem,3.4vw,3rem)] leading-tight text-madder-800">{second.geez}</p>
+          <p class="relative mt-3 font-display text-[1.15rem] tracking-[.08em] text-gold-800 uppercase">{second.tr}</p>
+          <p class="relative mt-1 text-[1.02rem] italic text-ink-600">“{second.en}”</p>
+          <div class="relative my-5 h-px w-24 bg-gold-700/45"></div>
+          <p class="relative max-w-[50ch] text-[1.02rem] leading-[1.72] text-ink-700">{second.body}</p>
+        </div>
+      </article>
+    </div>
+
+    <!-- the ribbon with the feast days -->
+    <div class="relative mx-auto mt-14 max-w-3xl" data-reveal>
+      <div class="ribbon px-10 py-5 text-center sm:px-16">
+        <p class="font-display text-[clamp(.98rem,2.6vw,1.15rem)] leading-relaxed text-gold-200">
+          Kept especially on {NAME.feastEth}
+          <span class="geez text-gold-300">&#8202;({NAME.feastGeez})</span>, and remembered on the sixteenth of every month.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* the number sits on the plaque's top edge, in a gold roundel */
+  .plaque-numeral {
+    position: absolute; z-index: 5; top: -1.55rem; left: 50%; transform: translateX(-50%);
+    width: 3.1rem; height: 3.1rem; display: grid; place-items: center; border-radius: 999px;
+    background: radial-gradient(circle at 35% 30%, var(--color-gold-300), var(--color-gold-600));
+    box-shadow: 0 0 0 3px var(--color-vellum-100), 0 0 0 4px var(--color-gold-700), 0 6px 16px -4px rgba(20,16,12,.5);
+    color: var(--color-madder-900); font-size: 1.5rem; line-height: 1;
+  }
+  .plaque { margin-top: 1.6rem; }
+  @media (min-width: 1280px) { .plaque { margin-top: 1.6rem; } }
+
+  /* the cord between a plaque and the icon: a short gold plait on either side of the cross */
+  .tie { display: flex; align-items: center; justify-content: center; height: 4.5rem; }
+  .tie-cord {
+    flex: 1; height: 8px; min-width: .25rem;
+    background:
+      repeating-linear-gradient(135deg, var(--color-gold-600) 0 3px, transparent 3px 6px),
+      var(--color-madder-800);
+    border-top: 1px solid var(--color-gold-300); border-bottom: 1px solid var(--color-gold-700);
+  }
+  @media (min-width: 1280px) { .tie { height: auto; } }
+
+  .ribbon {
+    position: relative;
+    background: linear-gradient(180deg, var(--color-madder-700), var(--color-madder-900));
+    clip-path: polygon(0 0, 100% 0, calc(100% - 26px) 50%, 100% 100%, 0 100%, 26px 50%);
+    box-shadow: inset 0 0 0 1px rgba(227, 190, 99, .5);
+  }
+  .ribbon::before, .ribbon::after {
+    content: ''; position: absolute; top: 5px; bottom: 5px; width: 1px; background: rgba(227, 190, 99, .6);
+  }
+  .ribbon::before { left: 40px; }
+  .ribbon::after { right: 40px; }
+</style>

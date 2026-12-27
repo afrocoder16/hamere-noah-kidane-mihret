@@ -1,0 +1,21 @@
+---
+/** PREVIEW ONLY. A visible label above one design, and the data-design wrapper around it. */
+interface Props {
+  n: number;
+  name: string;
+  kind: string;
+  blurb: string;
+}
+const { n, name, kind, blurb } = Astro.props;
+---
+
+<div id={`design-${n}`} class="scroll-mt-[132px] border-y border-gold-600/30 bg-ink-800 px-5 py-4 text-vellum-100 lg:px-8">
+  <div class="mx-auto flex max-w-[1240px] flex-wrap items-baseline gap-x-4 gap-y-1">
+    <span class="font-display text-[1.15rem] text-gold-300">Design {n} · {name}</span>
+    <span class="font-ui text-[.62rem] tracking-[.22em] text-madder-300 uppercase">{kind}</span>
+    <span class="basis-full text-[.95rem] leading-snug text-vellum-200/75">{blurb}</span>
+  </div>
+</div>
+<div data-design={n} class="relative">
+  <slot />
+</div>

@@ -1,0 +1,25 @@
+---
+/** PREVIEW ONLY. Three designs for the Home "Two names. One calling." section, stacked. Not linked from the site, not committed. */
+import PreviewShell from '../components/previews/PreviewShell.astro';
+import DesignFrame from '../components/previews/DesignFrame.astro';
+import NameDiptych from '../components/previews/name/NameDiptych.astro';
+import NameVoyage from '../components/previews/name/NameVoyage.astro';
+import NameGildedPair from '../components/previews/name/NameGildedPair.astro';
+
+const designs = [
+  { n: 1, name: 'The Diptych', kind: 'Elegant', blurb: 'Two facing leaves, like a hinged icon: the Ark on the left, the Covenant of Mercy on the right, joined by a cross. The leaves swing open when you arrive.' },
+  { n: 2, name: 'The Voyage', kind: 'Bold', blurb: 'A story you scroll through. The water rises and lifts the Ark; then gold rays open round the icon. A ፩ and ፪ show where you are.' },
+  { n: 3, name: 'The Gilded Pair', kind: 'Close to today', blurb: 'Today’s parchment section, with each name on its own gilded plaque, tied by a knot to the icon in its arch. The feast days hang below as a ribbon.' },
+];
+---
+
+<PreviewShell
+  title="Name section options"
+  heading="“Two names. One calling.”: three designs"
+  note="Only this section of the Home page. Same words in all three. The Ark is drawn in code; the icon is the parish’s own picture. Nothing on the real site has changed."
+  designs={designs}
+>
+  <DesignFrame {...designs[0]}><NameDiptych /></DesignFrame>
+  <DesignFrame {...designs[1]}><NameVoyage /></DesignFrame>
+  <DesignFrame {...designs[2]}><NameGildedPair /></DesignFrame>
+</PreviewShell>

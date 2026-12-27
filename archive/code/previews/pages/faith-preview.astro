@@ -1,0 +1,21 @@
+---
+/** PREVIEW ONLY. The Creed and the five mysteries, on vellum and on ink, one above the other. Not linked from the site, not committed. */
+import PreviewShell from '../components/previews/PreviewShell.astro';
+import DesignFrame from '../components/previews/DesignFrame.astro';
+import FiveMysteries from '../components/faith/FiveMysteries.astro';
+
+const designs = [
+  { n: 1, name: 'The Cloth-Bound Book', kind: 'Light, now on the Faith page', blurb: 'Warm vellum all round, and the open book bound in deep red cloth with a gold edge and stacked page edges. Ribbons, arches and page turning as before.' },
+  { n: 2, name: 'The Book by Candlelight', kind: 'Dark, the first version', blurb: 'The same book on near-black ink, with a gold glow behind it. Kept here so the two can be compared.' },
+];
+---
+
+<PreviewShell
+  title="Creed and mysteries options"
+  heading="The Creed and the five mysteries: two backgrounds"
+  note="The same book, the same words and pictures, on two backgrounds. Design 1 is what the Our Faith page uses now. Nothing else on the real site is affected. Try the ribbons and the arrows in each."
+  designs={designs}
+>
+  <DesignFrame {...designs[0]}><FiveMysteries variant="light" /></DesignFrame>
+  <DesignFrame {...designs[1]}><FiveMysteries variant="dark" idPrefix="dark-" /></DesignFrame>
+</PreviewShell>

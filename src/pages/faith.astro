@@ -5,7 +5,6 @@ import FiveMysteries from '../components/faith/FiveMysteries.astro';
 import FaithCalendar from '../components/faith/FaithCalendar.astro';
 import { SACRAMENTS } from '../data/parish';
 import { loadParishCalendar } from '../lib/calendar/load';
-import { toGeez } from '../lib/ethiopic';
 import { u } from '../lib/url';
 
 // The calendar below also lists the parish's services and events once a Google Calendar is connected.
@@ -28,7 +27,7 @@ const hasParishEvents = (await loadParishCalendar()) !== null;
 
   <nav aria-label="Explore Our Faith" class="grid border-b border-gold-700/30 bg-vellum-50 sm:grid-cols-3">
     {[
-      { href: '#five-mysteries', number: '01', title: 'Five mysteries', geez: 'አምስቱ አእማደ ምሥጢር' },
+      { href: '#five-mysteries', number: '01', title: 'Creed and mysteries', geez: 'ሃይማኖትና አእማደ ምሥጢር' },
       { href: '#sacred-art', number: '02', title: 'Sacred art', geez: 'ሥዕለ አድኅኖ' },
       { href: '#calendar', number: '03', title: 'Calendar', geez: 'የቤተ ክርስቲያን ቀን መቁጠሪያ' },
     ].map((item) => (
@@ -47,14 +46,15 @@ const hasParishEvents = (await loadParishCalendar()) !== null;
       <div class="grid gap-14 lg:grid-cols-[0.85fr_1.15fr] lg:gap-20">
         <div data-reveal>
           <p class="rubric">The seven mysteries · ሰባቱ ምሥጢራት</p>
-          <h2 class="mt-4 text-[clamp(1.75rem,3.6vw,2.5rem)]">The sacraments</h2>
+          <h2 class="mt-4 text-[clamp(1.75rem,3.6vw,2.5rem)]">The seven sacraments</h2>
           <p class="mt-6 text-[1.05rem] leading-relaxed text-ink-600">
-            Seven, as in the other apostolic churches, but kept in the Ethiopian manner —
-            infants baptised at forty and eighty days, confession made to one’s own
-            father-confessor, and communion approached only after fasting.
+            Our holy Church teaches and celebrates the seven sacraments instituted by our Lord
+            and Savior Jesus Christ. Through them the faithful receive God’s invisible grace by
+            means of a holy rite that can be seen and heard.
           </p>
           <p class="mt-5 text-[1.05rem] leading-relaxed text-ink-600">
-            For any of them, speak to the priest first. None of them are arranged by form.
+            To learn more about these holy sacraments, or for spiritual guidance, speak with the
+            priests of our parish.
           </p>
           <a href={u('/visit')}
              class="group mt-8 inline-flex items-center gap-3 border border-madder-800 bg-madder-800 px-7 py-3.5 font-ui text-[.8rem] font-bold tracking-[.14em] text-vellum-50 uppercase shadow-panel transition-colors duration-300 hover:bg-transparent hover:text-madder-800">
@@ -67,14 +67,19 @@ const hasParishEvents = (await loadParishCalendar()) !== null;
           {SACRAMENTS.map((s, i) => (
             <li class="grid grid-cols-[2.6rem_1fr] gap-x-5 border-b border-[var(--rule)] py-5"
                 data-reveal style={`--reveal-delay:${i * 60}ms`}>
-              <span class="geez pt-1 text-[1.15rem] leading-none text-gold-600">{toGeez(i + 1)}</span>
+              <span class="geez pt-1 text-[1.15rem] leading-none text-gold-600">{i + 1}</span>
               <div>
                 <div class="flex flex-wrap items-baseline gap-x-3">
-                  <span class="geez text-[1.2rem] leading-tight text-madder-900">{s.geez}</span>
-                  <span class="font-display text-[1.05rem] text-ink-700">{s.en}</span>
-                  <span class="font-ui text-[.7rem] tracking-[.14em] text-gold-700 uppercase">{s.tr}</span>
+                  <span class="geez text-[1.2rem] leading-tight text-madder-900" lang="am" translate="no">{s.geez}</span>
+                  <span class="en-only font-display text-[1.05rem] text-gold-800" translate="no">{s.en}</span>
+                  <span class="en-only font-ui text-[.7rem] tracking-[.14em] text-gold-700 uppercase" translate="no">{s.tr}</span>
                 </div>
-                <p class="mt-1.5 text-[.98rem] leading-relaxed text-ink-600">{s.body}</p>
+                <p class="en-only mt-1.5 text-[.98rem] leading-relaxed text-ink-600" lang="en" translate="no">{s.body}</p>
+                <p class="am-only geez mt-1.5 text-[.98rem] leading-[1.85] text-ink-600" lang="am" translate="no">{s.am}</p>
+                <p class="mt-2.5 font-ui text-[.72rem] leading-snug tracking-[.06em] text-gold-800">
+                  <span class="en-only" lang="en" translate="no">{s.refs.en}</span>
+                  <span class="am-only geez" lang="am" translate="no">{s.refs.am}</span>
+                </p>
               </div>
             </li>
           ))}
@@ -106,7 +111,7 @@ const hasParishEvents = (await loadParishCalendar()) !== null;
       </h2>
       <p class="mx-auto mt-5 max-w-xl text-[1.04rem] leading-relaxed text-vellum-200/70">
         The ceiling of Debre Berhan Selassie at Gondar is covered edge to edge with winged
-        cherub faces — the same face, over and over, in courses like brickwork. Ethiopian
+        cherub faces, the same face, over and over, in courses like brickwork. Ethiopian
         painters make the eyes enormous on purpose. The saints are not decoration. They
         are the congregation you cannot see, and they are watching.
       </p>
@@ -154,3 +159,10 @@ const hasParishEvents = (await loadParishCalendar()) !== null;
   </section>
 
 </Base>
+
+<style>
+  /* each row says the same thing in Amharic and in English; the language switch picks which one shows */
+  .am-only { display: none; }
+  :global(html[lang='am']) .am-only { display: revert; }
+  :global(html[lang='am']) .en-only { display: none; }
+</style>

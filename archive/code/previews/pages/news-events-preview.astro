@@ -1,0 +1,59 @@
+---
+/** PREVIEW ONLY. Three designs for the whole News & Events page, each with its matching Home banner. Not linked from the site, not committed. */
+import PreviewShell from '../components/previews/PreviewShell.astro';
+import DesignFrame from '../components/previews/DesignFrame.astro';
+import HomeContext from '../components/previews/news/HomeContext.astro';
+import NewsHeader from '../components/previews/news/NewsHeader.astro';
+import NewsRest from '../components/previews/news/NewsRest.astro';
+import NewsProclamation from '../components/previews/news/NewsProclamation.astro';
+import NewsNoticeboard from '../components/previews/news/NewsNoticeboard.astro';
+import NewsLedger from '../components/previews/news/NewsLedger.astro';
+import BannerIlluminated from '../components/previews/news/BannerIlluminated.astro';
+import BannerPinned from '../components/previews/news/BannerPinned.astro';
+import BannerLedger from '../components/previews/news/BannerLedger.astro';
+import { loadParishJournal } from '../lib/journal/load';
+import { SAMPLE_NOTICES, LIVE_ON_HOME, daysLeftOnHome } from '../data/preview-notices';
+
+const posts = await loadParishJournal();
+const [top, ...others] = LIVE_ON_HOME;
+const more = others.length;
+
+const designs = [
+  { n: 1, name: 'The Proclamation', kind: 'Elegant', blurb: 'The newest notice is a large manuscript page with the writer’s seal. Older notices follow on a gold timeline, dated in both calendars. Home gets a slim illuminated band.' },
+  { n: 2, name: 'The Noticeboard', kind: 'Bold', blurb: 'A dark board of pinned notes, coloured by who wrote them. New notes wear a ribbon, chips filter by writer, and a long note opens in place. Home gets a red band with the note pinned to it.' },
+  { n: 3, name: 'The Ledger', kind: 'Close to today', blurb: 'A month index that stays beside you, and entries dated like a church register, with the Ethiopian day in big Ge’ez numerals. Home gets a quiet parchment line.' },
+];
+const views = [
+  { id: 'live', label: 'Notice live' },
+  { id: 'after', label: 'After 3 days' },
+];
+---
+
+<PreviewShell
+  title="News & Events options"
+  heading="News & Events: three designs, with the Home banner for each"
+  note="The whole page (top, notices, journal, events) and, above each, how a notice from the Priesthood or Melake Berhan shows on Home for three days. The notices are samples written for this preview. The journal and events cards are the real ones, unchanged. Use “After 3 days” to see Home once the notice has expired."
+  designs={designs}
+  views={views}
+>
+  <DesignFrame {...designs[0]}>
+    {top && <HomeContext><BannerIlluminated notice={top} more={more} prefix="d1-" /></HomeContext>}
+    <NewsHeader variant="lapis" prefix="d1-" />
+    <NewsProclamation notices={SAMPLE_NOTICES} prefix="d1-" />
+    <NewsRest posts={posts} prefix="d1-" />
+  </DesignFrame>
+
+  <DesignFrame {...designs[1]}>
+    {top && <HomeContext><BannerPinned notice={top} daysLeft={daysLeftOnHome(top)} more={more} prefix="d2-" /></HomeContext>}
+    <NewsHeader variant="board" prefix="d2-" />
+    <NewsNoticeboard notices={SAMPLE_NOTICES} prefix="d2-" />
+    <NewsRest posts={posts} prefix="d2-" />
+  </DesignFrame>
+
+  <DesignFrame {...designs[2]}>
+    {top && <HomeContext><BannerLedger notice={top} more={more} prefix="d3-" /></HomeContext>}
+    <NewsHeader variant="parchment" prefix="d3-" />
+    <NewsLedger notices={SAMPLE_NOTICES} prefix="d3-" />
+    <NewsRest posts={posts} prefix="d3-" />
+  </DesignFrame>
+</PreviewShell>

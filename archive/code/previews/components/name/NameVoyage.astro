@@ -1,0 +1,205 @@
+---
+/**
+ * PREVIEW ONLY. Name section design 2, "The Voyage" (bold).
+ * A scroll story on deep blue. First the water rises and lifts the Ark (Hamere Noah, ፩).
+ * Then the Ark gives way and gold rays open around the icon (Kidane Mihret, ፪).
+ * With reduced motion, or without scripts, both names are shown one under the other.
+ */
+import ArkScene from './ArkScene.astro';
+import { NAME } from '../../../data/preview-name';
+import { toGeez } from '../../../lib/ethiopic';
+import { u } from '../../../lib/url';
+
+const [ark, mercy] = NAME.names;
+---
+
+<section class="voy relative bg-lapis-950 text-vellum-100">
+  <header class="relative z-10 mx-auto max-w-3xl px-6 pt-24 pb-10 text-center lg:pt-28">
+    <p class="rubric !text-gold-400">{NAME.kicker}</p>
+    <h2 class="mt-4 !text-vellum-50 text-[clamp(1.9rem,4.4vw,3.1rem)]">{NAME.heading}</h2>
+    <p class="mt-4 text-[1.05rem] leading-relaxed text-vellum-200/80">{NAME.intro}</p>
+  </header>
+
+  <div class="voy-track">
+    <div class="voy-stick">
+      <!-- the sky behind both stories -->
+      <div class="voy-sky absolute inset-0 bg-[radial-gradient(ellipse_70%_60%_at_70%_40%,var(--color-lapis-800),transparent),linear-gradient(180deg,var(--color-lapis-950),#0a1424)]" aria-hidden="true"></div>
+      <div class="voy-glow absolute inset-0" aria-hidden="true"></div>
+
+      <!-- ፩ ፪ : where you are in the story -->
+      <ol class="voy-count absolute top-1/2 left-4 z-20 hidden -translate-y-1/2 flex-col gap-6 sm:left-8 md:flex" aria-hidden="true">
+        <li class="voy-num voy-num-1 geez text-[1.9rem]">{toGeez(1)}</li>
+        <li class="voy-num voy-num-2 geez text-[1.9rem]">{toGeez(2)}</li>
+      </ol>
+
+      <!-- ፩ the Ark -->
+      <div class="voy-stage voy-a">
+        <div class="voy-grid">
+          <div class="voy-copy">
+            <span class="geez block text-[1.6rem] text-gold-400 md:hidden" aria-hidden="true">{toGeez(1)}</span>
+            <p class="geez gilt text-[clamp(2.5rem,7vw,5.2rem)] leading-[1.1] font-700">{ark.geez}</p>
+            <p class="mt-3 font-display text-[1.15rem] tracking-[.1em] text-gold-300 uppercase">{ark.tr}</p>
+            <p class="mt-1 text-[1.05rem] text-vellum-200 italic">“{ark.en}”</p>
+            <div class="my-5 h-px w-24 bg-gold-500/60"></div>
+            <p class="max-w-[52ch] text-[1.03rem] leading-[1.72] text-vellum-100/90">{ark.body}</p>
+          </div>
+          <div class="voy-art voy-art-ark">
+            <div class="voy-window">
+              <ArkScene layers="sky" class="voy-layer" />
+              <ArkScene layers="ark" label="The Ark of Noah riding the flood, with a dove carrying an olive branch" class="voy-layer voy-ark" />
+              <ArkScene layers="waves" class="voy-layer voy-water" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ፪ the Covenant of Mercy -->
+      <div class="voy-stage voy-b">
+        <div class="voy-grid">
+          <div class="voy-copy">
+            <span class="geez block text-[1.6rem] text-gold-400 md:hidden" aria-hidden="true">{toGeez(2)}</span>
+            <p class="geez gilt text-[clamp(2.5rem,7vw,5.2rem)] leading-[1.1] font-700">{mercy.geez}</p>
+            <p class="mt-3 font-display text-[1.15rem] tracking-[.1em] text-gold-300 uppercase">{mercy.tr}</p>
+            <p class="mt-1 text-[1.05rem] text-vellum-200 italic">“{mercy.en}”</p>
+            <div class="my-5 h-px w-24 bg-gold-500/60"></div>
+            <p class="max-w-[52ch] text-[1.03rem] leading-[1.72] text-vellum-100/90">{mercy.body}</p>
+          </div>
+          <div class="voy-art voy-art-mercy">
+            <div class="voy-rays" aria-hidden="true"></div>
+            <div class="voy-icon relative">
+              <div class="absolute -inset-[6px] bg-gradient-to-br from-gold-500 via-gold-300 to-gold-700" style="clip-path:url(#voy-arch)" aria-hidden="true"></div>
+              <div class="relative overflow-hidden bg-ink-900" style="clip-path:url(#voy-arch);aspect-ratio:3 / 4.1">
+                <img
+                  src={u(NAME.iconSrc)}
+                  alt={NAME.iconAlt}
+                  width="1043" height="1508"
+                  class="absolute inset-0 h-full w-full object-cover"
+                  style="object-position:50% 20%"
+                  loading="lazy"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <p class="relative z-10 mx-auto max-w-2xl px-6 pt-10 pb-20 text-center font-display text-[1.08rem] leading-relaxed text-gold-200">
+    Kept especially on {NAME.feastEth}
+    <span class="geez text-gold-400">&#8202;({NAME.feastGeez})</span>, and remembered on the sixteenth of every month.
+  </p>
+
+  <svg width="0" height="0" class="absolute" aria-hidden="true">
+    <defs>
+      <clipPath id="voy-arch" clipPathUnits="objectBoundingBox">
+        <path d="M0.5,0 C0.79,0 0.97,0.075 0.985,0.155 C0.997,0.225 1,0.27 1,0.30 L1,1 L0,1 L0,0.30 C0,0.27 0.003,0.225 0.015,0.155 C0.03,0.075 0.21,0 0.5,0 Z" />
+      </clipPath>
+    </defs>
+  </svg>
+</section>
+
+<style>
+  /* ── the still version: two stories, one under the other ── */
+  .voy-stage { position: relative; padding: 3.5rem 1.5rem; }
+  .voy-grid {
+    margin: 0 auto; display: grid; gap: 2.5rem; align-items: center; max-width: 1180px;
+  }
+  .voy-copy { text-align: left; position: relative; z-index: 2; }
+  .voy-art { display: flex; justify-content: center; position: relative; }
+  .voy-window {
+    position: relative; overflow: hidden; width: min(100%, 22rem); aspect-ratio: 4 / 5;
+    border: 2px solid rgba(227, 190, 99, .7); box-shadow: 0 0 0 6px rgba(14, 26, 46, .9), 0 0 0 7px rgba(227, 190, 99, .4), 0 30px 70px -20px rgba(0, 0, 0, .7);
+    border-radius: 999px 999px 0 0;
+  }
+  .voy-window :global(.voy-layer) { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .voy-icon { width: min(70vw, 19rem); }
+  .voy-rays { display: none; }
+  .voy-glow { display: none; }
+  .voy-sky { display: none; }
+  .voy-count { display: none; }
+  .voy-b { border-top: 1px solid rgba(227, 190, 99, .25); }
+  .voy-b .voy-art { background: radial-gradient(circle at 50% 50%, rgba(227, 190, 99, .22), transparent 62%); padding: 2.5rem 0; }
+
+  @media (min-width: 900px) {
+    .voy-grid { grid-template-columns: 1.05fr .95fr; gap: 4rem; }
+    .voy-stage { padding: 5rem 3rem; }
+    .voy-window { width: min(100%, 25rem); }
+    .voy-icon { width: min(30vw, 20rem); }
+  }
+
+  /* ── the story: a tall track, and a stage that stays while you scroll ── */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.js) .voy { --p: 0; }
+    :global(html.js) .voy-track { height: 380svh; position: relative; }
+    :global(html.js) .voy-stick { position: sticky; top: 0; height: 100svh; min-height: 36rem; overflow: hidden; }
+    :global(html.js) .voy-sky, :global(html.js) .voy-glow { display: block; }
+    :global(html.js) .voy-stage { position: absolute; inset: 0; padding: 5.5rem 1.5rem 2rem; display: flex; align-items: center; border: 0; }
+    :global(html.js) .voy-grid { width: 100%; }
+    :global(html.js) .voy-b .voy-art { background: none; padding: 0; }
+    :global(html.js) .voy-window { width: min(62vw, 16rem, calc((100svh - 25rem) * .8)); }
+    :global(html.js) .voy-icon { width: min(50vw, 13rem, calc((100svh - 25rem) * .73)); }
+    :global(html.js) .voy-copy p:last-child { font-size: .96rem; line-height: 1.62; }
+    @media (min-width: 900px) {
+      :global(html.js) .voy-count { display: flex; }
+      :global(html.js) .voy-copy p:last-child { font-size: 1.03rem; line-height: 1.72; }
+      :global(html.js) .voy-stage { padding: 6rem 6rem 3rem; }
+      :global(html.js) .voy-window { width: min(100%, 26rem, calc((100svh - 11rem) * .8)); }
+      :global(html.js) .voy-icon { width: min(30vw, 22rem, calc((100svh - 11rem) * .73)); }
+    }
+
+    /* the sky grows lighter, like dawn, as the second story arrives */
+    :global(html.js) .voy-glow {
+      background: radial-gradient(ellipse 60% 55% at 70% 45%, rgba(227, 190, 99, .38), transparent 70%);
+      opacity: clamp(0, calc((var(--p) - .45) * 3), 1);
+    }
+
+    /* story 1: the water rises, the Ark rises with it */
+    :global(html.js) .voy-a { opacity: clamp(0, calc(1.2 - (var(--p) - .34) * 9), 1); transform: translateY(calc(clamp(0, (var(--p) - .34) * 5, 1) * -40px)); }
+    :global(html.js .voy-water) { transform: translateY(calc((1 - (.35 + clamp(0, var(--p) * 3.2, 1) * .65)) * 52%)); }
+    :global(html.js .voy-ark) { transform: translateY(calc((1 - (.35 + clamp(0, var(--p) * 3.2, 1) * .65)) * 26%)); animation: voy-bob 5.5s ease-in-out infinite; }
+
+    /* story 2: rays open round the icon */
+    :global(html.js) .voy-b { opacity: clamp(0, calc((var(--p) - .46) * 9), 1); transform: translateY(calc((1 - clamp(0, (var(--p) - .46) * 5, 1)) * 40px)); }
+    :global(html.js) .voy-b .voy-copy { opacity: clamp(0, calc((var(--p) - .58) * 6), 1); }
+    :global(html.js) .voy-rays {
+      display: block; position: absolute; width: 240%; aspect-ratio: 1; left: 50%; top: 50%; z-index: 0;
+      background: repeating-conic-gradient(from 0deg, rgba(238, 213, 150, .3) 0 4deg, transparent 4deg 12deg);
+      -webkit-mask-image: radial-gradient(circle, #000 0, transparent 66%);
+      mask-image: radial-gradient(circle, #000 0, transparent 66%);
+      transform: translate(-50%, -50%) scale(calc(.25 + clamp(0, (var(--p) - .5) * 2.4, 1) * 1.05)) rotate(calc(var(--p) * 90deg));
+      opacity: clamp(0, calc((var(--p) - .5) * 4), 1);
+    }
+    :global(html.js) .voy-icon { position: relative; transform: scale(calc(.82 + clamp(0, (var(--p) - .5) * 2.4, 1) * .18)); }
+
+    /* ፩ ፪ */
+    :global(html.js) .voy-num { color: rgba(238, 213, 150, .35); transition: color .4s, transform .4s; }
+    :global(html.js) .voy-num-1 { color: rgb(238, 213, 150); transform: scale(1.18); }
+    :global(html.js) .voy:has(.voy-b[data-on]) .voy-num-1 { color: rgba(238, 213, 150, .35); transform: none; }
+    :global(html.js) .voy:has(.voy-b[data-on]) .voy-num-2 { color: rgb(238, 213, 150); transform: scale(1.18); }
+  }
+  @keyframes voy-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -2.2%; } }
+  @media (prefers-reduced-motion: reduce) { :global(.voy-ark) { animation: none !important; } }
+</style>
+
+<script>
+  // Scrolling the track sets --p from 0 to 1, and marks which story is showing.
+  const root = document.querySelector<HTMLElement>('.voy');
+  const track = root?.querySelector<HTMLElement>('.voy-track');
+  const second = root?.querySelector<HTMLElement>('.voy-b');
+  if (root && track && second && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const r = track.getBoundingClientRect();
+      const run = r.height - innerHeight;
+      const p = run > 0 ? Math.min(1, Math.max(0, -r.top / run)) : 0;
+      root.style.setProperty('--p', p.toFixed(4));
+      if (p > 0.5) second.setAttribute('data-on', '');
+      else second.removeAttribute('data-on');
+    };
+    addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(update); }, { passive: true });
+    addEventListener('resize', update);
+    update();
+  }
+</script>

@@ -27,3 +27,12 @@ Thumbs.db
 
 # jetbrains setting folder
 .idea/
+
+# sample notices and events that show only while the site runs on a computer (npm run dev); never published
+src/data/preview-*.ts
+
+# the laptop's scratch folder
+temp/
+
+# permissions for Claude Code on this computer
+.claude/settings.local.json

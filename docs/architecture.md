@@ -13,7 +13,7 @@ The website is a static site: [Astro](https://astro.build/) turns the source int
                                                         monthly calendar, language switch
 ```
 
-Google is the parish’s chosen back end, so that editors need no code. The journal reads a Google Sheet, and the services and events read a Google Calendar. The membership and service request forms are previews that will be connected to Google Forms.
+Google is the parish’s chosen back end, so that editors need no code. The journal reads a Google Sheet, and the services and events read a Google Calendar. The family card and Sunday school registration are the site’s own design of two Google Forms: the visitor’s browser posts to Google, and each build checks that the questions still match (`src/lib/forms/`). The service request form is still a preview.
 
 ## Source layout
 
@@ -21,27 +21,30 @@ Google is the parish’s chosen back end, so that editors need no code. The jour
 src/
 ├── pages/                 One file per address
 │   ├── index, about, faith, services, departments, visit,
-│   │   journal, membership, give, credits, 404
+│   │   journal, give, credits, 404
 │   ├── departments/       sebeka-gubae, sebkete-wengel, senbet-timhirt-bet,
 │   │                      hisanat-kifel
-│   └── calendar, sacred-art, gallery, community, services/
+│   └── calendar, membership, sacred-art, gallery, community, services/
 │                          Redirects from old addresses
 ├── layouts/
 │   └── Base.astro         Every page: head tags, menu, footer, shared scripts
 ├── components/
 │   ├── layout/            Nav, Footer, PageHeader, Redirect
-│   ├── home/              TodayStrip, ParishEvents
-│   ├── faith/             FaithCalendar, FiveMysteries
+│   ├── home/              TodayStrip, ParishNoticeBanner (the one Home notice), ParishEvents
+│   ├── faith/             FaithCalendar, FiveMysteries (the Creed and mysteries book)
 │   ├── departments/       DepartmentPreview
 │   ├── journal/           ParishNoticeboard, ParishUpdateCard
 │   ├── give/              MembershipSection
+│   ├── forms/             FamilyCardForm, SundaySchoolForm, their shared script
 │   └── ornament/          SVG ornament: crosses, interlace bands, arches, dividers
 ├── data/
 │   ├── parish.ts          Parish facts, service times, giving handles, shared lists
+│   ├── forms.ts           The two Google Forms: question numbers and choices
 │   └── credits.ts         Website builders, and software and font licences
 ├── lib/
 │   ├── ethiopic.ts        Ethiopian calendar arithmetic
 │   ├── url.ts             Base-path helpers for links and files
+│   ├── forms/             What is sent to Google, and the check that the forms still match
 │   ├── journal/
 │   │   ├── load.ts        Fetches the sheet during a build
 │   │   └── parse-csv.ts   Turns sheet rows into posts; no network access
@@ -63,7 +66,7 @@ Dependencies point one way: pages use layouts, components, data, and library cod
 1. [`lib/journal/load.ts`](../src/lib/journal/load.ts) downloads the published CSV once per build, so every page shows the same posts. A build tries three times.
 2. [`lib/journal/parse-csv.ts`](../src/lib/journal/parse-csv.ts) keeps every row with a title and a date (or only the ticked ones when a `Publish` column exists), reads dates, orders the posts, converts Google Drive links, and collects warnings that name the sheet row.
 3. `load.ts` confirms that each Drive image can be fetched; one that cannot is replaced by the default photograph.
-4. [`ParishNoticeboard`](../src/components/journal/ParishNoticeboard.astro) shows three posts on the home page and all of them on `/journal`.
+4. [`ParishNoticeboard`](../src/components/journal/ParishNoticeboard.astro) shows three posts on the home page and all of them in the Parish Journal section of `/news-events`. The old `/journal` address forwards to that section.
 5. [`ParishUpdateCard`](../src/components/journal/ParishUpdateCard.astro) draws one post. Drive images are resized and copied into the build. An image that fails in the browser is swapped for the default.
 
 | Situation | Result |
@@ -76,7 +79,7 @@ Dependencies point one way: pages use layouts, components, data, and library cod
 
 1. [`lib/calendar/load.ts`](../src/lib/calendar/load.ts) downloads the calendar's public iCal feed during the build. A build tries three times. The home page and the Our Faith page both ask for it, and a second ask within a minute gets the same answer, so Google is read once.
 2. [`lib/calendar/parse-ics.ts`](../src/lib/calendar/parse-ics.ts) writes out repeating events, including single weeks that were changed or deleted, and works out, on Sioux Falls time (`readParishCalendar`): the next seven days, then up to nine weeks (`weeks`); every day with something on from a month ago to about six months ahead (`agenda`); and the events that do not repeat daily or weekly, from day 8 to day 60, as the “Coming up later” list, at most six. Today stays until its last timed event ends. A Saturday vigil that runs into Sunday is placed under Sunday. It uses [`ical.js`](https://github.com/kewisch/ical.js).
-3. [`ParishEvents`](../src/components/home/ParishEvents.astro) draws one block per week and day, matching titles against `SUNDAY_PARTS` to add explanations, then the later list. A short script behind the header arrows shows one week at a time.
+3. [`ParishEvents`](../src/components/home/ParishEvents.astro) draws one block per week and day on Home and News & Events, matching titles against `SUNDAY_PARTS` to add explanations, then the later list. A short script behind the header arrows shows one week at a time.
 4. [`FaithCalendar`](../src/components/faith/FaithCalendar.astro) writes the agenda into the page as JSON, and its script marks the days and fills the side panel.
 
 | Situation | Result |
@@ -121,5 +124,6 @@ GitHub Pages serves a project site from `/<repository>/`. [`astro.config.mjs`](.
 | GitHub Pages and Actions | Hosting and building | Both |
 | Google Sheets and Drive | Journal text and images | The build; the visitor only for other external image links |
 | Google Calendar | Services and events | The build |
-| Google Fonts | Typefaces | The visitor's browser |
 | OpenStreetMap | The map on Visit | The visitor's browser |
+
+The typefaces are not an outside service: the font files are in [`src/assets/fonts/`](../src/assets/fonts/) and [`src/styles/fonts.css`](../src/styles/fonts.css) lists them (Cinzel, EB Garamond, Instrument Serif, Jost, Noto Serif and Noto Serif Ethiopic, all under the SIL Open Font License). Only the Latin and Ethiopic parts are kept.

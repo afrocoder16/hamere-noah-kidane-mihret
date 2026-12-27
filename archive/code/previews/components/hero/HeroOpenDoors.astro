@@ -1,0 +1,128 @@
+---
+/**
+ * PREVIEW ONLY. Hero design 1, "The Open Doors" (elegant).
+ * A tall gold arch, shaped like the sanctuary arch, holds the sanctuary photo.
+ * Two door leaves part when it comes into view, then the picture pushes in slowly.
+ * The name stands beside it on madder red.
+ */
+import MeskelCross from '../../ornament/MeskelCross.astro';
+import Harag from '../../ornament/Harag.astro';
+import { HERO } from '../../../data/preview-hero';
+import { u } from '../../../lib/url';
+---
+
+<section class="doors relative isolate overflow-hidden bg-madder-950 text-vellum-100">
+  <!-- the red ground, lit softly behind the arch -->
+  <div class="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_55%_75%_at_74%_52%,var(--color-madder-800),transparent_72%),linear-gradient(180deg,var(--color-madder-950),#260709)]" aria-hidden="true"></div>
+  <div class="absolute inset-0 -z-10 opacity-[.10]" aria-hidden="true"
+       style="background-image:radial-gradient(circle at 1px 1px,var(--color-gold-400) 1px,transparent 0);background-size:20px 20px"></div>
+  <div class="pointer-events-none absolute inset-4 border border-gold-500/25 sm:inset-7" aria-hidden="true"></div>
+
+  <div class="mx-auto grid min-h-[100svh] max-w-[1320px] items-center gap-10 px-7 pt-24 pb-20 lg:grid-cols-[1.02fr_.98fr] lg:gap-14 lg:px-12 lg:pt-24 lg:pb-20">
+    <!-- the arch -->
+    <div class="relative mx-auto w-[min(58vw,16.5rem)] sm:w-[min(52vw,21rem)] lg:order-2 lg:w-[min(35vw,32rem,calc((100svh-9rem)*.723))]">
+      <div class="absolute -inset-10 -z-10 rounded-full bg-[radial-gradient(circle,rgba(212,167,65,.30),transparent_66%)] blur-2xl" aria-hidden="true"></div>
+      <div class="relative" style="aspect-ratio:3 / 4.15">
+        <div class="absolute -inset-[9px]" style="clip-path:url(#doors-arch);background:linear-gradient(150deg,var(--color-gold-600),var(--color-gold-300) 38%,var(--color-gold-700) 62%,var(--color-gold-500))" aria-hidden="true"></div>
+        <div class="absolute -inset-[3px]" style="clip-path:url(#doors-arch);background:var(--color-madder-950)" aria-hidden="true"></div>
+        <div class="absolute inset-0 overflow-hidden bg-ink-950" style="clip-path:url(#doors-arch)">
+          <img
+            src={u('/images/parish/church/sanctuary.jpg')}
+            alt="The sanctuary of Hamere Noah Kidane Mihret Church, seen through the arch of the iconostasis"
+            width="960" height="1280"
+            class="doors-img absolute inset-0 h-full w-full object-cover"
+            style="object-position:50% 62%"
+            fetchpriority="high"
+          />
+          <div class="absolute inset-0 bg-gradient-to-t from-ink-950/45 via-transparent to-transparent" aria-hidden="true"></div>
+          <!-- two door leaves, closed until the hero is seen -->
+          <span class="door door-l" aria-hidden="true"></span>
+          <span class="door door-r" aria-hidden="true"></span>
+        </div>
+        <!-- florets where the arch springs -->
+        <svg class="absolute top-[17%] left-0 -translate-x-1/2 -translate-y-1/2 text-gold-400" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+          <path d="M10 1 L12.4 7.6 L19 10 L12.4 12.4 L10 19 L7.6 12.4 L1 10 L7.6 7.6 Z" fill="currentColor" />
+        </svg>
+        <svg class="absolute top-[17%] right-0 translate-x-1/2 -translate-y-1/2 text-gold-400" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+          <path d="M10 1 L12.4 7.6 L19 10 L12.4 12.4 L10 19 L7.6 12.4 L1 10 L7.6 7.6 Z" fill="currentColor" />
+        </svg>
+      </div>
+    </div>
+
+    <!-- the name -->
+    <div class="text-center lg:order-1 lg:text-left">
+      <div class="hidden lg:flex lg:justify-start">
+        <MeskelCross size={64} stroke="var(--color-gold-400)" accent="var(--color-gold-200)" />
+      </div>
+      <p class="rubric !text-gold-300/90 lg:mt-7">{HERO.kicker}</p>
+      <h2 class="geez gilt gilt-shimmer mt-5 text-[clamp(2.6rem,7.4vw,5.9rem)] leading-[1.12] font-600">
+        {HERO.geezTop}<br />{HERO.geezBottom}
+      </h2>
+      <div class="mx-auto mt-7 flex w-48 items-center gap-3 lg:mx-0" aria-hidden="true">
+        <span class="h-px flex-1 bg-gold-500/60"></span>
+        <span class="h-2 w-2 rotate-45 bg-gold-400"></span>
+        <span class="h-px flex-1 bg-gold-500/60"></span>
+      </div>
+      <p class="mt-6 font-display text-[clamp(1.15rem,2.6vw,1.8rem)] tracking-[.07em] text-vellum-50">{HERO.english}</p>
+    </div>
+  </div>
+
+  <div class="pointer-events-none absolute inset-x-0 bottom-0 opacity-70" aria-hidden="true">
+    <Harag variant="plait" height={22} mono color="var(--color-gold-500)" />
+  </div>
+
+  <!-- the arch, drawn once; the same shouldered opening as the Faith and Services pages -->
+  <svg width="0" height="0" class="absolute" aria-hidden="true">
+    <defs>
+      <clipPath id="doors-arch" clipPathUnits="objectBoundingBox">
+        <path d="M0.5,0 C0.79,0 0.97,0.075 0.985,0.155 C0.997,0.225 1,0.27 1,0.30 L1,1 L0,1 L0,0.30 C0,0.27 0.003,0.225 0.015,0.155 C0.03,0.075 0.21,0 0.5,0 Z" />
+      </clipPath>
+    </defs>
+  </svg>
+</section>
+
+<style>
+  .door {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 50.4%;
+    background:
+      linear-gradient(90deg, rgba(0,0,0,.28), transparent 18%, transparent 82%, rgba(0,0,0,.28)),
+      repeating-linear-gradient(90deg, transparent 0 22px, rgba(227,190,99,.14) 22px 23px),
+      linear-gradient(180deg, var(--color-madder-800), var(--color-madder-950));
+    box-shadow: inset 0 0 0 3px rgba(212,167,65,.55), inset 0 0 0 9px rgba(20,16,12,.35);
+    transition: transform 2.2s cubic-bezier(.7, 0, .15, 1) .5s;
+  }
+  .door-l { left: 0; transform: translateX(-104%); }
+  .door-r { right: 0; transform: translateX(104%); }
+  /* a small gold boss where the leaves meet */
+  .door::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    width: 14px;
+    height: 14px;
+    background: var(--color-gold-400);
+    transform: translateY(-50%) rotate(45deg);
+    box-shadow: 0 0 0 3px rgba(20,16,12,.4);
+  }
+  .door-l::after { right: -7px; }
+  .door-r::after { left: -7px; }
+
+  /* closed until the design is on screen; open by default if scripts are off */
+  :global(html.js) .door-l,
+  :global(html.js) .door-r { transform: translateX(0); }
+  :global(html.js [data-design].in-view) .door-l { transform: translateX(-104%); }
+  :global(html.js [data-design].in-view) .door-r { transform: translateX(104%); }
+
+  /* the slow push-in once the doors have parted */
+  .doors-img { transform: scale(1); }
+  :global([data-design].in-view) .doors-img { animation: doors-push 26s cubic-bezier(.2, .6, .3, 1) 1.2s both; }
+  @keyframes doors-push { from { transform: scale(1); } to { transform: scale(1.12); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .door { display: none; }
+    :global([data-design].in-view) .doors-img { animation: none; }
+  }
+</style>

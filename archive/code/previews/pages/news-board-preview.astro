@@ -1,0 +1,26 @@
+---
+/**
+ * PREVIEW ONLY. The News & Events board filled with made-up content, so the church
+ * can see how it looks with more on it. Not linked from the site, not committed.
+ * The real page is /news-events.
+ */
+import Base from '../layouts/Base.astro';
+import Harag from '../components/ornament/Harag.astro';
+import NewsBoard from '../components/news/NewsBoard.astro';
+import { BOARD_CALENDAR, BOARD_NOTICES, BOARD_POSTS } from '../data/preview-board';
+---
+
+<Base title="News & Events (sample)" noindex>
+  <p class="bg-saffron-500 px-5 py-2 text-center font-ui text-sm font-600 text-ink-950">
+    Sample only: everything here is made up, to show how the page looks with more on it. The links open nothing.
+  </p>
+  <header class="bg-lapis-950 text-vellum-100">
+    <div class="mx-auto max-w-[76rem] px-5 pt-9 pb-7 sm:px-8 sm:pt-12 sm:pb-9">
+      <h1 class="font-brand text-[clamp(2.6rem,6vw,4.4rem)] leading-none font-normal text-vellum-50">News & Events</h1>
+      <p class="mt-3 max-w-2xl text-lg leading-relaxed text-vellum-200">Church notices, stories from the parish journal, and upcoming services and events in Sioux Falls.</p>
+    </div>
+    <Harag variant="vine" height={18} mono color="var(--color-gold-500)" class="opacity-55" />
+  </header>
+
+  <NewsBoard notices={BOARD_NOTICES} posts={BOARD_POSTS} calendar={BOARD_CALENDAR} />
+</Base>

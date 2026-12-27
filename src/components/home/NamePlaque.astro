@@ -1,0 +1,134 @@
+---
+/**
+ * One of the two gilded plaques in "Two names. One calling." The name in Ge'ez on top, what it means
+ * between two gold rules, the parish's own words under it, and at the foot the Bible verses, each on a
+ * little red-and-gold bookmark ribbon (the same swallowtail as the feast-day ribbon under the section).
+ * The words come from NAME_MEANING in data/parish.ts, in English and in Amharic; the page shows the one
+ * the visitor reads.
+ */
+import MeskelCross from '../ornament/MeskelCross.astro';
+import NoticeText from '../news/NoticeText.astro';
+import type { NameMeaning } from '../../data/parish';
+
+interface Props {
+  /** 1 or 2: the number in the gold roundel on the top edge */
+  number: number;
+  name: NameMeaning;
+  /** how long the plaque waits before it fades in, in milliseconds */
+  delay?: number;
+}
+const { number, name, delay = 0 } = Astro.props;
+---
+
+<article class="plaque relative mx-auto w-full max-w-2xl xl:max-w-none" data-reveal style={delay ? `--reveal-delay:${delay}ms` : undefined}>
+  <div class="plaque-numeral" aria-hidden="true"><span class="geez">{number}</span></div>
+
+  <div class="card relative flex h-full flex-col border-2 border-gold-600/70 bg-vellum-100 shadow-lifted">
+    <div class="pointer-events-none absolute inset-[6px] border border-gold-700/35" aria-hidden="true"></div>
+
+    <div class="top relative">
+      <h3 class="geez title">{name.geez}</h3>
+      <!-- the Latin spelling is only for readers of English: in Amharic the title above already is the name -->
+      <p class="latin en-only" lang="en" translate="no">{name.tr}</p>
+
+      <p class="meaning">
+        <span class="rule" aria-hidden="true"></span>
+        <span class="meaning-text"><NoticeText english={name.en} amharic={name.am} /></span>
+        <span class="rule" aria-hidden="true"></span>
+      </p>
+    </div>
+
+    <div class="words relative">
+      <!-- a faint cross behind the words, so a shorter text does not leave the plaque looking empty -->
+      <span class="mark" aria-hidden="true"><MeskelCross size={124} stroke="var(--color-madder-800)" accent="var(--color-gold-600)" /></span>
+      <div class="copy only-en" lang="en" translate="no">{name.body.en.map((paragraph) => <p>{paragraph}</p>)}</div>
+      <div class="copy only-am geez" lang="am" translate="no">{name.body.am.map((paragraph) => <p>{paragraph}</p>)}</div>
+    </div>
+
+    <footer class="verses relative">
+      <span class="book" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 6.6C10 5.1 7 4.6 3.4 5.1v13c3.6-.5 6.6 0 8.6 1.5 2-1.5 5-2 8.6-1.5v-13C17 4.6 14 5.1 12 6.6Z" />
+          <path d="M12 6.6v13" />
+        </svg>
+      </span>
+      <ul class="ribbons">
+        {name.verses.map((verse) => (
+          <li class="ribbon-tag"><NoticeText english={verse.en} amharic={verse.am} /></li>
+        ))}
+      </ul>
+    </footer>
+  </div>
+</article>
+
+<style>
+  /* the number sits on the plaque's top edge, in a gold roundel */
+  .plaque { margin-top: 1.6rem; }
+  .plaque-numeral {
+    position: absolute; z-index: 5; top: -1.55rem; left: 50%; transform: translateX(-50%);
+    width: 3.1rem; height: 3.1rem; display: grid; place-items: center; border-radius: 999px;
+    background: radial-gradient(circle at 35% 30%, var(--color-gold-300), var(--color-gold-600));
+    box-shadow: 0 0 0 3px var(--color-vellum-100), 0 0 0 4px var(--color-gold-700), 0 6px 16px -4px rgba(20,16,12,.5);
+    color: var(--color-madder-900); font-size: 1.5rem; line-height: 1;
+  }
+
+  /* the plaque's own padding is on the parts, so the verse band at the foot can run edge to edge */
+  .top, .words { padding-inline: 1.75rem; }
+  .top { padding-top: 2.6rem; }
+  .words { flex: 1; padding-top: 1.35rem; padding-bottom: 2.3rem; }
+  .mark { position: absolute; right: 1.1rem; bottom: .9rem; opacity: .07; pointer-events: none; }
+  @media (min-width: 40rem) { .top, .words { padding-inline: 2.5rem; } }
+  @media (min-width: 80rem) { .top, .words { padding-inline: 2rem; } }
+
+  .title { font-size: clamp(2.4rem, 7vw, 3.9rem); line-height: 1.15; color: var(--color-madder-800); }
+  @media (min-width: 80rem) { .title { font-size: clamp(2.2rem, 3.4vw, 3rem); } }
+  .latin { margin-top: .55rem; font: 500 1.1rem/1.3 var(--font-display); letter-spacing: .09em; text-transform: uppercase; color: var(--color-gold-800); }
+
+  /* what the name means, set between two gold rules */
+  .meaning { display: flex; align-items: center; gap: .85rem; margin-top: .9rem; max-width: 30rem; }
+  .meaning-text { font-style: italic; font-size: 1.22rem; line-height: 1.35; color: var(--color-ink-700); }
+  .rule { flex: 1 1 1.5rem; min-width: 1rem; height: 1px; background: linear-gradient(90deg, transparent, var(--color-gold-600)); }
+  .rule:last-child { background: linear-gradient(270deg, transparent, var(--color-gold-600)); }
+  .meaning-text :global(.geez) { font-style: normal; font-size: 1.12rem; color: var(--color-madder-800); }
+
+  /* the words: one language at a time (Amharic is the one the site opens in) */
+  .only-am { display: none; }
+  :global(html[lang='am']) .only-am { display: block; }
+  :global(html[lang='am']) .only-en, :global(html[lang='am']) .en-only { display: none; }
+  .copy { max-width: 50ch; font-size: 1.04rem; line-height: 1.74; color: var(--color-ink-700); }
+  .copy p + p { margin-top: .85rem; }
+  .only-am { font-size: 1.02rem; line-height: 1.95; }
+
+  /* the verses: a band across the foot of the plaque; the book sits in a gold seal on its top edge
+     (like the number on the plaque's top edge) and each verse hangs below it on its own ribbon */
+  .verses {
+    position: relative; display: flex; justify-content: center;
+    padding: 1.9rem 1.5rem 1.3rem;
+    border-top: 1px solid color-mix(in oklab, var(--color-gold-700) 55%, transparent);
+    background:
+      radial-gradient(circle at 1px 1px, rgba(110, 78, 18, .16) 1px, transparent 0) 0 0 / 10px 10px,
+      linear-gradient(180deg, var(--color-vellum-200), var(--color-vellum-100));
+    box-shadow: inset 0 3px 0 -2px var(--color-vellum-50);
+  }
+
+  .book {
+    position: absolute; top: -1.2rem; left: 50%; transform: translateX(-50%);
+    display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 999px;
+    background: radial-gradient(circle at 35% 30%, var(--color-gold-300), var(--color-gold-600));
+    box-shadow: 0 0 0 3px var(--color-vellum-100), 0 0 0 4px var(--color-gold-700), 0 5px 12px -4px rgba(20,16,12,.45);
+    color: var(--color-madder-900);
+  }
+  .ribbons { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem .75rem; margin: 0; padding: 0; list-style: none; }
+
+  /* a bookmark ribbon: red, a gold edge on the left, and the swallowtail notch the feast-day ribbon has */
+  .ribbon-tag {
+    display: inline-flex; align-items: center; min-height: 2.15rem;
+    padding: .3rem 1.45rem .3rem .85rem;
+    background: linear-gradient(180deg, var(--color-madder-700), var(--color-madder-900));
+    border-left: 3px solid var(--color-gold-400);
+    color: var(--color-gold-200);
+    font: 600 .8rem/1.2 var(--font-ui); letter-spacing: .06em; white-space: nowrap;
+    clip-path: polygon(0 0, 100% 0, calc(100% - .6rem) 50%, 100% 100%, 0 100%);
+  }
+  .ribbon-tag :global(.geez) { font-size: .88rem; letter-spacing: normal; }
+</style>

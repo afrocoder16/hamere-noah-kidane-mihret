@@ -1,0 +1,18 @@
+---
+/** PREVIEW ONLY. A small gold knot: four linked loops round a madder jewel. */
+interface Props { size?: number; class?: string }
+const { size = 64, class: cls = '' } = Astro.props;
+const loops = [[20.5, 30], [39.5, 30], [30, 20.5], [30, 39.5]];
+---
+
+<svg viewBox="0 0 60 60" width={size} height={size} class={cls} aria-hidden="true">
+  <circle cx="30" cy="30" r="28" fill="#FBF5E6" stroke="#C0912E" stroke-width="1.4" />
+  <circle cx="30" cy="30" r="25" fill="none" stroke="#C0912E" stroke-opacity=".45" stroke-width="1" />
+  {loops.map(([x, y]) => (
+    <>
+      <circle cx={x} cy={y} r="11.5" fill="none" stroke="#2C231A" stroke-width="5.4" />
+      <circle cx={x} cy={y} r="11.5" fill="none" stroke="#D4A741" stroke-width="3" />
+    </>
+  ))}
+  <path d="M30 24.5 L35.5 30 L30 35.5 L24.5 30 Z" fill="#8B2028" stroke="#2C231A" stroke-width="1.2" />
+</svg>

@@ -1,0 +1,29 @@
+---
+/**
+ * PREVIEW ONLY. The rest of the News & Events page, with nothing inside the cards changed:
+ * the real Parish Journal and the real Events card.
+ */
+import Harag from '../../ornament/Harag.astro';
+import ParishNoticeboard from '../../journal/ParishNoticeboard.astro';
+import ParishEvents from '../../home/ParishEvents.astro';
+import type { JournalUpdate } from '../../../lib/journal/load';
+import { u } from '../../../lib/url';
+
+interface Props { posts: JournalUpdate[]; prefix: string }
+const { posts, prefix } = Astro.props;
+---
+
+<div id={`${prefix}journal`} class="scroll-mt-32">
+  <ParishNoticeboard updates={posts} archive />
+</div>
+
+<section id={`${prefix}events`} aria-labelledby={`${prefix}events-title`} class="relative scroll-mt-32 bg-vellum-100/70">
+  <div class="opacity-50"><Harag variant="vine" height={20} /></div>
+  <div class="mx-auto max-w-5xl px-5 py-14 sm:px-8 sm:py-20">
+    <h2 id={`${prefix}events-title`} class="text-[clamp(1.7rem,4.5vw,2.7rem)]">Events</h2>
+    <div class="mt-6"><ParishEvents /></div>
+    <a href={u('/faith#calendar')} class="mt-6 inline-block py-2 font-ui text-sm text-madder-800 underline underline-offset-4">
+      Open the monthly calendar
+    </a>
+  </div>
+</section>

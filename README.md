@@ -10,7 +10,9 @@ The site introduces the parish, its faith, and its services, shows the day in th
 
 | I want to… | Read |
 | --- | --- |
+| Choose between a notice and a journal post | [Notices or journal](docs/notices-or-journal.md) |
 | Post parish news | [Parish journal and Google Sheets](docs/parish-journal-google-sheets.md) |
+| Post a church notice | [Church news and notices](docs/parish-notices-google-sheets.md) |
 | Change the services and events on the home page | [Services, events and Google Calendar](docs/parish-calendar.md) |
 | Change service times, contact details, clergy, photos, or documents | [Content guide](docs/content-guide.md) |
 | See what must be confirmed before the site launches | [Launch checklist](docs/launch-checklist.md) |
@@ -27,19 +29,20 @@ All guides are listed in [docs/](docs/README.md).
 
 | Address | Page | State |
 | --- | --- | --- |
-| `/` | Home: welcome, today's calendar, name, latest news, the week's services and events | Live; shows the usual times until the Google Calendar is connected |
+| `/` | Home: welcome, the current notice, today's calendar (links to the calendar), name, latest news, the week's services and events | Live; shows the usual times until the Google Calendar is connected |
 | `/about` | The parish, its clergy, and Church history | Live |
 | `/faith` | Creed, five mysteries, sacraments, monthly calendar | Live |
-| `/services` | Prayer, sacraments, guidance, teaching, hall rental, and a first visit | Live; its request form is a preview |
-| `/departments` | The church departments, with a page each for the Sebeka Gubae, Sebkete Wengel, Senbet Timhirt Bet (with the Mezemeran), and Hisanat Kifel | Live; descriptions await parish confirmation |
+| `/services` | Prayer, sacraments, guidance, teaching, table and chairs rental, and a first visit | Live; the request form is a preview until a Google Form is connected |
+| `/departments` | The church departments, with a page each for the Sebeka Gubae, Sebkete Wengel, Senbet Timhirt Bet (with the Mezemeran), and Hisanat Kifel; Sunday school registration on the Senbet Timhirt Bet page | Live; descriptions await parish confirmation |
 | `/visit` | Address, contacts, and service times | Live; times and email await confirmation |
-| `/journal` | Every published news post | Live |
-| `/membership` | What membership means; links to the application on Give | Live |
-| `/give` | Giving, and the membership application | Preview only; nothing is sent and no payment is taken |
+| `/news-events` | Notices, the Parish Journal and events, opening on the current month | Notices come from the parish’s shared Google workbook |
+| `/journal` | Former journal address | Redirects to the Parish Journal section of News & Events |
+| `/membership` | Old address: forwards to the membership section on Give (the page is in `archive/`) | Redirect |
+| `/give` | Giving, and the parish family card | The giving form is a preview that takes no payment (waiting for the Zeffy key); the family card sends to the parish’s Google Form |
 | `/credits` | Website credits & licences: who built the site, and the software and fonts it uses | Live |
 | `/calendar`, `/sacred-art`, `/gallery`, `/community`, `/services/…` | Old addresses that forward to their new pages | Redirects |
 
-A "preview" looks complete but sends and stores nothing on any server.
+Two parts are previews for now: the giving form on Give (it takes no payment until the Zeffy key is connected) and the request form on Services (it sends nothing until a Google Form is connected). Both say so on the page, and the Sunday school and family card forms already send to the parish’s Google Forms.
 
 ## Quick start
 
@@ -88,7 +91,7 @@ The site runs without either address; the journal is simply empty and the usual 
 
 - The site is built with [Astro](https://astro.build/) and Tailwind CSS into plain files. There is no server or database.
 - GitHub Actions builds it and publishes it to GitHub Pages after every change to the `main` branch, and again several times a day.
-- Parish news is read from a published Google Sheet, and the services and events from a public Google Calendar, during each build. Google is the parish’s chosen back end, so that editors need no code: the forms will be connected to Google Forms.
+- Parish news is read from a published Google Sheet, and the services and events from a public Google Calendar, during each build. Google is the parish’s chosen back end, so that editors need no code: the family card and Sunday school registration send to Google Forms; the service request form is still a preview.
 - Feasts, fasts, and the Ethiopian date are calculated by the site itself, then refreshed in the visitor's browser.
 
 ## Credits

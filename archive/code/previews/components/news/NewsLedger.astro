@@ -1,0 +1,155 @@
+---
+/**
+ * PREVIEW ONLY. News design 3, "The Ledger".
+ * A month index that stays beside you, and entries dated like a church register: the Ethiopian day in big Ge'ez
+ * numerals, the day of the month in Arabic numerals, and a ruled column of text.
+ */
+import NoticeText from '../../news/NoticeText.astro';
+import { WRITER_TONE, describeDate, groupByMonth, type WriterName } from '../../../data/preview-notices';
+import type { ParishNotice } from '../../../lib/notices/parse-csv';
+
+interface Props { notices: ParishNotice[]; prefix: string }
+const { notices, prefix } = Astro.props;
+const groups = groupByMonth(notices);
+const toneOf = (w: string) => WRITER_TONE[w as WriterName] ?? WRITER_TONE.Priesthood;
+---
+
+<section id={`${prefix}church-news`} aria-labelledby={`${prefix}church-news-title`} class="ledger scroll-mt-32 border-b border-[var(--rule)] bg-vellum-50">
+  <div class="mx-auto max-w-5xl px-5 py-14 sm:px-8 sm:py-20">
+    <h2 id={`${prefix}church-news-title`} class="text-[clamp(1.7rem,4.5vw,2.7rem)]">Church News & Notices</h2>
+
+    {notices.length > 0 ? (
+      <div class="wrap mt-9">
+        <nav class="index" aria-label="Notices by month">
+          <ol>
+            {groups.map((g, gi) => (
+              <li>
+                <a href={`#${prefix}m-${g.key}`} data-month-link={g.key} aria-current={gi === 0 ? 'true' : undefined}>
+                  <span class="m-name">{g.label}</span>
+                  <span class="m-eth geez">{g.ethLabel}</span>
+                  <span class="m-count">{g.items.length}</span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+
+        <div class="months">
+          {groups.map((g) => (
+            <section id={`${prefix}m-${g.key}`} class="month scroll-mt-40" data-month={g.key}>
+              <h3 class="month-head">
+                <span class="mh-en">{g.label}</span>
+                <span class="mh-rule"></span>
+                <span class="mh-eth geez">{g.ethLabel}</span>
+              </h3>
+              <ol class="entries">
+                {g.items.map((notice) => {
+                  const d = describeDate(notice.date);
+                  const tone = toneOf(notice.writer);
+                  return (
+                    <li>
+                      <article id={`${prefix}${notice.id}`} tabindex="-1" class="entry scroll-mt-40" style={`--tone:${tone.ink}`} data-expand>
+                        <div class="date">
+                          <time datetime={d.iso}>
+                            <span class="geez e-day">{d.ethGeezDay}</span>
+                            <span class="geez e-mon">{d.ethMonthGeez}</span>
+                            <span class="a-day">{d.day}</span>
+                            <span class="a-mon">{d.monthLong.slice(0, 3)}</span>
+                          </time>
+                        </div>
+                        <div class="main">
+                          <p class="writer"><i aria-hidden="true"></i>{notice.writer}</p>
+                          <h4 class="title"><NoticeText english={notice.titleEnglish} amharic={notice.titleAmharic} /></h4>
+                          {(notice.bodyEnglish || notice.bodyAmharic) && (
+                            <>
+                              <p class="body" data-expand-body><NoticeText english={notice.bodyEnglish} amharic={notice.bodyAmharic} /></p>
+                              <button type="button" class="more" data-expand-toggle aria-expanded="false"><span data-expand-label>Read more</span></button>
+                            </>
+                          )}
+                          {notice.url && <a href={notice.url} class="more">Read full notice</a>}
+                        </div>
+                      </article>
+                    </li>
+                  );
+                })}
+              </ol>
+            </section>
+          ))}
+        </div>
+      </div>
+    ) : (
+      <p class="mt-5 text-ink-600">No church news or notices have been posted yet.</p>
+    )}
+  </div>
+</section>
+
+<style>
+  .wrap { display: grid; gap: 1.6rem 3rem; }
+  @media (min-width: 62rem) { .wrap { grid-template-columns: 13.5rem minmax(0, 1fr); } }
+
+  /* ── the month index: a strip on a phone, a sticky column on a laptop ── */
+  .index { position: sticky; top: 76px; z-index: 5; margin-inline: -1.25rem; padding: .55rem 1.25rem; background: color-mix(in oklab, var(--color-vellum-50) 94%, transparent); backdrop-filter: blur(6px); border-bottom: 1px solid var(--rule); }
+  .index ol { display: flex; gap: .5rem; overflow-x: auto; padding-bottom: .15rem; scrollbar-width: thin; }
+  .index a { display: inline-flex; align-items: baseline; gap: .5rem; flex: none; padding: .5rem .8rem; border: 1px solid color-mix(in oklab, var(--color-gold-700) 45%, transparent); font: 600 .74rem/1.2 var(--font-ui); letter-spacing: .06em; color: var(--color-ink-700); transition: background-color .2s, color .2s; }
+  .index a:hover { border-color: var(--color-gold-700); }
+  .index a[aria-current='true'] { background: var(--color-madder-800); border-color: var(--color-madder-800); color: var(--color-vellum-50); }
+  .index a:focus-visible { outline: 2px solid var(--color-madder-700); outline-offset: 2px; }
+  .m-eth { font-size: .78rem; opacity: .75; }
+  .m-count { font-size: .68rem; opacity: .6; }
+  @media (min-width: 62rem) {
+    .index { top: 108px; align-self: start; margin: 0; padding: 0; background: none; backdrop-filter: none; border: 0; border-left: 1px solid color-mix(in oklab, var(--color-gold-700) 50%, transparent); }
+    .index ol { display: grid; gap: 0; overflow: visible; }
+    .index a { display: grid; grid-template-columns: 1fr auto; gap: .05rem .6rem; padding: .7rem 0 .7rem 1.1rem; border: 0; border-left: 3px solid transparent; margin-left: -2px; font-size: .78rem; }
+    .index a .m-eth { grid-column: 1; font-size: .92rem; }
+    .index a .m-count { grid-row: 1 / span 2; grid-column: 2; align-self: center; padding-right: .3rem; font-size: .76rem; }
+    .index a:hover { background: color-mix(in oklab, var(--color-gold-300) 22%, transparent); }
+    .index a[aria-current='true'] { background: none; color: var(--color-madder-800); border-left-color: var(--color-madder-800); }
+  }
+
+  /* ── the months and the entries ── */
+  .month + .month { margin-top: 3.2rem; }
+  .month-head { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.4rem; }
+  .mh-en { font: 400 clamp(1.9rem, 4vw, 2.6rem)/1 var(--font-brand); color: var(--color-ink-950); white-space: nowrap; }
+  .mh-rule { height: 1px; flex: 1; background: color-mix(in oklab, var(--color-gold-700) 55%, transparent); }
+  .mh-eth { font-size: 1.15rem; color: var(--color-gold-900); }
+
+  .entry { display: grid; grid-template-columns: 4.2rem minmax(0, 1fr); gap: 0 1.1rem; padding: 1.5rem 0; border-top: 1px solid color-mix(in oklab, var(--color-gold-700) 30%, transparent); }
+  .entries li:first-child .entry { border-top: 0; padding-top: .4rem; }
+  .entry:target { outline: 1px solid var(--color-gold-600); outline-offset: .5rem; }
+  .date time { display: grid; justify-items: center; line-height: 1; text-align: center; }
+  .e-day { font-size: clamp(2.2rem, 5vw, 3.1rem); font-weight: 600; color: var(--color-madder-800); }
+  .e-mon { margin-top: .3rem; font-size: .78rem; color: var(--color-gold-900); }
+  .a-day { margin-top: .85rem; padding-top: .7rem; width: 3rem; border-top: 1px solid color-mix(in oklab, var(--color-gold-700) 55%, transparent); font: 500 clamp(1.7rem, 3.4vw, 2.1rem)/1 var(--font-display); color: var(--color-ink-800); }
+  .a-mon { margin-top: .25rem; font: 600 .62rem/1 var(--font-ui); letter-spacing: .16em; text-transform: uppercase; color: var(--color-ink-500); }
+  .main { padding-left: 1.2rem; border-left: 1px solid color-mix(in oklab, var(--color-gold-700) 40%, transparent); min-width: 0; }
+  .writer { display: flex; align-items: center; gap: .5rem; font: 600 .66rem/1.4 var(--font-ui); letter-spacing: .17em; text-transform: uppercase; color: var(--tone); }
+  .writer i { width: .5rem; height: .5rem; border-radius: 50%; background: var(--tone); }
+  .title { margin-top: .35rem; font: 500 clamp(1.4rem, 2.6vw, 1.85rem)/1.2 var(--font-serif); color: var(--color-ink-950); overflow-wrap: anywhere; }
+  .body { margin-top: .6rem; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; font: 400 1.06rem/1.72 var(--font-serif); color: var(--color-ink-700); white-space: pre-line; overflow-wrap: anywhere; max-width: 64ch; }
+  .entry.is-open .body { display: block; -webkit-line-clamp: unset; }
+  .more { display: inline-block; margin-top: .4rem; margin-right: 1rem; padding: .45rem 0; min-height: 2.25rem; font: 600 .8rem/1.2 var(--font-ui); color: var(--color-madder-800); text-decoration: underline; text-underline-offset: .3em; }
+  .more:focus-visible { outline: 2px solid var(--color-madder-700); outline-offset: 3px; }
+  :global(html[lang='am']) :is(.index a, .writer, .more, .a-mon) { font-family: var(--font-geez); letter-spacing: normal; }
+
+  @media (min-width: 40rem) {
+    .entry { grid-template-columns: 5.4rem minmax(0, 1fr); gap: 0 1.6rem; }
+    .main { padding-left: 1.6rem; }
+  }
+</style>
+
+<script>
+  // The month you are reading is marked in the index.
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-month-link]')];
+  const months = [...document.querySelectorAll<HTMLElement>('[data-month]')];
+  if (links.length > 1 && 'IntersectionObserver' in window) {
+    const mark = (key: string) => links.forEach((l) => (l.dataset.monthLink === key ? l.setAttribute('aria-current', 'true') : l.removeAttribute('aria-current')));
+    const io = new IntersectionObserver(
+      (entries) => {
+        const seen = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+        if (seen) mark((seen.target as HTMLElement).dataset.month!);
+      },
+      { rootMargin: '-25% 0px -60% 0px' }
+    );
+    months.forEach((m) => io.observe(m));
+  }
+</script>

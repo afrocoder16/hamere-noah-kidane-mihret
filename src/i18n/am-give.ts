@@ -6,8 +6,8 @@
 const amharicGive: Record<string, string> = {
   /* ── page head ── */
   'Giving · Hamere Noah Kidane Mihret | ሐመረ ኖኅ ኪዳነ ምሕረት': 'ስጦታ · ሐመረ ኖኅ ኪዳነ ምሕረት',
-  'Give online by card, Zelle, Cash App or Venmo — tithe, offering, and alms at Hamere Noah Kidane Mihret Ethiopian Orthodox Tewahedo Church.':
-    'በካርድ፣ በZelle፣ በCash App ወይም በVenmo በመስመር ላይ ይስጡ — አሥራት፣ መባ እና ምጽዋት ለሐመረ ኖኅ ኪዳነ ምሕረት የኢትዮጵያ ኦርቶዶክስ ተዋሕዶ ቤተ ክርስቲያን።',
+  'Give online by card, Zelle, Cash App or Venmo, tithe, offering, and alms at Hamere Noah Kidane Mihret Ethiopian Orthodox Tewahedo Church.':
+    'በካርድ፣ በZelle፣ በCash App ወይም በVenmo በመስመር ላይ ይስጡ፣ አሥራት፣ መባ እና ምጽዋት ለሐመረ ኖኅ ኪዳነ ምሕረት የኢትዮጵያ ኦርቶዶክስ ተዋሕዶ ቤተ ክርስቲያን።',
   'Giving · ስጦታ': 'ስጦታ',
   'Tithe and offering': 'አሥራት እና መባ',
   'Everything this parish does is paid for by the people who stand in it.':
@@ -16,7 +16,7 @@ const amharicGive: Record<string, string> = {
   /* ── give online ── */
   'Give online · በመስመር ላይ': 'በመስመር ላይ ይስጡ',
   'Give from wherever you are': 'ካሉበት ቦታ ሆነው ይስጡ',
-  'For households who no longer carry a chequebook, and for those who have moved away but still count this parish as home. Choose a fund and an amount, then pay by card — or straight from your phone with Zelle, Cash App or Venmo.':
+  'For households who no longer carry a chequebook, and for those who have moved away but still count this parish as home. Choose a fund and an amount, then pay by card, or straight from your phone with Zelle, Cash App or Venmo.':
     'ቼክ መጠቀም ለተዉ ቤተሰቦች፣ እንዲሁም ርቀው ቢሄዱም ይህን ደብር አሁንም ቤታቸው አድርገው ለሚቆጥሩ። የስጦታውን ዓይነትና መጠን ይምረጡ፤ ከዚያም በካርድ፣ ወይም በቀጥታ ከስልክዎ በZelle፣ በCash App ወይም በVenmo ይክፈሉ።',
   'Tax-deductible': 'ከግብር የሚቀነስ',
   'A receipt by email at once, and a giving statement every January.':
@@ -47,8 +47,8 @@ const amharicGive: Record<string, string> = {
   Monthly: 'በየወሩ',
   Toward: 'የስጦታው ዓይነት',
   'Intention or remembrance (optional)': 'ዓላማ ወይም መታሰቢያ (አማራጭ)',
-  'Intention or remembrance (optional) — e.g. for the repose of my father':
-    'ዓላማ ወይም መታሰቢያ (አማራጭ) — ለምሳሌ ለአባቴ ነፍስ ዕረፍት',
+  'Intention or remembrance (optional), e.g. for the repose of my father':
+    'ዓላማ ወይም መታሰቢያ (አማራጭ)፣ ለምሳሌ ለአባቴ ነፍስ ዕረፍት',
   'How much': 'መጠን',
   Other: 'ሌላ',
   'Other amount in dollars': 'ሌላ መጠን በዶላር',
@@ -77,8 +77,8 @@ const amharicGive: Record<string, string> = {
   'Open your bank’s app and choose Zelle.': 'የባንክዎን መተግበሪያ ከፍተው Zelleን ይምረጡ።',
   'Send to the address above, or scan the code.': 'ከላይ ወዳለው አድራሻ ይላኩ፣ ወይም ኮዱን ይቃኙ።',
   'Put the fund in the memo so the office can record it.': 'ቢሮው እንዲመዘግበው የስጦታውን ዓይነት በማስታወሻው ላይ ይጻፉ።',
-  'Bank to bank, with no fees — the full gift reaches the parish.':
-    'ከባንክ ወደ ባንክ፣ ያለ ምንም ክፍያ — ስጦታው ሙሉ በሙሉ ለደብሩ ይደርሳል።',
+  'Bank to bank, with no fees. The full gift reaches the parish.':
+    'ከባንክ ወደ ባንክ፣ ያለ ምንም ክፍያ። ስጦታው ሙሉ በሙሉ ለደብሩ ይደርሳል።',
   'Open Cash App and tap Pay.': 'Cash Appን ከፍተው Pay የሚለውን ይጫኑ።',
   'Search for the $cashtag above, or scan the code.': 'ከላይ ያለውን $cashtag ይፈልጉ፣ ወይም ኮዱን ይቃኙ።',
   'Put the fund in the note so the office can record it.': 'ቢሮው እንዲመዘግበው የስጦታውን ዓይነት በማስታወሻው ላይ ይጻፉ።',
@@ -102,7 +102,7 @@ const amharicGive: Record<string, string> = {
   'Paid with': 'የመክፈያ መንገድ',
   Reference: 'መለያ ቁጥር',
   'Make another gift': 'ሌላ ስጦታ ያቅርቡ',
-  'Preview — no payment is taken': 'ናሙና ብቻ — ምንም ክፍያ አይወሰድም',
+  'Preview: no payment is taken': 'ናሙና ብቻ፣ ምንም ክፍያ አይወሰድም',
 
   /* ── the kinds of giving ── */
   'The kinds of giving · ዓይነቶች': 'የስጦታ ዓይነቶች',
@@ -111,18 +111,26 @@ const amharicGive: Record<string, string> = {
     'ትውፊቱ በእነዚህ መካከል በጥንቃቄ ይለያል፤ እያንዳንዳቸውም በራሳቸው መንገድ ይቀርባሉ።',
   'A tenth, given regularly. The oldest and plainest form of giving in the Scriptures, and the one the parish is built on.':
     'ከገቢ አንድ አሥረኛው፣ በየጊዜው የሚሰጥ። በመጻሕፍት ቅዱሳት ውስጥ እጅግ ጥንታዊውና ግልጹ የስጦታ ዓይነት ነው፤ ደብሩም የቆመው በእርሱ ላይ ነው።',
-  'Given at the Liturgy, or at any time — for the building, for the feast-day meal, for whatever the parish needs that month.':
-    'በቅዳሴ ጊዜ ወይም በማንኛውም ጊዜ የሚሰጥ — ለሕንጻው፣ ለበዓል ማዕድ፣ ደብሩ በዚያ ወር ለሚያስፈልገው ሁሉ።',
-  'A gift promised for a particular intention — a recovery, a safe journey, a child. Kept when the prayer is answered.':
-    'ለአንድ ልዩ ዓላማ የተገባ ስጦታ — ለፈውስ፣ ለመንገድ ሰላም፣ ለልጅ። ጸሎቱ ሲሰማ ይፈጸማል።',
+  'Given at the Liturgy, or at any time, for the building, for the feast-day meal, for whatever the parish needs that month.':
+    'በቅዳሴ ጊዜ ወይም በማንኛውም ጊዜ የሚሰጥ፣ ለሕንጻው፣ ለበዓል ማዕድ፣ ደብሩ በዚያ ወር ለሚያስፈልገው ሁሉ።',
+  'A gift promised for a particular intention: a recovery, a safe journey, a child. Kept when the prayer is answered.':
+    'ለአንድ ልዩ ዓላማ የተገባ ስጦታ፣ ለፈውስ፣ ለመንገድ ሰላም፣ ለልጅ። ጸሎቱ ሲሰማ ይፈጸማል።',
   'Alms given for the repose of someone who has died, on the fortieth day and at each year’s remembrance.':
     'ላረፉ ሰዎች ነፍስ ዕረፍት የሚሰጥ ምጽዋት፤ በአርባኛው ቀንና በየዓመቱ መታሰቢያ።',
-  'Given directly to the poor. Our Lady’s covenant names it explicitly — even a cup of cold water given in her memory.':
-    'በቀጥታ ለድሆች የሚሰጥ። የእመቤታችን ኪዳን በግልጽ ይጠቅሰዋል — በስሟ የተሰጠ አንድ ጽዋ ቀዝቃዛ ውኃ እንኳ።',
+  'Given directly to the poor. Our Lady’s covenant names it explicitly: even a cup of cold water given in her memory.':
+    'በቀጥታ ለድሆች የሚሰጥ። የእመቤታችን ኪዳን በግልጽ ይጠቅሰዋል፣ በስሟ የተሰጠ አንድ ጽዋ ቀዝቃዛ ውኃ እንኳ።',
   'Each has its own fund': 'እያንዳንዱ የራሱ ሂሳብ አለው',
   'Choose it when you give online, and the office records the gift as you meant it.':
     'በመስመር ላይ ሲሰጡ ይምረጡት፤ ቢሮውም ስጦታውን እንዳሰቡት ይመዘግባል።',
   'Give now →': 'አሁን ይስጡ →',
+  // pre-launch check, 25 December 2026: notes under the preview. Best-effort wording, for the parish to review
+  'For households who no longer carry a chequebook, and for those who have moved away but still count this parish as home. When online giving opens, you will choose a fund and an amount, then pay by card, or straight from your phone with Zelle, Cash App or Venmo.': 'የቼክ ደብተር መያዝ ለተዉና ርቀው ቢኖሩም ይህን ደብር እንደ ቤታቸው ለሚቆጥሩ ሰዎች። የመስመር ላይ ስጦታ ሲከፈት የሚሰጡበትን ዓይነትና መጠን ይመርጣሉ፣ ከዚያም በካርድ ወይም በቀጥታ ከስልክዎ በZelle፣ Cash App ወይም Venmo ይከፍላሉ።',
+  'Planned for online giving': 'ለመስመር ላይ ስጦታ የታቀደ',
+  'Planned ways to give': 'የታቀዱ የመስጫ መንገዶች',
+  'Preview': 'ቅድመ እይታ',
+  'Online giving is not open yet.': 'የመስመር ላይ ስጦታ ገና አልተከፈተም።',
+  'This is a preview: nothing is charged, sent or saved. To give today, speak to the parish office on': 'ይህ ቅድመ እይታ ብቻ ነው፤ ምንም አይከፈልም፣ አይላክም፣ አይቀመጥምም። ዛሬ ለመስጠት የደብሩን ጽሕፈት ቤት በስልክ ያነጋግሩ፦',
+  'Card entry stays switched off until a payment provider is connected.': 'የክፍያ አቅራቢ እስኪገናኝ ድረስ የካርድ መሙያው ዝግ ሆኖ ይቆያል።',
 };
 
 export default amharicGive;

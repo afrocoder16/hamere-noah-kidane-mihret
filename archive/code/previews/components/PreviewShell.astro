@@ -1,0 +1,114 @@
+---
+/**
+ * PREVIEW ONLY. Not part of the site. Never commit or publish.
+ * Wraps one preview page: a dark intro, a sticky bar with jump buttons, and
+ * the three designs stacked underneath.
+ */
+import Base from '../../layouts/Base.astro';
+
+interface Props {
+  title: string;
+  heading: string;
+  note: string;
+  designs: { n: number; name: string; kind: string }[];
+  views?: { id: string; label: string }[];
+}
+const { title, heading, note, designs, views = [] } = Astro.props;
+---
+
+<Base title={title} bleed noindex>
+  <header class="bg-ink-950 px-5 pt-32 pb-10 text-vellum-100 lg:px-8">
+    <div class="mx-auto max-w-[1240px]">
+      <p class="font-ui text-[.66rem] tracking-[.28em] text-gold-400 uppercase">Design options · preview only</p>
+      <h1 class="mt-3 font-display text-[clamp(1.6rem,4vw,2.6rem)] text-vellum-50">{heading}</h1>
+      <p class="mt-3 max-w-2xl text-[1.02rem] leading-relaxed text-vellum-200/80">{note}</p>
+    </div>
+  </header>
+
+  <div data-preview-bar class="sticky top-[76px] z-40 border-y border-gold-600/45 bg-ink-900/96 text-vellum-100 backdrop-blur">
+    <div class="mx-auto flex max-w-[1240px] flex-wrap items-center gap-x-6 gap-y-2 px-5 py-2.5 lg:px-8">
+      <nav class="flex flex-wrap items-center gap-2" aria-label="Jump to a design">
+        <span class="mr-1 font-ui text-[.62rem] tracking-[.2em] text-vellum-200/60 uppercase">Jump to</span>
+        {designs.map((d) => (
+          <a
+            href={`#design-${d.n}`}
+            class="inline-flex min-h-9 items-center gap-2 border border-gold-600/50 px-3.5 font-ui text-[.72rem] tracking-[.1em] text-gold-200 uppercase transition-colors hover:bg-gold-500 hover:text-ink-950"
+          >
+            <b class="font-display text-[.95rem]">{d.n}</b>
+            <span class="hidden sm:inline">{d.name}</span>
+          </a>
+        ))}
+      </nav>
+      {views.length > 0 && (
+        <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Show the page as it is">
+          <span class="font-ui text-[.62rem] tracking-[.2em] text-vellum-200/60 uppercase">Show</span>
+          {views.map((v, i) => (
+            <button
+              type="button"
+              data-view={v.id}
+              aria-pressed={i === 0 ? 'true' : 'false'}
+              class="min-h-9 border border-vellum-200/35 px-3.5 font-ui text-[.72rem] tracking-[.1em] text-vellum-100 uppercase transition-colors hover:border-gold-400 aria-pressed:border-gold-400 aria-pressed:bg-gold-500 aria-pressed:text-ink-950"
+            >
+              {v.label}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  </div>
+
+  <slot />
+</Base>
+
+<style is:global>
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  /* "Notice live" and "After 3 days": whatever is marked live-only or after-only is shown in its own view */
+  html[data-preview-state='after'] [data-state-show='live'] { display: none !important; }
+  html:not([data-preview-state='after']) [data-state-show='after'] { display: none !important; }
+</style>
+
+<script>
+  // A design "plays" (doors open, scroll story starts) once it is on screen.
+  const frames = document.querySelectorAll<HTMLElement>('[data-design]');
+  const io = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) {
+        if (e.isIntersecting) {
+          e.target.classList.add('in-view');
+          io.unobserve(e.target);
+        }
+      }
+    },
+    { threshold: 0.2 }
+  );
+  frames.forEach((f) => io.observe(f));
+  // if this never runs, nothing stays hidden
+  setTimeout(() => frames.forEach((f) => f.classList.add('in-view')), 6000);
+
+  // The state buttons ("Notice live" / "After 3 days").
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-preview-bar] button[data-view]');
+  buttons.forEach((b) =>
+    b.addEventListener('click', () => {
+      document.documentElement.dataset.previewState = b.dataset.view;
+      buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    })
+  );
+
+  // "Read more" on a long notice opens it in place.
+  document.querySelectorAll<HTMLElement>('[data-expand]').forEach((box) => {
+    const body = box.querySelector<HTMLElement>('[data-expand-body]');
+    const toggle = box.querySelector<HTMLButtonElement>('[data-expand-toggle]');
+    if (!body || !toggle) return;
+    const label = toggle.querySelector<HTMLElement>('[data-expand-label]');
+    const fits = () => body.scrollHeight <= body.clientHeight + 1;
+    const refresh = () => { if (!box.classList.contains('is-open')) toggle.hidden = fits(); };
+    refresh();
+    document.fonts?.ready.then(refresh);
+    toggle.addEventListener('click', () => {
+      const open = box.classList.toggle('is-open');
+      toggle.setAttribute('aria-expanded', String(open));
+      if (label) label.textContent = open ? 'Show less' : 'Read more';
+    });
+  });
+</script>

@@ -1,0 +1,88 @@
+---
+/**
+ * PREVIEW ONLY. The top of the News & Events page: title, line of introduction, and the "On this page" links.
+ * One component with three moods, so the three designs can each set their own tone.
+ */
+import Harag from '../../ornament/Harag.astro';
+import MeskelCross from '../../ornament/MeskelCross.astro';
+
+interface Props { variant: 'lapis' | 'board' | 'parchment'; prefix: string }
+const { variant, prefix } = Astro.props;
+const description = 'Church notices, stories from the parish journal, and upcoming services and events in Sioux Falls.';
+const links = [
+  { href: `#${prefix}church-news`, label: 'Church News & Notices' },
+  { href: `#${prefix}journal`, label: 'Parish Journal' },
+  { href: `#${prefix}events`, label: 'Events' },
+];
+---
+
+{variant === 'lapis' && (
+  <>
+    <header class="relative overflow-hidden bg-lapis-950 text-vellum-100">
+      <div class="absolute inset-0 bg-[radial-gradient(ellipse_60%_120%_at_85%_0%,var(--color-lapis-800),transparent_70%)]" aria-hidden="true"></div>
+      <div class="pointer-events-none absolute top-1/2 -right-10 -translate-y-1/2 opacity-[.09] sm:right-10" aria-hidden="true">
+        <MeskelCross size={340} stroke="var(--color-gold-300)" accent="var(--color-gold-500)" />
+      </div>
+      <div class="relative mx-auto max-w-5xl px-5 pt-14 pb-11 sm:px-8 sm:pt-20 sm:pb-14">
+        <h1 class="font-brand text-[clamp(2.9rem,8vw,5.8rem)] font-normal text-vellum-50">News & Events</h1>
+        <p class="mt-4 max-w-lg text-lg leading-relaxed text-vellum-200">{description}</p>
+      </div>
+      <Harag variant="vine" height={22} mono color="var(--color-gold-500)" class="opacity-55" />
+    </header>
+    <nav aria-label="On this page" class="border-b border-gold-700/30 bg-vellum-100">
+      <ul class="mx-auto flex max-w-5xl flex-wrap gap-x-7 px-5 py-1 font-ui text-sm font-600 text-madder-800 sm:px-8">
+        {links.map((l) => (
+          <li><a href={l.href} class="inline-block border-b-2 border-transparent py-3 transition-colors hover:border-gold-600">{l.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+  </>
+)}
+
+{variant === 'board' && (
+  <>
+    <header class="relative overflow-hidden bg-ink-950 text-vellum-100">
+      <div class="absolute inset-0 opacity-60" aria-hidden="true"
+           style="background:repeating-linear-gradient(90deg,rgba(255,255,255,.022) 0 2px,transparent 2px 9px),linear-gradient(180deg,#1E1811,#14100C)"></div>
+      <div class="pointer-events-none absolute inset-3 border border-gold-500/25 sm:inset-5" aria-hidden="true"></div>
+      <div class="relative mx-auto max-w-6xl px-7 pt-16 pb-10 sm:px-10 sm:pt-20">
+        <h1 class="font-brand text-[clamp(2.9rem,8vw,5.8rem)] font-normal text-vellum-50">News & Events</h1>
+        <p class="mt-4 max-w-lg text-lg leading-relaxed text-vellum-200/85">{description}</p>
+        <nav aria-label="On this page" class="mt-8">
+          <ul class="flex flex-wrap gap-2.5">
+            {links.map((l) => (
+              <li><a href={l.href} class="inline-flex min-h-10 items-center border border-gold-500/55 px-4 font-ui text-[.74rem] tracking-[.12em] text-gold-200 uppercase transition-colors hover:bg-gold-500 hover:text-ink-950">{l.label}</a></li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+    </header>
+  </>
+)}
+
+{variant === 'parchment' && (
+  <>
+    <header class="relative overflow-hidden border-b-2 border-gold-600 bg-vellum-50">
+      <div class="absolute inset-0 opacity-35" aria-hidden="true"
+           style="background-image:radial-gradient(circle at 1px 1px,rgba(110,78,18,.18) 1px,transparent 0);background-size:18px 18px"></div>
+      <div class="relative mx-auto max-w-5xl px-5 pt-14 pb-10 sm:px-8 sm:pt-20">
+        <div class="flex items-end justify-between gap-6">
+          <div>
+            <h1 class="font-brand text-[clamp(2.9rem,8vw,5.8rem)] leading-[.98] font-normal text-madder-900">News & Events</h1>
+            <p class="mt-4 max-w-lg text-lg leading-relaxed text-ink-600">{description}</p>
+          </div>
+          <div class="hidden shrink-0 opacity-90 sm:block" aria-hidden="true">
+            <MeskelCross size={96} stroke="var(--color-madder-700)" accent="var(--color-gold-600)" />
+          </div>
+        </div>
+        <nav aria-label="On this page" class="mt-9 border-t border-gold-700/35">
+          <ul class="flex flex-wrap gap-x-8">
+            {links.map((l) => (
+              <li><a href={l.href} class="inline-block py-3.5 font-ui text-[.78rem] font-600 tracking-[.14em] text-madder-800 uppercase underline-offset-[.5em] hover:underline">{l.label}</a></li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+    </header>
+  </>
+)}

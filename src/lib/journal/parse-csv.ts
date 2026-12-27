@@ -4,6 +4,11 @@
  * load.ts does the fetching.
  */
 
+import { describeLink, linksInCell, safeLink } from '../links.ts';
+import { parseSheetDate as parseJournalDate, readCsvColumns } from '../sheet-csv.ts';
+
+export { parseJournalDate };
+
 export const DEFAULT_JOURNAL_IMAGE = '/images/parish/church/hero-church.webp';
 
 export interface JournalUpdate {
@@ -15,8 +20,10 @@ export interface JournalUpdate {
     summaryAmharic?: string;
     summaryEnglish?: string;
     photos: Array<{ src: string; alt: string; caption?: string; position?: string }>;
-    /** Where Read more goes: a Facebook post or a Google Doc. */
+    /** Where Read more goes on the Home page: the first of the links below. */
     link?: string;
+    /** Every link on the row: posts, documents, PDFs and other public pages. */
+    links: string[];
     pinned: boolean;
   };
 }
@@ -25,65 +32,6 @@ export interface ParsedJournal {
   updates: JournalUpdate[];
   /** things an editor should correct in the sheet */
   warnings: string[];
-}
-
-function parseCsv(input: string): string[][] {
-  const rows: string[][] = [];
-  let row: string[] = [];
-  let cell = '';
-  let quoted = false;
-
-  for (let i = 0; i < input.length; i += 1) {
-    const char = input[i];
-    if (quoted) {
-      if (char === '"' && input[i + 1] === '"') {
-        cell += '"';
-        i += 1;
-      } else if (char === '"') {
-        quoted = false;
-      } else {
-        cell += char;
-      }
-    } else if (char === '"' && cell.length === 0) {
-      quoted = true;
-    } else if (char === ',') {
-      row.push(cell.trim());
-      cell = '';
-    } else if (char === '\n' || char === '\r') {
-      if (char === '\r' && input[i + 1] === '\n') i += 1;
-      row.push(cell.trim());
-      rows.push(row);
-      row = [];
-      cell = '';
-    } else {
-      cell += char;
-    }
-  }
-
-  row.push(cell.trim());
-  rows.push(row);
-  return rows;
-}
-
-/**
- * Sheets hands dates back as they were typed or formatted: 2026-09-08, 9/8/2026
- * and "Oct 5, 2026" all occur. Only the calendar day matters, so it is pinned to
- * midnight UTC and reads the same in every time zone.
- */
-export function parseJournalDate(text: string): Date | null {
-  const value = text.trim();
-  if (!/\d{4}/.test(value)) return null;
-
-  const iso = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(value);
-  if (iso) {
-    const [year, month, day] = iso.slice(1).map(Number);
-    const date = new Date(Date.UTC(year, month - 1, day));
-    return date.getUTCMonth() === month - 1 && date.getUTCDate() === day ? date : null;
-  }
-
-  const local = new Date(value);
-  if (Number.isNaN(local.getTime())) return null;
-  return new Date(Date.UTC(local.getFullYear(), local.getMonth(), local.getDate()));
 }
 
 /**
@@ -98,17 +46,6 @@ export function orderUpdates(updates: JournalUpdate[]): JournalUpdate[] {
   const lead = newestFirst.find((entry) => entry.data.pinned);
   const marked = newestFirst.map((entry) => ({ ...entry, data: { ...entry.data, pinned: entry === lead } }));
   return [...marked.filter((entry) => entry.data.pinned), ...marked.filter((entry) => !entry.data.pinned)];
-}
-
-/** A link a post may point to: a Facebook post, or a Google Doc, Drive file or Site. */
-export function isPostLink(value: string): boolean {
-  try {
-    const url = new URL(value.trim());
-    return url.protocol === 'https:'
-      && /(^|\.)(facebook\.com|fb\.watch|docs\.google\.com|drive\.google\.com|sites\.google\.com)$/i.test(url.hostname);
-  } catch {
-    return false;
-  }
 }
 
 /** The photo a filled-in cell points to, or null when it cannot load anything. */
@@ -137,12 +74,7 @@ export function imageSource(value: string): string | null {
 
 /** Returns null when the text is not the journal sheet (a required column is missing). */
 export function parseJournalCsv(csv: string): ParsedJournal | null {
-  const [rawHeaders, ...rows] = parseCsv(csv);
-  const headers = rawHeaders.map((header) => header.replace(/^﻿/, '').toLowerCase().replace(/[^a-z0-9]/g, ''));
-  const column = (record: string[], ...names: string[]) => {
-    const index = names.map((name) => headers.indexOf(name)).find((candidate) => candidate >= 0);
-    return index === undefined ? '' : record[index]?.trim() ?? '';
-  };
+  const { headers, rows, column } = readCsvColumns(csv);
   // Publish, Pinned and the two link columns are optional, and so is any column a
   // Google Form adds, such as Timestamp: columns are found by their heading.
   if (![
@@ -174,21 +106,24 @@ export function parseJournalCsv(csv: string): ParsedJournal | null {
     }
 
     const photoCell = column(record, 'imageurl', 'photourl');
-    const photo = photoCell ? imageSource(photoCell) : null;
-    if (photoCell && !photo) {
+    // A PDF or document put in the image cell is shared as a link, not drawn as a photo.
+    const imageLink = safeLink(photoCell);
+    const misplaced = imageLink && !['web', 'image', 'drive'].includes(describeLink(imageLink).kind) ? imageLink : undefined;
+    const photo = photoCell && !misplaced ? imageSource(photoCell) : null;
+    if (photoCell && !misplaced && !photo) {
       warnings.push(`${row}: Image URL "${photoCell}" is not a link or site path, so the default photo is used.`);
     }
 
-    // A post has one Read more link. The Google post link comes first, because a
-    // Google Doc is usually the full version of what was posted on Facebook.
-    const linkCells = [
+    // Every link is kept. The Google post link comes first, because a Google Doc
+    // is usually the full version of what was posted on Facebook.
+    const cells = linksInCell([
       column(record, 'googleposturl', 'googledocurl'),
       column(record, 'facebookposturl', 'facebookurl'),
-    ].filter(Boolean);
-    for (const cell of linkCells.filter((value) => !isPostLink(value))) {
-      warnings.push(`${row}: "${cell}" is not a Facebook or Google link, so it is ignored.`);
+    ].join('\n'));
+    for (const value of cells.bad) {
+      warnings.push(`${row}: "${value}" is not a secure (https) link, so it is ignored.`);
     }
-    const link = linkCells.find(isPostLink)?.trim();
+    const links = [...new Set([...cells.links, ...(misplaced ? [misplaced] : [])])];
 
     updates.push({
       id: column(record, 'id') || `sheet-${rowIndex + 2}`,
@@ -203,7 +138,8 @@ export function parseJournalCsv(csv: string): ParsedJournal | null {
           alt: titleEnglish || titleAmharic,
           position: 'center center',
         }],
-        link,
+        link: links[0],
+        links,
         pinned: ['true', 'yes', '1', 'pinned'].includes(column(record, 'pinned').toLowerCase()),
       },
     });

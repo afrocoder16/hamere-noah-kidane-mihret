@@ -1,0 +1,25 @@
+---
+/** PREVIEW ONLY. Three designs for the Home hero, stacked. Not linked from the site, not committed. */
+import PreviewShell from '../components/previews/PreviewShell.astro';
+import DesignFrame from '../components/previews/DesignFrame.astro';
+import HeroOpenDoors from '../components/previews/hero/HeroOpenDoors.astro';
+import HeroVault from '../components/previews/hero/HeroVault.astro';
+import HeroGildedPage from '../components/previews/hero/HeroGildedPage.astro';
+
+const designs = [
+  { n: 1, name: 'The Open Doors', kind: 'Elegant', blurb: 'A tall gold arch holds the sanctuary. Two doors part when you arrive, then the picture slowly moves in. The name stands beside it on red.' },
+  { n: 2, name: 'The Vault of Heaven', kind: 'Bold', blurb: 'The painted beams and chandeliers rise above the sanctuary wall. A gold line traces the roof, and the two names stand on either side of it.' },
+  { n: 3, name: 'The Gilded Page', kind: 'Close to today', blurb: 'The church picture you have now, set into a manuscript page with a plaited border, and the parish emblem above the name.' },
+];
+---
+
+<PreviewShell
+  title="Hero options"
+  heading="Home hero: three designs"
+  note="Only the first screen of the Home page. Same words in all three. Nothing on the real site has changed. Scroll, or use the buttons below."
+  designs={designs}
+>
+  <DesignFrame {...designs[0]}><HeroOpenDoors /></DesignFrame>
+  <DesignFrame {...designs[1]}><HeroVault /></DesignFrame>
+  <DesignFrame {...designs[2]}><HeroGildedPage /></DesignFrame>
+</PreviewShell>

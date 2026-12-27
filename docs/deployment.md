@@ -24,6 +24,7 @@ If any step of **build** fails, nothing is published and the previous version st
 | --- | --- |
 | **Settings → Pages → Source** | GitHub Actions |
 | **Actions variable** `PARISH_JOURNAL_SHEET_CSV_URL` | Published CSV address of the journal sheet |
+| **Actions variable** `PARISH_NOTICES_SHEET_CSV_URL` | Optional override for the parish notices workbook. See [Church news and notices](parish-notices-google-sheets.md#where-the-site-reads-notices) |
 | **Actions variable** `PARISH_CALENDAR_ICS_URL` | Public iCal address of the parish calendar. See the [calendar guide](parish-calendar.md#connect-the-calendar-once) |
 
 Variables are under **Settings → Secrets and variables → Actions → Variables**.

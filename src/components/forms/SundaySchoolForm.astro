@@ -1,0 +1,169 @@
+---
+/**
+ * Sunday school registration: our own design of the parish's Google Form
+ * (የሰንበት ትምህርት ቤት አባላት መመዝገቢያ ቅጽ). The answers go to the Google Form.
+ */
+import '../../styles/parish-form.css';
+import MeskelCross from '../ornament/MeskelCross.astro';
+import { SUNDAY_SCHOOL_FORM, SUNDAY_SCHOOL_VERSE } from '../../data/forms';
+import { PARISH } from '../../data/parish';
+import { formUrl, submitUrl } from '../../lib/forms/google-form';
+import { formIsCurrent } from '../../lib/forms/load';
+
+const current = await formIsCurrent(SUNDAY_SCHOOL_FORM);
+const google = formUrl(SUNDAY_SCHOOL_FORM.id);
+const STEPS = [['ስለ እርስዎ', 'About you'], ['አገልግሎት', 'Service'], ['ቃል', 'Promise']];
+const { questions } = SUNDAY_SCHOOL_FORM;
+
+// one drawing and one English name for each choice the Google Form offers, in its order
+const AREAS = [
+  { en: 'Hymns', path: 'M9 18V5l11-2v13M9 18a3 3 0 1 1-3-3 3 3 0 0 1 3 3Zm11-2a3 3 0 1 1-3-3 3 3 0 0 1 3 3ZM9 9l11-2' },
+  { en: 'Preaching the Gospel', path: 'M12 6c-2-1.6-5-2-9-1.5v14c4-.5 7 0 9 1.5 2-1.5 5-2 9-1.5v-14c-4-.5-7-.1-9 1.5v14M12 8.5v5M9.8 10.2h4.4' },
+  { en: 'Arts', path: 'M12 3a9 9 0 1 0 0 18c1.5 0 2-1 1.5-2.2-.5-1.3.2-2.3 1.7-2.3H17a4 4 0 0 0 4-4C21 7 17 3 12 3ZM7.5 11h.01M10 7.5h.01M14.5 7.5h.01M17 11h.01' },
+  { en: 'Literature and drama', path: 'M20 4C12 4 7 9 6 17l-2 4M6 17c6 1 11-2 14-13M9 13h6M11 9.5h6' },
+  { en: 'Development and charity', path: 'M12 20s-7-4.3-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.7-7 10-7 10ZM9 11.5l2 2 4-4' },
+];
+---
+
+<section id="register" class="senbet" aria-labelledby="register-title">
+  <span class="geez watermark" aria-hidden="true">ሰንበት</span>
+  <div class="wrap">
+    <div class="intro" data-reveal translate="no">
+      <MeskelCross size={46} stroke="var(--color-gold-400)" accent="var(--color-madder-500)" />
+      <p class="geez verse" lang="am">{SUNDAY_SCHOOL_VERSE}</p>
+      <h2 id="register-title"><span class="geez am" lang="am">የሰንበት ትምህርት ቤት አባላት መመዝገቢያ</span><span class="en" lang="en">Join the Sunday school</span></h2>
+    </div>
+
+    <div class="pform" data-sunday-school data-reveal>
+      {current ? (
+        <Fragment>
+          <form data-action={submitUrl(SUNDAY_SCHOOL_FORM.id)} translate="no">
+            <ol class="pform-progress">
+              {STEPS.map(([am, en], i) => (
+                <li data-progress aria-current={i === 0 ? 'step' : undefined}>
+                  <span class="geez pform-mark">{i + 1}</span>
+                  <span class="geez step-am">{am}</span><span class="step-en">{en}</span>
+                </li>
+              ))}
+            </ol>
+
+            <fieldset data-step>
+              <legend><span class="geez">ስለ እርስዎ</span><small>About you</small></legend>
+              <div class="pform-fields">
+                <label class="q wide"><span class="q-am geez">ስም <i>*</i></span><span class="q-en">First name</span><input name="name" autocomplete="given-name" required /></label>
+                <label class="q"><span class="q-am geez">የአባት ስም <i>*</i></span><span class="q-en">Father’s name</span><input name="fatherName" autocomplete="off" required /></label>
+                <label class="q"><span class="q-am geez">የአያት ስም <i>*</i></span><span class="q-en">Grandfather’s name</span><input name="grandfatherName" autocomplete="off" required /></label>
+                <label class="q"><span class="q-am geez">የክርስትና ስም</span><span class="q-en">Christian name</span><input name="christianName" autocomplete="off" /></label>
+                <label class="q"><span class="q-am geez">የንስሐ አባት ስም</span><span class="q-en">Father confessor</span><input name="confessor" autocomplete="off" /></label>
+                <label class="q wide"><span class="q-am geez">የመኖሪያ አድራሻ <i>*</i></span><span class="q-en">Home address</span><input name="address" autocomplete="street-address" required /></label>
+                <label class="q wide"><span class="q-am geez">ስልክ ቁጥር <i>*</i></span><span class="q-en">Phone number</span><input name="phone" type="tel" autocomplete="tel" required /></label>
+              </div>
+            </fieldset>
+
+            <fieldset data-step>
+              <legend><span class="geez">ማገልገል የሚፈልጉበት የሥራ ዘርፍ</span><small>Where would you like to serve? Tap as many as you like.</small></legend>
+              <div class="tiles">
+                {questions.interests.options.map((option, i) => (
+                  <label class="tile">
+                    <input type="checkbox" name="interests" value={option} />
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={AREAS[i].path} /></svg>
+                    <span class="geez">{option}</span>
+                    <span class="tile-en">{AREAS[i].en}</span>
+                  </label>
+                ))}
+              </div>
+              <div class="pform-fields">
+                <label class="q wide"><span class="q-am geez">ልዩ ተሰጦ (ችሎታ)</span><span class="q-en">A special gift or skill</span><input name="talent" autocomplete="off" /></label>
+                <label class="q wide"><span class="q-am geez">ከዚህ በፊት ያገለገሉበት ቤ/ክ</span><span class="q-en">Church you served at before</span><input name="previousChurch" autocomplete="off" /></label>
+                <label class="q"><span class="q-am geez">ያገለገሉበት ዘመን</span><span class="q-en">Years you served</span><input name="servedYears" autocomplete="off" /></label>
+                <label class="q"><span class="q-am geez">ያገለገሉበት ዘርፍ</span><span class="q-en">Area you served in</span><input name="servedArea" autocomplete="off" /></label>
+              </div>
+            </fieldset>
+
+            <fieldset data-step>
+              <legend><span class="geez">ማረጋገጫ</span><small>Your promise</small></legend>
+              <label class="pledge">
+                <input type="checkbox" name="promise" required />
+                <span>
+                  <span class="geez">{questions.promise.options[0]}</span>
+                  <span class="said">In registering as a member of the Sunday school of Hamere Noah Kidane Mihret Ethiopian Orthodox Tewahedo Church, I confirm with my signature that, with God’s help, I will serve in whatever work the Sunday school asks of me and take part with the gift I have been given.</span>
+                </span>
+              </label>
+              <div class="pform-fields">
+                <label class="q"><span class="q-am geez">ፊርማ (ሙሉ ስምዎን ይጻፉ) <i>*</i></span><span class="q-en">Signature: your full name</span><input name="signature" autocomplete="off" required /></label>
+                <label class="q"><span class="q-am geez">ቀን <i>*</i></span><span class="q-en">Date</span><input name="date" type="date" required data-today /></label>
+              </div>
+            </fieldset>
+
+            <p class="pform-failed" role="alert" data-failed hidden>Not sent. Check your internet connection and press Send again. <span class="geez">አልተላከም።</span></p>
+            <div class="pform-actions">
+              <button type="button" class="pf-secondary" data-back hidden><span class="geez">ተመለስ</span> · Back</button>
+              <button type="button" class="pf-primary" data-next hidden><span class="geez">ቀጥል</span> · Continue</button>
+              <button type="submit" class="pf-primary" data-send disabled><span class="geez">ላክ</span> · Send</button>
+            </div>
+            <p class="pform-small">Your answers go straight to the parish’s Google Form; this website does not keep them. <a href={google} target="_blank" rel="noopener noreferrer">Or fill it in on Google&nbsp;Forms&nbsp;↗</a></p>
+          </form>
+
+          <div class="pform-done" data-done hidden translate="no">
+            <MeskelCross size={58} stroke="var(--color-madder-800)" accent="var(--color-gold-500)" />
+            <h3 tabindex="-1"><span class="geez">እንኳን ደህና መጡ</span><small>Welcome</small></h3>
+            <p>Your registration went to the parish. To make sure it arrived, call {PARISH.phone}.</p>
+            <a href={PARISH.phoneHref} class="pf-primary">{PARISH.phone}</a>
+            <button type="button" class="pf-secondary" data-again>Register someone else</button>
+          </div>
+        </Fragment>
+      ) : (
+        <div class="pform-fallback" translate="no">
+          <MeskelCross size={58} stroke="var(--color-madder-800)" accent="var(--color-gold-500)" />
+          <p>Sunday school registration is filled in on Google Forms.</p>
+          <a href={google} class="pf-primary" target="_blank" rel="noopener noreferrer"><span class="geez">ቅጹን ይሙሉ</span> · Fill in the form ↗</a>
+        </div>
+      )}
+    </div>
+  </div>
+</section>
+
+<script>
+  import { sundaySchoolBody, type Answers } from '../../lib/forms/google-form';
+  import { wireParishForm } from './parish-form';
+
+  const root = document.querySelector<HTMLElement>('[data-sunday-school]');
+  const form = root?.querySelector<HTMLFormElement>('form');
+
+  if (root && form) {
+    wireParishForm(root, () => {
+      const data = new FormData(form);
+      const answers = Object.fromEntries(data) as Answers;
+      answers.interests = data.getAll('interests') as string[];
+      return sundaySchoolBody(answers);
+    });
+  }
+</script>
+
+<style>
+  .senbet { position: relative; overflow: hidden; scroll-margin-top: 70px; background: radial-gradient(ellipse 70% 45% at 50% 0%, rgba(212, 167, 65, .22), transparent), linear-gradient(170deg, var(--color-madder-800), var(--color-madder-950)); border-block: 3px solid var(--color-gold-600); color: var(--color-vellum-100); }
+  .watermark { position: absolute; top: -1rem; left: -1.5rem; font-size: clamp(7rem, 22vw, 18rem); line-height: 1; color: rgba(227, 190, 99, .07); pointer-events: none; user-select: none; }
+  .wrap { position: relative; max-width: 800px; margin: auto; padding: clamp(60px, 8vw, 100px) 20px; }
+  .intro { display: grid; justify-items: center; gap: 18px; margin-bottom: 40px; text-align: center; }
+  .verse { max-width: 640px; margin: 0; font-size: 1.05rem; line-height: 2; color: var(--color-gold-200); }
+  .intro .am { display: block; color: var(--color-vellum-50); font-size: clamp(1.5rem, 4vw, 2.2rem); line-height: 1.45; }
+  .intro .en { display: block; margin-top: 4px; color: var(--color-gold-300); font: 500 clamp(1.2rem, 3vw, 1.6rem)/1.3 var(--font-display); }
+
+  .tiles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; margin-bottom: 24px; }
+  .tile { grid-column: span 2; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 128px; padding: 14px 8px; border: 1px solid rgba(110, 78, 18, .3); background: #fffdf7; text-align: center; cursor: pointer; transition: background .2s, color .2s, translate .2s; }
+  .tile:nth-child(n + 4) { grid-column: span 3; }
+  .tile:hover { translate: 0 -2px; border-color: var(--color-gold-700); }
+  .tile input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .tile svg { width: 34px; height: 34px; color: var(--color-gold-800); }
+  .tile .geez { font-size: 1.02rem; line-height: 1.4; }
+  .tile-en { font: 600 .6rem var(--font-ui); letter-spacing: .1em; text-transform: uppercase; color: var(--color-ink-500); }
+  .tile:has(input:checked) { background: var(--color-madder-800); border-color: var(--color-madder-800); color: var(--color-vellum-50); }
+  .tile:has(input:checked) svg, .tile:has(input:checked) .tile-en { color: var(--color-gold-300); }
+  .tile:has(input:checked)::after { content: '✓'; position: absolute; top: 8px; right: 10px; color: var(--color-gold-300); font: 700 1rem var(--font-ui); }
+  .tile:has(input:focus-visible) { outline: 2px solid var(--color-gold-600); outline-offset: 2px; }
+  @media (max-width: 520px) {
+    .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tile, .tile:nth-child(n + 4) { grid-column: auto; }
+    .tile:last-child { grid-column: 1 / -1; }
+  }
+</style>

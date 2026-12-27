@@ -36,9 +36,9 @@ File: [`src/data/parish.ts`](../src/data/parish.ts)
 | Sacraments | `SACRAMENTS` | Shown on Our Faith. |
 | Usual Sunday times | `SUNDAY_USUAL_TIMES` | Shown on Home only until the [Google Calendar](parish-calendar.md) is connected. |
 | Explanation of each part of Sunday | `SUNDAY_PARTS` | Shown on Home under a matching calendar title. |
-| Meaning of the parish name | `NAME_MEANING` | Shown on Home. |
+| Meaning of the parish name | `NAME_MEANING` | Shown on Home in "Two names. One calling.". For each name: the meaning, the words (English and Amharic, one entry per paragraph) and the Bible verses. Write verse numbers as plain digits (`7:1`), never Ge'ez numerals. |
 | Department names | `DEPARTMENTS` | Used by the menu and the Church Departments page. |
-| Monthly membership fee | `MEMBERSHIP_MONTHLY_FEE` | Shown on Give and Membership. Three Amharic sentences in `src/i18n/am-overrides.ts` also contain the amount; search for `$50`. |
+| Monthly membership fee | `MEMBERSHIP_MONTHLY_FEE` | Shown on Give. Three Amharic sentences in `src/i18n/am-overrides.ts` also contain the amount; search for `$50`. |
 
 Lines marked `TODO` still need confirmation from the parish office.
 
@@ -49,37 +49,30 @@ Lines marked `TODO` still need confirmation from the parish office.
 
 ## Online giving
 
-The Give page is a preview. It takes no card payments.
+The Give page has a giving form that is only a preview: it takes no payment, and it says so on the page. It is a placeholder until the parish’s Zeffy key is ready, and then the sample parts (the form, the sample QR codes and the sample appeal figures) are replaced with the real ones.
 
-`GIVING_HANDLES` in [`src/data/parish.ts`](../src/data/parish.ts) holds the Zelle, Cash App, and Venmo details. While a handle is empty, the page shows “To be confirmed”.
+`GIVING_HANDLES` in [`src/data/parish.ts`](../src/data/parish.ts) holds the Zelle, Cash App, and Venmo details. They are empty now, so the page shows its sample details. Fill them in only when the parish council has confirmed them.
 
 > **Do not fill these in yet.** The square code beside each handle is a decoration that cannot be scanned, but the instructions that appear with a handle say “or scan the code”. A developer needs to fix that first. It is on the [launch checklist](launch-checklist.md).
 
 Only enter details that the parish council has confirmed. A wrong handle sends gifts to a stranger.
 
-## Membership form
+## Registration forms
 
-The application is in the membership section of the Give page. It is a **preview**: it sends and saves nothing, and tells the visitor to telephone.
+The website has its own design of two of the parish's Google Forms. What a visitor sends goes straight into the Google Form. The website keeps nothing.
 
-To connect it, make a Google Form in the parish's own Google account with one question for each line below, then give its link to a developer. Member details are personal, so limit who can open the responses.
-
-| Question | Name in the code | Required |
+| Form | On the website | Code |
 | --- | --- | --- |
-| Full name | `fullName` | Yes |
-| Christian (baptismal) name | `christianName` | |
-| Telephone | `phone` | Yes |
-| Email | `email` | |
-| Home address | `address` | |
-| Marital status | `maritalStatus` | |
-| Spouse's full name | `spouseName` | |
-| Spouse's Christian name | `spouseChristianName` | |
-| Children, with ages | `children` | |
-| Father confessor's name | `confessor` | |
-| Needs help finding a father confessor | `needsConfessor` | |
-| Where they would like to serve (several answers) | `serve` | |
-| Agrees to the monthly membership | `agree` | Yes |
+| የሰንበት ትምህርት ቤት አባላት መመዝገቢያ ቅጽ (Sunday school registration) | Departments → Senbet Timhirt Bet, with a **Register** button at the top | `src/components/forms/SundaySchoolForm.astro` |
+| የሰበካ ጉባኤ የአባላት ቤተሰብ መመዝገቢያ ካርድ (Parish family card) | Give → membership section | `src/components/forms/FamilyCardForm.astro` |
 
-The benefits listed above the form are in [`src/components/give/MembershipSection.astro`](../src/components/give/MembershipSection.astro), list `BENEFITS`.
+**Reading the answers:** open the form in Google Forms and choose **Responses**. These are personal details, so limit who can open them, and keep **View results summary** switched off in the form's settings.
+
+**If you change a question in Google Forms,** tell a developer. The website's copy of each question is in `src/data/forms.ts` and has to change too. Each build compares the two. If a question was removed, moved, newly made required, or had a choice removed or reworded, or the form is closed or deleted, the website stops showing its own form and links to the Google Form instead. It does **not** notice new wording or a new optional question. The site is rebuilt several times a day, so this takes a few hours.
+
+The questions show Amharic with English under them, whichever language the visitor has chosen. The English is ours, not the Google Form's; the parish should check it.
+
+The benefits listed above the family card are in [`src/components/give/MembershipSection.astro`](../src/components/give/MembershipSection.astro), list `BENEFITS`.
 
 ## Clergy
 
@@ -125,16 +118,17 @@ The file name becomes the title, with hyphens and underscores shown as spaces: `
 | Page or section | File | List to edit |
 | --- | --- | --- |
 | About: Church history | `src/pages/about.astro` | `TIMELINE` |
-| Our Faith: Creed and five mysteries, with their pictures | `src/components/faith/FiveMysteries.astro` | `CREED` (shown in its own panel), `MYSTERIES` (the five slides) |
+| Our Faith: Creed and five mysteries, with their pictures | `src/components/faith/FiveMysteries.astro` | `PAGES` (the first page is the Creed, the next five are the mysteries; each has its ribbon name, Ge’ez title, picture and text) |
 | Services: each service and its description | `src/pages/services.astro` | `GROUPS` |
 | Services: first-visit questions | `src/pages/services.astro` | `EXPECT` |
-| Membership benefits and form | `src/components/give/MembershipSection.astro` | `BENEFITS`, `SERVE` |
+| Membership benefits | `src/components/give/MembershipSection.astro` | `BENEFITS` |
+| Family card and Sunday school forms | `src/data/forms.ts`, `src/components/forms/` | See [Registration forms](#registration-forms) |
 | Church Departments: the four introductions | `src/pages/departments.astro` | `FEATURES` |
 | Sebeka Gubae | `src/pages/departments/sebeka-gubae.astro` | `COUNCIL_WORK` |
 | Sebkete Wengel | `src/pages/departments/sebkete-wengel.astro` | `WORK` |
 | Senbet Timhirt Bet and Mezemeran | `src/pages/departments/senbet-timhirt-bet.astro` | `LEARNING`, `PHOTOS`, `MEZEMERAN_PHOTOS` |
 | Hisanat Kifel | `src/pages/departments/hisanat-kifel.astro` | `LEARNING`, `PHOTOS` |
-| Membership | `src/pages/membership.astro` | `STEPS`, `RECORDS` |
+| Membership (page archived; `/membership` forwards to Give) | `archive/code/pages/membership.astro` | `STEPS`, `RECORDS` |
 | Visit: contact cards | `src/pages/visit.astro` | `CONTACTS` |
 | Top menu | `src/components/layout/Nav.astro` | `LINKS` |
 | Bottom of every page | `src/components/layout/Footer.astro` | `COLS` |

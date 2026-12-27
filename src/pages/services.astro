@@ -63,34 +63,34 @@ const GROUPS = [
     shape: '3 / 2',
     position: 'center',
     services: [
+      { id: 'abinet-education', geez: 'የአብነት ትምህርት', title: 'Abinet education', body: 'Boys and young men learn to read Ge’ez, to chant, and to serve at the Liturgy, in preparation for ordination by a bishop.' },
       { id: 'bible-study', geez: 'መጽሐፍ ቅዱስ ትምህርት', title: 'Bible study', body: 'Read the Holy Scriptures together, hear them explained, and ask your questions.' },
-      { id: 'deacon-training', geez: 'የድቁና ትምህርት', title: 'Deacon training', body: 'Boys and young men learn to read Ge’ez, to chant, and to serve at the Liturgy, in preparation for ordination by a bishop.' },
       { id: 'sunday-school', geez: 'የሰንበት ትምህርት ቤት አገልግሎት', title: 'Sunday school', body: 'Children and young people learn the faith, the order of the Church, and its hymns, and serve together.', more: '/departments/senbet-timhirt-bet' },
     ],
   },
 ];
 
-const HALL = 'Hall rental';
+const RENTAL = 'Table and chairs rental';
 
 /** The tiles at the top of the page. */
 const TILES = [
   ...GROUPS.map(({ id, title, geez, image, position }) => ({ id, title, geez, image, position })),
-  { id: 'hall', title: HALL, geez: 'የአዳራሽ ኪራይ', image: '', position: '' },
+  { id: 'rental', title: RENTAL, geez: 'የጠረጴዛና የወንበር ኪራይ', image: '', position: '' },
 ];
 
-const TOPICS = [...GROUPS.flatMap((group) => group.services.map((s) => s.title)), HALL, 'Something else'];
+const TOPICS = [...GROUPS.flatMap((group) => group.services.map((s) => s.title)), RENTAL, 'Something else'];
 
 const EXPECT = [
   { q: 'What time should I come?',
     a: 'The service begins at 6:00 AM and the Liturgy proper is around 8:00. Almost nobody stays for the whole thing every week. Coming at 8:00 is entirely normal and no one will think anything of it.' },
   { q: 'What do I wear?',
-    a: 'Modest and covering — long sleeves, and a skirt or trousers past the knee. Women cover their hair with a white shawl (netela); if you do not have one, bring a scarf, and someone will very likely offer you one at the door.' },
+    a: 'Modest and covering: long sleeves, and a skirt or trousers past the knee. Women cover their hair with a white shawl (netela); if you do not have one, bring a scarf, and someone will very likely offer you one at the door.' },
   { q: 'Do I have to take my shoes off?',
-    a: 'Yes. Everyone does, at the door — the ground of a church is holy ground, as it was at the burning bush. There is a rack for them.' },
+    a: 'Yes. Everyone does, at the door. The ground of a church is holy ground, as it was at the burning bush. There is a rack for them.' },
   { q: 'Where do I stand?',
     a: 'Men on one side, women on the other, and everyone standing. There are some seats along the wall for the elderly and for those who need them. Standing at the back is perfectly correct for a first visit.' },
   { q: 'Can I receive Communion?',
-    a: 'Communion is for baptised Orthodox Christians who have kept the fast and been to confession. If you are not, you are still entirely welcome to be present — and at the end of the service everyone receives blessed bread, which is not the Eucharist and is for all.' },
+    a: 'Communion is for baptised Orthodox Christians who have kept the fast and been to confession. If you are not, you are still entirely welcome to be present, and at the end of the service everyone receives blessed bread, which is not the Eucharist and is for all.' },
   { q: 'Will I understand any of it?',
     a: 'The liturgy is in Ge’ez, which is nobody’s first language; the sermon is in Amharic. So: probably not, not at first. That is true for a great many people in the room, including some who have been coming for years. Come anyway.' },
   { q: 'Is there anything after?',
@@ -98,7 +98,7 @@ const EXPECT = [
 ];
 ---
 
-<Base title="Services" description="Prayer, funeral and memorial services, baptism, marriage, spiritual guidance, teaching, and hall rental at Hamere Noah Kidane Mihret in Sioux Falls.">
+<Base title="Services" description="Prayer, funeral and memorial services, baptism, marriage, spiritual guidance, teaching, and table and chairs rental at Hamere Noah Kidane Mihret in Sioux Falls.">
   <PageHeader
     eyebrow="Services · አገልግሎት"
     geez="አገልግሎቶቻችን"
@@ -112,10 +112,10 @@ const EXPECT = [
     <!-- ══════════ choose ══════════ -->
     <div class="choose">
       <nav class="tiles" aria-label="Choose a service">
-        {TILES.map((tile) => (
+        {TILES.map((tile, n) => (
           <a href={`#${tile.id}`} class:list={['tile', !tile.image && 'tile-plain']}>
             {tile.image
-              ? <img src={u(tile.image)} alt="" style={`object-position:${tile.position}`} />
+              ? <img src={u(tile.image)} alt="" style={`object-position:${tile.position}`} loading={n < 4 ? 'eager' : 'lazy'} decoding="async" />
               : <span class="tile-mark" aria-hidden="true"><MeskelCross size={46} stroke="var(--color-gold-400)" accent="var(--color-madder-500)" /></span>}
             <span class="tile-text">
               <span class="geez">{tile.geez}</span>
@@ -134,7 +134,7 @@ const EXPECT = [
 
     <!-- ══════════ the services ══════════ -->
     {GROUPS.map((group, i) => (
-      <section id={group.id} class:list={['group', i % 2 === 1 && 'flip']} aria-labelledby={`${group.id}-title`}>
+      <section id={group.id} tabindex="-1" class:list={['group', i % 2 === 1 && 'flip']} aria-labelledby={`${group.id}-title`}>
         <div class="group-wrap">
           <figure class="photo" data-reveal>
             <img src={u(group.image)} alt={group.alt} loading="lazy" style={`aspect-ratio:${group.shape};object-position:${group.position}`} />
@@ -161,16 +161,16 @@ const EXPECT = [
       </section>
     ))}
 
-    <!-- ══════════ hall ══════════ -->
-    <section id="hall" class="hall" aria-labelledby="hall-title">
-      <div class="hall-wrap" data-reveal>
+    <!-- ══════════ table and chairs rental ══════════ -->
+    <section id="rental" tabindex="-1" class="rental" aria-labelledby="rental-title">
+      <div class="rental-wrap" data-reveal>
         <MeskelCross size={52} stroke="var(--color-gold-400)" accent="var(--color-madder-500)" />
-        <p class="geez hall-geez">የአዳራሽ ኪራይ</p>
-        <h2 id="hall-title">Rent our hall</h2>
-        <p>Our hall is available to rent for your gathering. Tell us the date you have in mind, and we will let you know whether it is free, what it costs, and how it is to be used.</p>
-        <div class="hall-actions">
+        <p class="geez rental-geez">የጠረጴዛና የወንበር ኪራይ</p>
+        <h2 id="rental-title">Rent tables and chairs</h2>
+        <p>Our tables and chairs are available to rent for your gathering. Tell us the date you have in mind and how many you need, and we will let you know whether they are free and what they cost.</p>
+        <div class="rental-actions">
           <a href={PARISH.phoneHref} class="gold"><span>Call</span> {PARISH.phone}</a>
-          <a href="#request" data-topic={HALL} class="ghost">Send a request</a>
+          <a href="#request" data-topic={RENTAL} class="ghost">Send a request</a>
         </div>
       </div>
     </section>
@@ -207,7 +207,7 @@ const EXPECT = [
           <p class="rubric">First visit · ለመጀመሪያ ጊዜ</p>
           <h2 class="mt-5 text-[clamp(2.3rem,4vw,3.8rem)]">Everything nobody tells you</h2>
           <p class="mt-6 max-w-md text-[1.08rem] leading-[1.8] text-ink-600">
-            Written for someone who has never been inside an Ethiopian Orthodox church — and
+            Written for someone who has never been inside an Ethiopian Orthodox church, and
             equally for the grandchild who has, but was too young to ask.
           </p>
           <div class="mt-10 hidden items-center gap-5 text-gold-700/70 lg:flex" aria-hidden="true">
@@ -234,7 +234,7 @@ const EXPECT = [
       </div>
     </section>
 
-    <div class="closing-band"><Harag variant="plait" height={22} /><p>“Bear one another’s burdens.” <span>— Galatians 6:2</span></p><Harag variant="plait" height={22} flip /></div>
+    <div class="closing-band"><Harag variant="plait" height={22} /><p>“Bear one another’s burdens.” <span>Galatians 6:2</span></p><Harag variant="plait" height={22} flip /></div>
     <Divider />
   </div>
 </Base>
@@ -297,13 +297,13 @@ const EXPECT = [
   .service-links a { padding-block: 4px; color: var(--color-madder-800); font: 600 .7rem var(--font-ui); letter-spacing: .13em; text-transform: uppercase; }
   .service-links a:hover { text-decoration: underline; text-underline-offset: 4px; }
 
-  .hall { scroll-margin-top: 70px; padding: clamp(64px, 9vw, 104px) 20px; text-align: center; color: var(--color-vellum-100); background: radial-gradient(ellipse 60% 70% at 50% 0%, rgba(212,167,65,.18), transparent), linear-gradient(160deg, var(--color-madder-800), var(--color-madder-950)); }
-  .hall-wrap { display: flex; flex-direction: column; align-items: center; max-width: 640px; margin: auto; }
-  .hall-geez { margin: 18px 0 0; color: var(--color-gold-300); font-size: 1.3rem; }
-  .hall h2 { margin-top: 6px; color: var(--color-vellum-50); font-size: clamp(2rem, 4.4vw, 3rem); }
-  .hall p:not(.hall-geez) { margin: 16px 0 0; color: rgba(246,237,217,.85); font-size: 1.08rem; line-height: 1.7; }
-  .hall-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 28px; }
-  .hall-actions a { display: inline-flex; align-items: center; gap: .6em; min-height: 48px; padding: 0 24px; border: 1px solid var(--color-gold-500); font: 600 .74rem var(--font-ui); letter-spacing: .13em; text-transform: uppercase; }
+  .rental { scroll-margin-top: 70px; padding: clamp(64px, 9vw, 104px) 20px; text-align: center; color: var(--color-vellum-100); background: radial-gradient(ellipse 60% 70% at 50% 0%, rgba(212,167,65,.18), transparent), linear-gradient(160deg, var(--color-madder-800), var(--color-madder-950)); }
+  .rental-wrap { display: flex; flex-direction: column; align-items: center; max-width: 640px; margin: auto; }
+  .rental-geez { margin: 18px 0 0; color: var(--color-gold-300); font-size: 1.3rem; }
+  .rental h2 { margin-top: 6px; color: var(--color-vellum-50); font-size: clamp(2rem, 4.4vw, 3rem); }
+  .rental p:not(.rental-geez) { margin: 16px 0 0; color: rgba(246,237,217,.85); font-size: 1.08rem; line-height: 1.7; }
+  .rental-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 28px; }
+  .rental-actions a { display: inline-flex; align-items: center; gap: .6em; min-height: 48px; padding: 0 24px; border: 1px solid var(--color-gold-500); font: 600 .74rem var(--font-ui); letter-spacing: .13em; text-transform: uppercase; }
   .gold { background: var(--color-gold-500); color: var(--color-ink-950); }
   .gold:hover { background: var(--color-gold-400); }
   .ghost { color: var(--color-vellum-100); }
@@ -330,7 +330,7 @@ const EXPECT = [
   .closing-band p span { color: var(--color-ink-500); font-size: .85rem; }
 
   /* In Amharic mode the names below are translated, so show each only once. */
-  :global(html[lang='am']) :is(.tile-text strong, .group-geez, .list h3, .hall-geez) { display: none; }
+  :global(html[lang='am']) :is(.tile-text strong, .group-geez, .list h3, .rental-geez) { display: none; }
 
   @media (max-width: 900px) {
     .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }

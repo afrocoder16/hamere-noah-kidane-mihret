@@ -1,51 +1,97 @@
 ---
+/**
+ * The Creed and the five mysteries, as one open book.
+ *
+ * The Creed is the first page; the five mysteries it confesses are the pages that follow. Six
+ * ribbon bookmarks hang across the top (green, gold and red, as in the parish's own band), and
+ * choosing one turns the book to that page. All six pages sit in the same place, so the book
+ * keeps one height and nothing below it moves when the page changes.
+ *
+ * Without JavaScript the first page shows and the ribbons are hidden; a <noscript> rule lays
+ * every page out one after the other instead, so nothing is lost.
+ *
+ * It is drawn on warm vellum, as a cloth-bound book with a gold-edged cover. The same book can be
+ * drawn on ink instead (`variant="dark"`): that is the first design, kept for the /faith-preview page
+ * so the two can be seen side by side. A second copy on one page needs its own `idPrefix`, so the
+ * ids stay unique, and only the first (un-prefixed) copy follows the address bar (/faith#baptism).
+ *
+ * The pictures are web copies of the originals kept in archive/images/art/mysteries/.
+ */
+import Harag from '../ornament/Harag.astro';
 import MeskelCross from '../ornament/MeskelCross.astro';
 import { u } from '../../lib/url';
 
-/** The pictures are web copies of the originals kept in archive/images/art/mysteries/. */
+interface Props {
+  variant?: 'light' | 'dark';
+  idPrefix?: string;
+}
+const { variant = 'light', idPrefix = '' } = Astro.props;
+const isDark = variant === 'dark';
+
 const PICTURES = '/images/parish/faith';
 
-const CREED = {
-  geez: 'የሃይማኖት ጸሎት',
-  title: 'The Nicene Creed',
-  image: { file: 'nicene-creed.webp', alt: 'Icon of the emperor and the bishops of the Council of Nicaea, who gave the Church the Creed', position: 'center 30%', width: 1000, height: 1000 },
-  paragraphs: [
-    'We believe in one God, God the Father, the Pantocrator, Creator of heaven and earth, and of all things seen and unseen.',
-    'We believe in one Lord, Jesus Christ, the only-begotten Son of God, begotten of the Father before all ages. Light of Light, true God of true God; begotten, not created; of one essence with the Father; by whom all things were made.',
-    'Who for us men and for our salvation came down from heaven, was incarnate of the Holy Spirit and of the Virgin Mary, and became Man. And He was crucified for us under Pontius Pilate, suffered and was buried, and on the third day He rose from the dead according to the Scriptures. Ascended to the heavens; He sits at the right hand of His Father, and He is coming again in His glory to judge the living and the dead, whose kingdom shall have no end.',
-    'Yes, we believe in the Holy Spirit, the Lord, the Giver of Life, who proceeds from the Father, who with the Father and the Son, is worshiped and glorified, who spoke by the prophets.',
-    'And in one holy, universal, and apostolic Church.',
-    'We confess one baptism for the remission of sins. We look for the resurrection of the dead, and the life of the age to come.',
-    'Amen.',
-  ],
+type Page = {
+  key: string;
+  /** the short name on the ribbon */
+  tab: string;
+  geez: string;
+  title: string;
+  image: { file: string; alt: string; position: string; width: number; height: number };
+  paragraphs: string[];
 };
 
-const MYSTERIES = [
+const PAGES: Page[] = [
   {
+    key: 'creed',
+    tab: 'Creed',
+    geez: 'የሃይማኖት ጸሎት',
+    title: 'The Nicene Creed',
+    image: { file: 'nicene-creed.webp', alt: 'Icon of the emperor and the bishops of the Council of Nicaea, who gave the Church the Creed', position: 'center 30%', width: 1000, height: 1000 },
+    paragraphs: [
+      'We believe in one God, God the Father, the Pantocrator, Creator of heaven and earth, and of all things seen and unseen.',
+      'We believe in one Lord, Jesus Christ, the only-begotten Son of God, begotten of the Father before all ages. Light of Light, true God of true God; begotten, not created; of one essence with the Father; by whom all things were made.',
+      'Who for us men and for our salvation came down from heaven, was incarnate of the Holy Spirit and of the Virgin Mary, and became Man. And He was crucified for us under Pontius Pilate, suffered and was buried, and on the third day He rose from the dead according to the Scriptures. Ascended to the heavens; He sits at the right hand of His Father, and He is coming again in His glory to judge the living and the dead, whose kingdom shall have no end.',
+      'Yes, we believe in the Holy Spirit, the Lord, the Giver of Life, who proceeds from the Father, who with the Father and the Son, is worshiped and glorified, who spoke by the prophets.',
+      'And in one holy, universal, and apostolic Church.',
+      'We confess one baptism for the remission of sins. We look for the resurrection of the dead, and the life of the age to come.',
+      'Amen.',
+    ],
+  },
+  {
+    key: 'trinity',
+    tab: 'Trinity',
     geez: 'ምሥጢረ ሥላሴ',
     title: 'Mystery of the Holy Trinity',
     image: { file: 'holy-trinity.webp', alt: 'Ethiopian Orthodox icon of the Holy Trinity, shown as three persons seated together', position: 'center', width: 1000, height: 1000 },
     paragraphs: ['At the heart of our faith is the mystery of the Holy Trinity: one God in three persons - Father, Son, and Holy Spirit who are co-eternal, co-equal and consubstantial. God is eternal, creator, and sustainer of all, existing beyond time and space. We believe in One divine essence in Three Persons, each with distinct roles but united in Their nature. The Holy Trinity works inseparably in all divine actions, revealing the profound mystery of our faith.'],
   },
   {
+    key: 'incarnation',
+    tab: 'Incarnation',
     geez: 'ምሥጢረ ሥጋዌ',
     title: 'Mystery of the Incarnation',
     image: { file: 'incarnation.webp', alt: 'Ethiopian Orthodox icon depicting the Nativity of Christ', position: 'center', width: 1000, height: 1000 },
     paragraphs: ['The Lord Jesus Christ, the Son of God, was born from the Holy Virgin Mary while remaining fully divine to save humanity from sin and reconcile us with God. In His life, the Lord Jesus demonstrated divine power by performing miracles and healing, yet also experienced human vulnerabilities like hunger and suffering. His sinless life and sacrificial death on the cross defeated sin and death, opening the way for eternal life. His resurrection affirms the promise of victory over death, emphasizing that through Him, believers are called to share in divine life forever.'],
   },
   {
+    key: 'baptism',
+    tab: 'Baptism',
     geez: 'ምሥጢረ ጥምቀት',
     title: 'Mystery of Baptism',
     image: { file: 'baptism.webp', alt: 'Ethiopian Orthodox icon of Christ being baptized in the Jordan River', position: 'center 18%', width: 900, height: 1200 },
     paragraphs: ['Baptism is the spiritual rebirth and initiation into the Christian life and is necessary for one’s salvation. Baptism unites us with Christ’s death and resurrection, giving us new life in Him and making us members of His Church. Baptism is a one-time, permanent sacrament that signifies our entrance into the community of believers and our participation in Christ’s saving work.'],
   },
   {
+    key: 'communion',
+    tab: 'Communion',
     geez: 'ምሥጢረ ቁርባን',
     title: 'Mystery of Holy Communion',
     image: { file: 'holy-communion.webp', alt: 'Ethiopian Orthodox icon depicting Christ and the apostles at the Last Supper', position: 'center', width: 1000, height: 1000 },
     paragraphs: ['Holy Communion, or the Eucharist, is the most sacred sacrament, where believers receive the true Body and Blood of Jesus Christ in the form of bread and wine. Instituted by the Lord Jesus Christ at the Last Supper, this sacrament unites us with Christ and with each other, offering spiritual nourishment and eternal life. The Church teaches that through the Holy Spirit, the Priesthood, and the Prayer of the Liturgy, the bread and wine become the actual flesh and blood of Christ, not merely symbols. Participating worthily in this mystery brings forgiveness, spiritual growth, and unity with Christ and His Church.'],
   },
   {
+    key: 'resurrection',
+    tab: 'Resurrection',
     geez: 'ምሥጢረ ትንሣኤ ሙታን',
     title: 'Mystery of the Resurrection of the Dead',
     image: { file: 'resurrection.webp', alt: 'Ethiopian Orthodox icon showing Christ, the righteous, and the final judgment', position: 'center', width: 1000, height: 1000 },
@@ -53,159 +99,423 @@ const MYSTERIES = [
   },
 ];
 
-const SLIDES = MYSTERIES;
-const picture = (slide: typeof CREED) => ({ ...slide.image, src: u(`${PICTURES}/${slide.image.file}`) });
+/** The Creed has no number; the five mysteries are 1 to 5. */
+const numeral = (index: number) => (index === 0 ? '፠' : String(index));
+const MYSTERIES = PAGES.length - 1;
 ---
 
-<section id="five-mysteries" class="mysteries" aria-labelledby="mysteries-title">
-  <div class="mysteries-shell">
+<section id={`${idPrefix}five-mysteries`} class:list={['book-section', isDark && 'is-dark']} aria-labelledby={`${idPrefix}book-title`}>
+  <Harag variant="plait" height={20} mono color={isDark ? 'var(--color-gold-500)' : 'var(--color-gold-600)'} class="band opacity-60" />
+
+  <div class="shell">
     <div class="intro" data-reveal>
-      <div class="intro-mark"><MeskelCross size={38} stroke="var(--color-gold-700)" accent="var(--color-madder-700)" /></div>
+      <div class="intro-mark"><MeskelCross size={40} stroke={isDark ? 'var(--color-gold-400)' : 'var(--color-madder-700)'} accent={isDark ? 'var(--color-madder-500)' : 'var(--color-gold-600)'} /></div>
       <p class="rubric">The faith we confess · እምነታችን</p>
-      <h2 id="mysteries-title">The five mysteries of faith</h2>
+      <h2 id={`${idPrefix}book-title`}>The Creed and the five mysteries</h2>
       <p class="intro-text">The Nicene Creed and the mysteries it confesses are at the heart of our shared faith. Read the Creed, then move through five teachings that reveal the life of the Church.</p>
     </div>
 
-    <div class="creed" data-reveal style="--reveal-delay:80ms">
-      <article class="mystery-leaf" aria-labelledby="creed-title">
-        <div class="leaf-content">
-          <p class="leaf-count">The Creed</p>
-          <p class="leaf-geez geez">{CREED.geez}</p>
-          <h4 id="creed-title">{CREED.title}</h4>
-          <div class="leaf-rule" aria-hidden="true"></div>
-          {CREED.paragraphs.map((paragraph) => <p class="leaf-body">{paragraph}</p>)}
-        </div>
-        <div class="leaf-image">
-          <figure class="leaf-figure">
-            <img src={picture(CREED).src} alt={CREED.image.alt} width={CREED.image.width} height={CREED.image.height} style={`object-position:${CREED.image.position}`} loading="lazy" decoding="async" />
-          </figure>
-        </div>
-      </article>
-    </div>
+    <div class="book" data-book {...(idPrefix ? {} : { 'data-book-hash': '' })} data-reveal style="--reveal-delay:100ms">
+      <div class="ribbons" role="tablist" aria-label="The Creed and the five mysteries" data-book-tabs>
+        {PAGES.map((page, i) => (
+          <button
+            type="button"
+            role="tab"
+            id={`${idPrefix}tab-${page.key}`}
+            class:list={['ribbon', `ribbon-${i % 3}`, i === 0 && 'is-active']}
+            aria-selected={i === 0 ? 'true' : 'false'}
+            aria-controls={`${idPrefix}book-${page.key}`}
+            tabindex={i === 0 ? 0 : -1}
+            data-book-tab={page.key}
+          >
+            <span class="ribbon-face">
+              <span class="ribbon-numeral geez" aria-hidden="true">{numeral(i)}</span>
+              <span class="ribbon-name">{page.tab}</span>
+            </span>
+          </button>
+        ))}
+      </div>
 
-    <div class="reader-heading" data-reveal>
-      <div><p class="reader-rubric">A closer reading</p><h3>One confession, five mysteries</h3></div>
-      <p>Move through the five mysteries with the arrows or numbered buttons.</p>
-    </div>
-
-    <div class="reader" data-reveal style="--reveal-delay:120ms">
-      <button class="reader-arrow arrow-prev" type="button" data-mystery-prev aria-label="Previous slide" disabled>←</button>
-      <div class="reader-track" data-mystery-track aria-label="The five mysteries of faith" tabindex="0">
-        {SLIDES.map((m, i) => (
-          <article class="mystery-leaf">
-            <div class="leaf-content">
-              <p class="leaf-count">{String(i + 1).padStart(2, '0')} <span></span> {String(SLIDES.length).padStart(2, '0')}</p>
-              <p class="leaf-geez geez">{m.geez}</p>
-              <h4>{m.title}</h4>
-              <div class="leaf-rule" aria-hidden="true"></div>
-              {m.paragraphs.map((paragraph) => <p class="leaf-body">{paragraph}</p>)}
+      <div class="spread" data-book-spread>
+        <div class="gutter" aria-hidden="true"></div>
+        {PAGES.map((page, i) => (
+          <article
+            id={`${idPrefix}book-${page.key}`}
+            class:list={['leaf', i === 0 && 'is-active']}
+            role="tabpanel"
+            aria-labelledby={`${idPrefix}tab-${page.key}`}
+            tabindex="0"
+            data-book-page={page.key}
+          >
+            <div class="page page-text">
+              <p class="page-count">
+                {i === 0
+                  ? <span>The Creed</span>
+                  : <><span>{String(i).padStart(2, '0')}</span><span class="count-rule" aria-hidden="true"></span><span>{String(MYSTERIES).padStart(2, '0')}</span></>}
+              </p>
+              <p class="page-geez geez">{page.geez}</p>
+              <h3 class="page-title">{page.title}</h3>
+              <div class="page-rule" aria-hidden="true"></div>
+              <div class:list={['page-body', i === 0 && 'is-creed']}>
+                {page.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+              </div>
             </div>
-            <div class="leaf-image">
-              <figure class="leaf-figure">
-                <img src={picture(m).src} alt={m.image.alt} width={m.image.width} height={m.image.height} style={`object-position:${m.image.position}`} loading="lazy" decoding="async" />
+            <div class="page page-plate">
+              <span class="watermark geez" aria-hidden="true">{numeral(i)}</span>
+              <figure class="plate">
+                <div class="plate-frame">
+                  <img
+                    src={u(`${PICTURES}/${page.image.file}`)}
+                    alt={page.image.alt}
+                    width={page.image.width}
+                    height={page.image.height}
+                    style={`object-position:${page.image.position}`}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </div>
               </figure>
             </div>
           </article>
         ))}
       </div>
-      <button class="reader-arrow arrow-next" type="button" data-mystery-next aria-label="Next slide">→</button>
-    </div>
 
-    <div class="reader-footer">
-      <p class="reader-hint">Use the arrows to read each part</p>
-      <div class="reader-dots" role="group" aria-label="Choose a slide">
-        {SLIDES.map((m, i) => (
-          <button type="button" class:list={['reader-dot', i === 0 && 'is-active']} data-mystery-dot={i} aria-label={m.title} aria-current={i === 0 ? 'step' : undefined}>
-            <span>{String(i + 1).padStart(2, '0')}</span>
-          </button>
-        ))}
+      <div class="book-foot">
+        <button type="button" class="turn turn-prev" data-book-prev aria-label="Previous page" disabled>←</button>
+        <div class="foot-centre">
+          <p class="foot-count" aria-live="polite">
+            {PAGES.map((_, i) => (
+              <span data-book-count hidden={i !== 0}>{i === 0 ? 'The Creed' : `${String(i).padStart(2, '0')} / ${String(MYSTERIES).padStart(2, '0')}`}</span>
+            ))}
+          </p>
+          <p class="foot-hint">Use the ribbons or the arrows to turn the page.</p>
+        </div>
+        <button type="button" class="turn turn-next" data-book-next aria-label="Next page">→</button>
       </div>
     </div>
   </div>
+
+  <Harag variant="plait" height={20} mono color={isDark ? 'var(--color-gold-500)' : 'var(--color-gold-600)'} class="band opacity-60" flip />
 </section>
 
+<noscript>
+  <style is:inline>
+    .book-section .ribbons, .book-section .book-foot, .book-section .gutter { display: none; }
+    .book-section .spread { display: block; }
+    .book-section .leaf { display: grid !important; grid-area: auto; visibility: visible; opacity: 1; border-bottom: 1px solid #c0912e; }
+  </style>
+</noscript>
+
 <style>
-  .mysteries { scroll-margin-top: 5.5rem; overflow: hidden; background: var(--color-vellum-100); color: var(--color-ink-800); border-block: 1px solid var(--rule-gold); }
-  .mysteries-shell { max-width: 1240px; margin: auto; padding: 4rem 2rem 3.5rem; }
-  .intro { max-width: 52rem; margin: auto; text-align: center; }
-  .intro-mark { display: flex; justify-content: center; margin-bottom: .8rem; }
-  .intro .rubric { color: var(--color-madder-800); }
-  .intro h2 { margin-top: .55rem; color: var(--color-ink-900); font-size: clamp(2rem, 3.1vw, 3.2rem); line-height: 1.08; }
-  .intro-text { max-width: 48rem; margin: 1rem auto 0; color: var(--color-ink-700); font-size: 1.05rem; line-height: 1.7; }
-  .reader-track:focus-visible, .reader-arrow:focus-visible, .reader-dot:focus-visible { outline: 3px solid var(--color-gold-700); outline-offset: 3px; }
-  .reader-heading { display: flex; align-items: end; justify-content: space-between; gap: 2rem; margin-top: 3rem; padding-bottom: .9rem; border-bottom: 1px solid var(--rule-gold); }
-  .reader-rubric { color: var(--color-madder-800); font-family: var(--font-ui); font-size: .68rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; }
-  .reader-heading h3 { margin-top: .4rem; color: var(--color-ink-900); font-size: clamp(1.7rem, 3vw, 2.5rem); }
-  .reader-heading > p { max-width: 18rem; color: var(--color-ink-600); font-size: .9rem; line-height: 1.5; text-align: right; }
-  .reader { position: relative; margin-top: 1.2rem; }
-  .creed { margin-top: 2.6rem; border: 1px solid var(--rule-gold); background: var(--color-vellum-50); box-shadow: 0 22px 48px rgb(41 30 20 / 8%); }
-  /* Every slide stretches to the tallest one, so the reader keeps one height and nothing moves when the slide changes. */
-  .reader-track { display: flex; align-items: stretch; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; border: 1px solid var(--rule-gold); background: var(--color-vellum-50); box-shadow: 0 22px 48px rgb(41 30 20 / 8%); }
-  .reader-track::-webkit-scrollbar { display: none; }
-  .mystery-leaf { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); min-width: 0; min-height: 28rem; color: var(--color-ink-800); background: var(--color-vellum-50); }
-  .reader-track > .mystery-leaf { flex: 0 0 100%; scroll-snap-align: start; }
-  .leaf-content { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; min-width: 0; padding: clamp(2.5rem, 5vw, 5rem); }
-  .leaf-count { display: flex; align-items: center; gap: .7rem; color: var(--color-gold-800); font-family: var(--font-ui); font-size: .72rem; font-weight: 600; letter-spacing: .14em; }
-  .leaf-count span { width: 3rem; height: 1px; background: currentColor; }
-  .leaf-geez { margin-top: 1.5rem; color: var(--color-madder-800); font-size: 1.3rem; }
-  .leaf-content h4 { max-width: 22ch; margin-top: .4rem; font-family: var(--font-display); font-size: clamp(1.9rem, 3.2vw, 3rem); line-height: 1.12; }
-  .leaf-rule { width: 6rem; height: 1px; margin-top: 1.35rem; background: var(--color-gold-700); }
-  .leaf-body { max-width: 37rem; margin-top: .9rem; color: var(--color-ink-700); font-size: 1rem; line-height: 1.65; white-space: pre-line; }
-  .leaf-image { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; padding: 2.6rem 2.2rem; overflow: hidden; background: radial-gradient(circle at 50% 42%, rgb(192 145 46 / 22%), transparent 60%), var(--color-ink-950); }
-  .leaf-image::before { position: absolute; inset: .9rem; border: 1px solid rgb(227 190 99 / 30%); content: ''; pointer-events: none; }
-  .leaf-figure { position: relative; z-index: 1; width: 100%; max-width: 26rem; margin: 0; }
-  .leaf-figure img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border: 1px solid rgb(227 190 99 / 55%); background: var(--color-ink-900); box-shadow: 0 16px 36px rgb(0 0 0 / 42%); }
-  .reader-arrow { position: absolute; z-index: 3; top: 50%; display: grid; width: 3.4rem; height: 3.4rem; place-items: center; border: 1px solid var(--color-gold-600); border-radius: 50%; background: var(--color-madder-900); color: #fffaf0; box-shadow: 0 7px 24px rgb(41 30 20 / 20%); font-size: 1.3rem; transform: translateY(-50%); cursor: pointer; transition: background 180ms ease, transform 180ms ease; }
-  .reader-arrow:not(:disabled):hover { background: var(--color-madder-700); transform: translateY(-50%) scale(1.06); }
-  .reader-arrow:disabled { opacity: .45; cursor: default; }
-  .arrow-prev { left: -1.5rem; }
-  .arrow-next { right: -1.5rem; }
-  .reader-footer { display: flex; align-items: center; justify-content: space-between; gap: 2rem; margin-top: 1.5rem; }
-  .reader-hint { color: var(--color-ink-600); font-family: var(--font-ui); font-size: .7rem; letter-spacing: .14em; text-transform: uppercase; }
-  .reader-dots { display: flex; gap: .45rem; }
-  .reader-dot { width: 2.7rem; height: 2.7rem; border: 1px solid var(--rule-gold); color: var(--color-ink-700); font-family: var(--font-ui); font-size: .68rem; cursor: pointer; transition: background 180ms ease, color 180ms ease; }
-  .reader-dot:hover, .reader-dot.is-active { border-color: var(--color-madder-800); background: var(--color-madder-800); color: white; }
-  @media (max-width: 800px) { .mystery-leaf { grid-template-columns: 1fr; min-height: 0; } .leaf-image { grid-row: 1; padding: 1.7rem 1.4rem; } .leaf-figure { max-width: 19rem; } .leaf-content { padding: 2.5rem 3.3rem; } .reader-arrow { top: 11rem; } }
-  @media (max-width: 700px) { .mysteries-shell { padding: 3.25rem 1.25rem 3rem; } .reader-heading { display: block; margin-top: 2.5rem; } .reader-heading > p { margin-top: .65rem; text-align: left; } .leaf-content { padding: 2.5rem 2.3rem; } .reader-arrow { width: 2.8rem; height: 2.8rem; } .arrow-prev { left: -.8rem; } .arrow-next { right: -.8rem; } .reader-footer { flex-direction: column; align-items: flex-start; gap: 1rem; } }
-  @media (prefers-reduced-motion: reduce) { .reader-arrow, .reader-dot { transition: none; } }
+  .book-section {
+    position: relative;
+    isolation: isolate;
+    scroll-margin-top: 5.5rem;
+    overflow: hidden;
+    --ring: var(--color-gold-700);
+    color: var(--color-ink-800);
+    /* warm vellum, a soft gold glow behind the book, and a faint dotting like a pricked page */
+    background:
+      radial-gradient(ellipse 64% 40% at 50% 6%, rgb(212 167 65 / 28%), transparent 72%),
+      radial-gradient(ellipse 52% 34% at 50% 100%, rgb(139 32 40 / 11%), transparent 75%),
+      radial-gradient(rgb(138 98 26 / 15%) 1px, transparent 1.6px) 0 0 / 24px 24px,
+      var(--color-vellum-100);
+  }
+  .book-section.is-dark {
+    --ring: var(--color-gold-300);
+    color: var(--color-vellum-100);
+    background:
+      radial-gradient(ellipse 64% 42% at 50% 8%, rgb(212 167 65 / 22%), transparent 72%),
+      radial-gradient(ellipse 52% 34% at 50% 100%, rgb(139 32 40 / 26%), transparent 75%),
+      var(--color-ink-950);
+  }
+  .shell { max-width: 1240px; margin: auto; padding: 4.5rem 2rem 5rem; }
+
+  .intro { max-width: 50rem; margin: auto; text-align: center; }
+  .intro-mark { display: flex; justify-content: center; margin-bottom: .9rem; }
+  .intro h2 { margin-top: .6rem; color: var(--color-madder-900); font-size: clamp(2rem, 3.6vw, 3.3rem); line-height: 1.08; }
+  .intro-text { max-width: 44rem; margin: 1.1rem auto 0; color: var(--color-ink-700); font-size: 1.06rem; line-height: 1.7; }
+  .is-dark .intro .rubric { color: var(--color-gold-400); }
+  .is-dark .intro h2 { color: var(--color-vellum-50); }
+  .is-dark .intro-text { color: color-mix(in oklab, var(--color-vellum-200) 82%, transparent); }
+
+  /* ───────── the book ───────── */
+  .book { position: relative; margin: 3.25rem auto 0; max-width: 71rem; }
+
+  /* ribbon bookmarks, hanging from the head of the book */
+  .ribbons { position: absolute; z-index: 3; top: -.2rem; left: 50%; display: flex; gap: .55rem; transform: translateX(-50%); }
+  .ribbon {
+    --ribbon: var(--color-madder-700);
+    --ribbon-ink: var(--color-vellum-50);
+    position: relative;
+    display: block;
+    width: clamp(5.9rem, 8.6vw, 7.4rem);
+    height: 4.4rem;
+    padding: 0;
+    border: 0;
+    background: linear-gradient(180deg, var(--color-gold-300), var(--color-gold-600));
+    color: var(--ribbon-ink);
+    cursor: pointer;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - .95rem), 0 100%);
+    filter: saturate(.82) brightness(.88);
+    transition: height 320ms cubic-bezier(.2, .8, .2, 1), filter 240ms ease, transform 240ms ease;
+  }
+  .ribbon-0 { --ribbon: var(--color-malachite-700); }
+  .ribbon-1 { --ribbon: var(--color-gold-600); --ribbon-ink: var(--color-ink-950); }
+  .ribbon-2 { --ribbon: var(--color-madder-700); }
+  .ribbon-face {
+    position: absolute;
+    inset: 0 2px 2px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .3rem;
+    padding-top: .75rem;
+    background: linear-gradient(180deg, color-mix(in oklab, var(--ribbon) 82%, white), var(--ribbon) 38%, color-mix(in oklab, var(--ribbon) 82%, black));
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - .95rem), 0 100%);
+  }
+  .ribbon-numeral { font-size: 1.55rem; line-height: 1; }
+  .ribbon-name { font-family: var(--font-ui); font-size: .6rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
+  .ribbon:hover { filter: saturate(1) brightness(1); transform: translateY(.18rem); }
+  .ribbon.is-active { height: 6.1rem; filter: none; transform: none; }
+  .ribbon:focus-visible { outline: 3px solid var(--ring); outline-offset: 3px; clip-path: none; }
+
+  .spread {
+    --cover: .9rem;
+    position: relative;
+    display: grid;
+    border: 1px solid color-mix(in oklab, var(--color-gold-600) 55%, transparent);
+    background: var(--color-vellum-50);
+    /* the stacked edges of the pages round the sheet */
+    box-shadow:
+      0 0 0 3px #f3e8cf, 0 0 0 4px rgb(110 78 18 / 32%),
+      0 0 0 6px #f8f0dd, 0 0 0 7px rgb(110 78 18 / 28%);
+    color: var(--color-ink-800);
+  }
+  /* the cover: deep red cloth, with a gold line along its edge and a finer one set in from it */
+  .spread::before,
+  .spread::after { content: ''; position: absolute; z-index: -1; pointer-events: none; border-radius: .4rem; }
+  .spread::before {
+    inset: calc(-1 * (7px + var(--cover)));
+    background:
+      repeating-linear-gradient(0deg, rgb(0 0 0 / 8%) 0 1px, transparent 1px 3px),
+      repeating-linear-gradient(90deg, rgb(255 255 255 / 4%) 0 1px, transparent 1px 3px),
+      linear-gradient(158deg, var(--color-madder-700), var(--color-madder-900) 52%, var(--color-madder-950));
+    box-shadow: 0 0 0 2px var(--color-gold-600), 0 0 0 3px var(--color-madder-950), 0 46px 80px -34px rgb(59 12 16 / 62%);
+  }
+  .spread::after {
+    inset: calc(-1 * (7px + var(--cover) * .5));
+    border: 1px solid rgb(238 213 150 / 55%);
+    border-radius: .25rem;
+  }
+  .is-dark .spread {
+    border-color: color-mix(in oklab, var(--color-gold-500) 60%, transparent);
+    box-shadow: 0 0 0 7px var(--color-ink-900), 0 0 0 8px color-mix(in oklab, var(--color-gold-500) 45%, transparent), 0 40px 90px -30px rgb(0 0 0 / 80%);
+  }
+  .is-dark .spread::before,
+  .is-dark .spread::after { display: none; }
+  /* the fold of the book, and the soft shade each page takes towards it */
+  .gutter {
+    position: absolute;
+    z-index: 1;
+    inset: 0 auto 0 50%;
+    width: 5.5rem;
+    transform: translateX(-50%);
+    background:
+      linear-gradient(90deg, transparent, rgb(60 40 15 / 12%) 42%, rgb(60 40 15 / 22%) 50%, rgb(60 40 15 / 12%) 58%, transparent),
+      linear-gradient(90deg, transparent 49.5%, color-mix(in oklab, var(--color-gold-700) 55%, transparent) 50%, transparent 50.5%);
+    pointer-events: none;
+  }
+
+  /* every page sits in the same cell, so the book is as tall as the longest page and never jumps */
+  .leaf {
+    grid-area: 1 / 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr);
+    min-width: 0;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 360ms ease, visibility 0s linear 360ms;
+  }
+  .leaf.is-active { visibility: visible; opacity: 1; transition: opacity 420ms ease 80ms, visibility 0s; }
+  .leaf:focus-visible { outline: 3px solid var(--color-gold-700); outline-offset: -6px; }
+
+  .page { position: relative; min-width: 0; padding: 7.6rem clamp(2rem, 4.6vw, 4.2rem) 3.2rem; }
+  /* a short page sits in the middle of the sheet, level with the picture, so no page looks half empty */
+  .page-text { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding-right: clamp(2.6rem, 5.4vw, 5rem); }
+  .page-plate { display: flex; align-items: center; justify-content: center; padding-left: clamp(2.6rem, 5.4vw, 5rem); }
+
+  .page-count { display: flex; align-items: center; gap: .7rem; color: var(--color-gold-800); font-family: var(--font-ui); font-size: .72rem; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; }
+  .count-rule { width: 2.6rem; height: 1px; background: currentColor; }
+  .page-geez { margin-top: 1.1rem; color: var(--color-madder-800); font-size: clamp(1.35rem, 2vw, 1.75rem); line-height: 1.25; }
+  .page-title { margin-top: .35rem; max-width: 24ch; color: var(--color-ink-900); font-family: var(--font-display); font-size: clamp(1.7rem, 2.7vw, 2.55rem); font-weight: 500; line-height: 1.12; }
+  .page-rule { display: flex; align-items: center; gap: .6rem; width: 8rem; margin-top: 1.25rem; }
+  .page-rule::before { content: ''; flex: 1; height: 1px; background: var(--color-gold-700); }
+  .page-rule::after { content: ''; width: .45rem; height: .45rem; rotate: 45deg; background: var(--color-madder-700); }
+  .page-body { margin-top: 1.1rem; }
+  .page-body p { max-width: 38rem; margin-top: .85rem; color: var(--color-ink-700); font-size: 1.08rem; line-height: 1.75; }
+  .page-body p:first-child { margin-top: 0; }
+  /* the Creed is read aloud, so it sits a little tighter to fit one page, and ends on a closing Amen */
+  .page-body.is-creed p { margin-top: .65rem; font-size: .96rem; line-height: 1.58; }
+  .page-body.is-creed p:last-child { margin-top: 1.1rem; color: var(--color-madder-800); font-family: var(--font-display); font-size: 1.05rem; letter-spacing: .22em; text-transform: uppercase; }
+
+  /* the picture, framed in gilt under an arch, with its number faint behind it */
+  .watermark { position: absolute; top: 7rem; right: 2rem; color: var(--color-gold-600); font-size: clamp(5rem, 9vw, 8.5rem); line-height: 1; opacity: .16; pointer-events: none; }
+  .plate { position: relative; width: min(100%, 22.5rem); margin: 0; }
+  .plate-frame {
+    position: relative;
+    padding: .65rem;
+    border-radius: 50% 50% .35rem .35rem / 26% 26% .35rem .35rem;
+    background: linear-gradient(155deg, var(--color-gold-300), var(--color-gold-600) 46%, var(--color-gold-800));
+    box-shadow: 0 24px 46px -18px rgb(41 30 20 / 62%), 0 0 0 1px rgb(110 78 18 / 40%);
+  }
+  .plate-frame::before { content: ''; position: absolute; inset: .3rem; border: 1px solid rgb(20 16 12 / 40%); border-radius: inherit; pointer-events: none; }
+  .plate-frame img { display: block; width: 100%; aspect-ratio: 10 / 11; object-fit: cover; border-radius: 50% 50% .2rem .2rem / 25% 25% .2rem .2rem; background: var(--color-ink-900); }
+  @media (prefers-reduced-motion: no-preference) {
+    .leaf .plate-frame { transform: translateY(.8rem) scale(.97); transition: transform 700ms cubic-bezier(.2, .8, .2, 1); }
+    .leaf.is-active .plate-frame { transform: none; }
+    .leaf .page-text > * { transform: translateY(.45rem); transition: transform 600ms cubic-bezier(.2, .8, .2, 1); }
+    .leaf.is-active .page-text > * { transform: none; }
+  }
+
+  /* turning the page */
+  .book-foot { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; margin-top: 2.4rem; }
+  .foot-centre { text-align: center; }
+  .foot-count { color: var(--color-madder-800); font-family: var(--font-display); font-size: 1.15rem; letter-spacing: .08em; }
+  .foot-hint { margin-top: .4rem; color: color-mix(in oklab, var(--color-ink-700) 78%, transparent); font-family: var(--font-ui); font-size: .68rem; letter-spacing: .14em; text-transform: uppercase; }
+  .is-dark .foot-count { color: var(--color-gold-300); }
+  .is-dark .foot-hint { color: color-mix(in oklab, var(--color-vellum-200) 62%, transparent); }
+  .turn {
+    display: grid;
+    flex: none;
+    width: 3.4rem;
+    height: 3.4rem;
+    place-items: center;
+    border: 1px solid var(--color-gold-700);
+    border-radius: 50%;
+    background: color-mix(in oklab, var(--color-vellum-50) 70%, transparent);
+    color: var(--color-madder-800);
+    font-size: 1.3rem;
+    cursor: pointer;
+    transition: background 200ms ease, color 200ms ease, transform 200ms ease;
+  }
+  .turn:not(:disabled):hover { background: var(--color-madder-800); border-color: var(--color-madder-800); color: var(--color-vellum-50); transform: scale(1.06); }
+  .turn:disabled { opacity: .35; cursor: default; }
+  .turn:focus-visible { outline: 3px solid var(--ring); outline-offset: 3px; }
+  .is-dark .turn { border-color: var(--color-gold-500); background: transparent; color: var(--color-gold-300); }
+  .is-dark .turn:not(:disabled):hover { background: var(--color-gold-500); border-color: var(--color-gold-500); color: var(--color-ink-950); }
+
+  :global(html[lang='am']) .page-geez { display: none; }
+  :global(html[lang='am']) .ribbon-name { font-family: var(--font-geez); font-size: .72rem; font-weight: 600; letter-spacing: 0; text-transform: none; }
+
+  /* ───────── tablet and phone: the ribbons become a strip above the book, and the pages stack ───────── */
+  @media (max-width: 62rem) {
+    .shell { padding: 3.5rem 1.25rem 4rem; }
+    .spread { --cover: .6rem; }
+    .ribbons { position: static; justify-content: flex-start; gap: .45rem; overflow-x: auto; padding: .2rem .15rem .9rem; transform: none; scroll-snap-type: x proximity; scrollbar-width: none; }
+    .ribbons::-webkit-scrollbar { display: none; }
+    .ribbon { flex: none; width: auto; height: auto; clip-path: none; border-radius: 999px; scroll-snap-align: center; }
+    .ribbon-face { position: static; flex-direction: row; align-items: center; gap: .5rem; padding: .55rem 1rem .55rem .85rem; border-radius: 999px; clip-path: none; margin: 2px; }
+    .ribbon-numeral { font-size: 1rem; }
+    .ribbon.is-active { height: auto; box-shadow: 0 0 0 2px var(--ring); }
+    .ribbon:hover { transform: none; }
+    .ribbon:focus-visible { clip-path: none; }
+
+    /* only the open page is in the flow, so a short page leaves no empty space */
+    .leaf { display: none; grid-template-columns: 1fr; opacity: 1; visibility: visible; transition: none; }
+    .leaf.is-active { display: grid; animation: turn-in 420ms ease both; }
+    .gutter { display: none; }
+    .page { padding: 2.2rem 1.6rem; }
+    .page-text { padding-right: 1.6rem; order: 2; }
+    .page-plate { order: 1; padding: 2.4rem 1.6rem 0; padding-left: 1.6rem; }
+    .watermark { top: 1rem; right: 1.2rem; font-size: 5rem; }
+    .plate { width: min(100%, 17.5rem); }
+    .page-title { max-width: none; }
+    .book-foot { margin-top: 1.7rem; }
+    .foot-hint { display: none; }
+  }
+  @media (max-width: 30rem) {
+    .shell { padding-inline: 1rem; }
+    .page { padding-inline: 1.25rem; }
+    .page-text { padding-right: 1.25rem; }
+    .spread { --cover: .4rem; }
+    .is-dark .spread { box-shadow: 0 0 0 4px var(--color-ink-900), 0 0 0 5px color-mix(in oklab, var(--color-gold-500) 45%, transparent), 0 28px 60px -26px rgb(0 0 0 / 80%); }
+  }
+  @keyframes turn-in { from { opacity: 0; transform: translateY(.6rem); } }
+  @media (prefers-reduced-motion: reduce) {
+    .ribbon, .turn, .leaf, .leaf.is-active { transition: none; animation: none; }
+  }
 </style>
 
 <script>
-  const track = document.querySelector<HTMLElement>('[data-mystery-track]');
-  const slides = Array.from(track?.querySelectorAll<HTMLElement>('.mystery-leaf') ?? []);
-  const prev = document.querySelector<HTMLButtonElement>('[data-mystery-prev]');
-  const next = document.querySelector<HTMLButtonElement>('[data-mystery-next]');
-  const dots = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-mystery-dot]'));
-  let active = 0;
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
-  function update(index: number) {
-    active = Math.max(0, Math.min(slides.length - 1, index));
-    if (prev) prev.disabled = active === 0;
-    if (next) next.disabled = active === slides.length - 1;
-    dots.forEach((dot, i) => {
-      dot.classList.toggle('is-active', i === active);
-      if (i === active) dot.setAttribute('aria-current', 'step');
-      else dot.removeAttribute('aria-current');
+  function setUpBook(book: HTMLElement) {
+    const tabs = Array.from(book.querySelectorAll<HTMLButtonElement>('[data-book-tab]'));
+    const pages = Array.from(book.querySelectorAll<HTMLElement>('[data-book-page]'));
+    const prev = book.querySelector<HTMLButtonElement>('[data-book-prev]');
+    const next = book.querySelector<HTMLButtonElement>('[data-book-next]');
+    const counts = Array.from(book.querySelectorAll<HTMLElement>('[data-book-count]'));
+    const strip = book.querySelector<HTMLElement>('[data-book-tabs]');
+    const keys = tabs.map((tab) => tab.dataset.bookTab ?? '');
+    // only one book on a page may follow the address bar (/faith#baptism)
+    const follows = book.hasAttribute('data-book-hash');
+    let active = 0;
+
+    function show(index: number, { focus = false, scroll = false, hash = true, reveal = false } = {}) {
+      if (!tabs.length) return;
+      active = Math.max(0, Math.min(tabs.length - 1, index));
+      tabs.forEach((tab, i) => {
+        const on = i === active;
+        tab.classList.toggle('is-active', on);
+        tab.setAttribute('aria-selected', String(on));
+        tab.tabIndex = on ? 0 : -1;
+      });
+      pages.forEach((page, i) => page.classList.toggle('is-active', i === active));
+      if (prev) prev.disabled = active === 0;
+      if (next) next.disabled = active === tabs.length - 1;
+      counts.forEach((count, i) => { count.hidden = i !== active; });
+      if (focus) tabs[active].focus({ preventScroll: true });
+      // on a phone the ribbons are a strip that scrolls sideways: keep the open one in view (the strip only, never the page)
+      if (reveal && strip && strip.scrollWidth > strip.clientWidth) {
+        const tab = tabs[active];
+        strip.scrollTo({ left: tab.offsetLeft - (strip.clientWidth - tab.offsetWidth) / 2, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+      }
+      if (scroll) book.scrollIntoView({ block: 'start', behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+      if (follows && hash) history.replaceState(null, '', active === 0 ? location.pathname + location.search : `#${keys[active]}`);
+    }
+
+    tabs.forEach((tab, i) => tab.addEventListener('click', () => show(i, { reveal: true })));
+    prev?.addEventListener('click', () => show(active - 1, { reveal: true }));
+    next?.addEventListener('click', () => show(active + 1, { reveal: true }));
+
+    book.querySelector('[role="tablist"]')?.addEventListener('keydown', (event) => {
+      const key = (event as KeyboardEvent).key;
+      const target = key === 'ArrowRight' ? active + 1 : key === 'ArrowLeft' ? active - 1 : key === 'Home' ? 0 : key === 'End' ? tabs.length - 1 : -1;
+      if (target < 0) return;
+      event.preventDefault();
+      show(target, { focus: true, reveal: true });
     });
+
+    // a swipe along the book turns the page
+    const spread = book.querySelector<HTMLElement>('[data-book-spread]');
+    let startX = 0, startY = 0;
+    spread?.addEventListener('touchstart', (event) => { startX = event.touches[0].clientX; startY = event.touches[0].clientY; }, { passive: true });
+    spread?.addEventListener('touchend', (event) => {
+      const dx = event.changedTouches[0].clientX - startX;
+      const dy = event.changedTouches[0].clientY - startY;
+      if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.6) show(active + (dx < 0 ? 1 : -1), { reveal: true });
+    }, { passive: true });
+
+    // a link such as /faith#baptism opens the book at that page
+    function fromHash(scroll: boolean) {
+      const index = keys.indexOf(location.hash.slice(1));
+      if (index > 0) show(index, { scroll, hash: false });
+    }
+    if (follows) addEventListener('hashchange', () => fromHash(true));
+    show(active, { hash: false });
+    if (follows) fromHash(true);
   }
 
-  function go(index: number) {
-    if (!track || !slides.length) return;
-    update(index);
-    track.scrollTo({ left: slides[active].offsetLeft - slides[0].offsetLeft, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
-  }
-
-  prev?.addEventListener('click', () => go(active - 1));
-  next?.addEventListener('click', () => go(active + 1));
-  dots.forEach((dot, i) => dot.addEventListener('click', () => go(i)));
-  track?.addEventListener('scroll', () => {
-    if (!track || !slides.length) return;
-    const index = Math.round(track.scrollLeft / slides[0].offsetWidth);
-    if (index !== active) update(index);
-  }, { passive: true });
-  track?.addEventListener('keydown', (event) => {
-    if (event.key === 'ArrowRight') { event.preventDefault(); go(active + 1); }
-    if (event.key === 'ArrowLeft') { event.preventDefault(); go(active - 1); }
-  });
-  requestAnimationFrame(() => update(0));
+  document.querySelectorAll<HTMLElement>('[data-book]').forEach(setUpBook);
 </script>

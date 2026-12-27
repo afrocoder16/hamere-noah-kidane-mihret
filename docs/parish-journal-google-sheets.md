@@ -1,5 +1,7 @@
 # Parish journal and Google Sheets
 
+Not sure whether to post a journal post or a notice? See [Notices or journal](notices-or-journal.md).
+
 News on the website comes from one Google Sheet. Each row is one post. The first part of this guide is for editors; the last sections are for whoever sets up or maintains the connection.
 
 ## Posting news
@@ -22,10 +24,10 @@ The sheet is also public to anyone who has its address (see [Connecting the shee
 | `Summary (Amharic)` | Optional. A sentence or two is enough: the full post lives behind the link. |
 | `Summary (English)` | Optional. Same. |
 | `Image URL` | Optional. See [Images](#images). |
-| `Facebook Post URL` | Optional link to the post on Facebook. |
-| `Google Post URL` | Optional link to a post written in Google Docs (a published Doc, or a Drive or Sites link). |
+| `Facebook Post URL` | Optional link. Usually the post on Facebook. |
+| `Google Post URL` | Optional link. Usually a Google Doc, or a PDF or other file in Google Drive. |
 
-**Read more** appears when either link is filled in and points to Facebook or Google. If both are filled in, the Google link is used. A link to any other site is ignored, and the build log says which row.
+See [Links and files](#links-and-files).
 
 Columns are found by their heading, so their order does not matter and extra columns, such as the `Timestamp` a Google Form adds, are ignored. Rows that are completely empty are skipped.
 
@@ -38,10 +40,18 @@ These two older columns still work if you add them. Without them, every row is s
 | `Publish` | Checkbox. When this column exists, only ticked rows are shown, so you can keep drafts in the sheet. |
 | `Pinned` | Checkbox. Tick to make a post the lead story. If several are ticked, the newest one leads. |
 
+## Links and files
+
+To share a PDF, a Google Doc, a form or any other page, paste its address into either link column. Any secure address (beginning `https://`) works. To put two or more in one cell, separate them with a space or a new line. An address typed into a summary is picked up too.
+
+On **News & Events**, every link is shown: the card names each one (for example **PDF**), and opening the post shows where it goes. Google Docs, Sheets, Slides, Forms and Drive files can also be previewed there. The card on the Home page has one **Read more** link: the first link in `Google Post URL`, or else in `Facebook Post URL`.
+
+A file in Google Drive must be shared first: in Drive, set **General access** to **Anyone with the link**. Otherwise visitors are asked to sign in, and the build log warns about it.
+
 ## How posts are shown
 
 - Posts are shown by date, newest first. The order of rows in the sheet does not matter. Posts with the same date show the lower row first. With the optional `Pinned` column, the pinned post comes first.
-- The home page shows three. **See all parish news** opens the `/journal` page, which lists every post.
+- The home page shows three. **See the Parish Journal** opens the Parish Journal section of **News & Events**, which lists every post.
 - A card shows both languages when both are filled in, and leaves out an empty one.
 - When the summaries together run longer than 320 characters, the card shows the beginning of each and a **Show more** button that reveals the full text with its line breaks.
 - Each post has one image.
@@ -53,6 +63,8 @@ The `Image URL` cell accepts:
 - **A Google Drive link.** In Drive, set the file's **General access** to **Anyone with the link**, then paste the **Copy link** address. This is the usual choice.
 - **A public web address** beginning with `https://` that points to an image.
 - **A photograph already on the website**, such as `/images/parish/church/hero-church.webp`.
+
+A PDF or other document put in this cell is shown as a link instead, and the card uses the sanctuary photograph.
 
 A file name on its own, such as `IMG_2041.jpg`, cannot be loaded. When the cell is empty, or the image cannot be used, the card shows the parish's sanctuary photograph.
 
@@ -77,7 +89,8 @@ Open the latest run in the **Actions** tab, open the **build** job, and read the
 | --- | --- |
 | A post is missing | Both titles are empty, or the date cannot be read. If you added the optional `Publish` column, it is not ticked. |
 | The default photograph appears | The image cell is empty, is only a file name, or the Drive file is not shared with anyone who has the link. |
-| No **Read more** button | Both link cells are empty, or the link is not an `https://` Facebook or Google address. |
+| A link is missing | The address is not a secure (`https://`) one. The build log names the row. |
+| A link asks visitors to sign in | The Drive file is not shared with **Anyone with the link**. |
 | Nothing has changed | The site has not rebuilt since you edited the sheet. |
 
 ## Connecting the sheet
@@ -126,3 +139,15 @@ function publishWebsite() {
   SpreadsheetApp.getActive().toast('The website is rebuilding. Allow a few minutes.');
 }
 ```
+
+## Moving to the church’s Google account
+
+While the site is being tested, the journal sheet belongs to a personal Google account. Before launch it must belong to the church.
+
+1. In the church’s Google account, make a copy of the sheet (**File → Make a copy**), or create a new one from [`parish-journal-template.csv`](parish-journal-template.csv).
+2. Choose **File → Share → Publish to web**, publish it as **Comma-separated values (.csv)**, and copy the new address.
+3. In GitHub, open **Settings → Secrets and variables → Actions → Variables** and change `PARISH_JOURNAL_SHEET_CSV_URL` to the new address. Change it in the `.env` file too, on any computer that builds the site.
+4. Run the **Deploy to GitHub Pages** workflow and check that the posts appear.
+5. Stop publishing the old sheet (**File → Share → Publish to web → Stop publishing**).
+
+Photos and PDFs in the `Image URL` and link columns are Google Drive files in the old account. Move them to the church’s Drive, share them with **Anyone with the link**, and paste the new links into the rows. Otherwise they break when the old account is closed.

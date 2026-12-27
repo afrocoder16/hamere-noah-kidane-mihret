@@ -1,13 +1,5 @@
 ---
-import { u } from '../lib/url';
-const destination = u('/faith#calendar');
+import Redirect from '../components/layout/Redirect.astro';
 ---
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta http-equiv="refresh" content={`0;url=${destination}`} />
-    <title>Church Calendar</title>
-  </head>
-  <body><p><a href={destination}>Continue to the Church calendar</a></p></body>
-</html>
+
+<Redirect to="/faith#calendar" title="Church Calendar" />

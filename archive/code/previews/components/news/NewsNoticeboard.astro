@@ -1,0 +1,165 @@
+---
+/**
+ * PREVIEW ONLY. News design 2, "The Noticeboard".
+ * A dark board of pinned paper notes. Each note's top edge is the writer's colour, notes from the last three
+ * days wear a "New" ribbon, chips filter by writer, and a long note opens in place.
+ */
+import NoticeText from '../../news/NoticeText.astro';
+import { WRITER_TONE, WRITERS, describeDate, isNew, type WriterName } from '../../../data/preview-notices';
+import type { ParishNotice } from '../../../lib/notices/parse-csv';
+
+interface Props { notices: ParishNotice[]; prefix: string }
+const { notices, prefix } = Astro.props;
+const tones = [-1.1, .7, -.4, 1.2, -.8, .5, -1.3];
+const countOf = (w: string) => notices.filter((x) => x.writer === w).length;
+const toneOf = (w: string) => WRITER_TONE[w as WriterName] ?? WRITER_TONE.Priesthood;
+---
+
+<section id={`${prefix}church-news`} aria-labelledby={`${prefix}church-news-title`} class="board scroll-mt-32 relative overflow-hidden">
+  <div class="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-20">
+    <div class="flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
+      <h2 id={`${prefix}church-news-title`} class="text-[clamp(1.7rem,4.5vw,2.7rem)] !text-vellum-50">Church News & Notices</h2>
+
+      <div class="chips" role="group" aria-label="Show notices from" data-chips>
+        <button type="button" class="chip" data-writer="all" aria-pressed="true"><span>All</span><b>{notices.length}</b></button>
+        {WRITERS.map((w) => (
+          <button type="button" class="chip" data-writer={w} aria-pressed="false" style={`--dot:${WRITER_TONE[w].dot}`}>
+            <i aria-hidden="true"></i><span>{w}</span><b>{countOf(w)}</b>
+          </button>
+        ))}
+      </div>
+    </div>
+
+    {notices.length > 0 ? (
+      <ul class="cards mt-10">
+        {notices.map((notice, i) => {
+          const d = describeDate(notice.date);
+          const tone = toneOf(notice.writer);
+          const fresh = isNew(notice);
+          return (
+            <li class="cell" data-notice-writer={notice.writer}>
+              <article
+                id={`${prefix}${notice.id}`}
+                tabindex="-1"
+                class="card scroll-mt-32"
+                data-expand
+                style={`--tone:${tone.ink};--tilt:${tones[i % tones.length]}deg`}
+              >
+                <span class="pin" aria-hidden="true"></span>
+                {fresh && <span class="new" data-state-show="live">New</span>}
+                <div class="meta">
+                  <span class="who"><i aria-hidden="true"></i>{notice.writer}</span>
+                  <time datetime={d.iso}>{d.short}, {d.year}</time>
+                </div>
+                <h3 class="title"><NoticeText english={notice.titleEnglish} amharic={notice.titleAmharic} /></h3>
+                {(notice.bodyEnglish || notice.bodyAmharic) && (
+                  <>
+                    <p class="body" data-expand-body><NoticeText english={notice.bodyEnglish} amharic={notice.bodyAmharic} /></p>
+                    <button type="button" class="more" data-expand-toggle aria-expanded="false"><span data-expand-label>Read more</span></button>
+                  </>
+                )}
+                {notice.url && <a href={notice.url} class="more">Read full notice</a>}
+                <p class="eth geez" aria-hidden="true">{d.ethMonthGeez} {d.ethGeezDay}</p>
+              </article>
+            </li>
+          );
+        })}
+      </ul>
+    ) : (
+      <p class="mt-5 text-vellum-200">No church news or notices have been posted yet.</p>
+    )}
+  </div>
+</section>
+
+<style>
+  .board {
+    background:
+      repeating-linear-gradient(90deg, rgba(255, 255, 255, .02) 0 2px, transparent 2px 9px),
+      radial-gradient(ellipse 70% 50% at 50% 0%, #2c231a, transparent 80%),
+      linear-gradient(180deg, #1a140e, #14100c);
+    border-bottom: 3px solid var(--color-gold-600);
+    box-shadow: inset 0 0 0 1px rgba(227, 190, 99, .12);
+  }
+
+  /* ── filter chips ── */
+  .chips { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .chip {
+    display: inline-flex; align-items: center; gap: .5rem; min-height: 2.5rem; padding: 0 .95rem;
+    border: 1px solid rgba(227, 190, 99, .45); color: var(--color-vellum-100);
+    font: 600 .72rem/1 var(--font-ui); letter-spacing: .1em; text-transform: uppercase;
+    transition: background-color .2s, color .2s, border-color .2s;
+  }
+  .chip i { width: .6rem; height: .6rem; border-radius: 50%; background: var(--dot); box-shadow: 0 0 0 2px rgba(251, 245, 230, .8); }
+  .chip b { font-weight: 600; opacity: .65; letter-spacing: 0; }
+  .chip:hover { border-color: var(--color-gold-300); }
+  .chip[aria-pressed='true'] { background: var(--color-gold-500); border-color: var(--color-gold-500); color: var(--color-ink-950); }
+  .chip:focus-visible { outline: 2px solid var(--color-gold-200); outline-offset: 3px; }
+  /* without scripts the chips would do nothing, so they stay hidden */
+  :global(html:not(.js)) .chips { display: none; }
+
+  /* ── the board ── */
+  .cards { columns: 1; column-gap: 1.6rem; }
+  @media (min-width: 40rem) { .cards { columns: 2; } }
+  @media (min-width: 66rem) { .cards { columns: 3; } }
+  .cell { break-inside: avoid; margin-bottom: 1.9rem; padding-top: .8rem; }
+  .cell[hidden] { display: none; }
+
+  .card {
+    position: relative; padding: 1.5rem 1.3rem 2rem; background: linear-gradient(180deg, var(--color-vellum-50), var(--color-vellum-100));
+    border-top: 6px solid var(--tone); color: var(--color-ink-900);
+    box-shadow: 0 14px 24px -12px rgba(0, 0, 0, .75), 0 2px 0 rgba(0, 0, 0, .15);
+    transform: rotate(var(--tilt));
+    transition: transform .35s ease, box-shadow .35s ease;
+  }
+  .card:hover { transform: rotate(0deg) translateY(-3px); box-shadow: 0 20px 30px -12px rgba(0, 0, 0, .8); }
+  .card:target { outline: 3px solid var(--color-gold-400); outline-offset: 5px; }
+  .pin {
+    position: absolute; top: -.8rem; left: 50%; width: 1.15rem; height: 1.15rem; margin-left: -.58rem; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, var(--color-gold-200), var(--color-gold-600) 72%);
+    box-shadow: 0 4px 6px rgba(0, 0, 0, .55);
+  }
+  .new {
+    position: absolute; top: .85rem; right: -.55rem; padding: .3rem .7rem .3rem .55rem;
+    background: var(--color-madder-700); color: var(--color-gold-200); box-shadow: 0 3px 6px rgba(0, 0, 0, .4);
+    font: 700 .62rem/1 var(--font-ui); letter-spacing: .18em; text-transform: uppercase;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 8px 50%);
+  }
+  .meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .2rem .8rem; padding-right: 2.6rem; }
+  .who { display: inline-flex; align-items: center; gap: .45rem; font: 700 .64rem/1.4 var(--font-ui); letter-spacing: .15em; text-transform: uppercase; color: var(--tone); }
+  .who i { width: .55rem; height: .55rem; border-radius: 50%; background: var(--tone); }
+  .meta time { font: 500 .74rem/1.3 var(--font-ui); color: var(--color-ink-500); }
+  .title { margin-top: .7rem; font: 400 clamp(1.5rem, 2.2vw, 1.8rem)/1.14 var(--font-brand); color: var(--color-ink-950); overflow-wrap: anywhere; }
+  .body {
+    margin-top: .65rem; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden;
+    font: 400 1.02rem/1.62 var(--font-serif); color: var(--color-ink-700); white-space: pre-line; overflow-wrap: anywhere;
+  }
+  .card.is-open .body { display: block; -webkit-line-clamp: unset; }
+  .more {
+    display: inline-block; margin-top: .55rem; margin-right: 1rem; padding: .45rem 0; min-height: 2.25rem;
+    font: 600 .8rem/1.2 var(--font-ui); color: var(--tone); text-decoration: underline; text-underline-offset: .3em;
+  }
+  .more:focus-visible { outline: 2px solid var(--tone); outline-offset: 3px; }
+  .eth { position: absolute; right: 1rem; bottom: .7rem; font-size: .8rem; color: var(--color-gold-800); opacity: .8; }
+  .card.is-open { transform: rotate(0deg); }
+  :global(html[lang='am']) :is(.chip, .who, .more, .new, .meta time) { font-family: var(--font-geez); letter-spacing: normal; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .card, .card:hover { transition: none; }
+  }
+</style>
+
+<script>
+  // The chips show one writer's notes, or all of them.
+  const bar = document.querySelector<HTMLElement>('[data-chips]');
+  if (bar) {
+    const chips = [...bar.querySelectorAll<HTMLButtonElement>('button[data-writer]')];
+    const cells = document.querySelectorAll<HTMLElement>('[data-notice-writer]');
+    chips.forEach((chip) =>
+      chip.addEventListener('click', () => {
+        const who = chip.dataset.writer;
+        chips.forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+        cells.forEach((cell) => { cell.hidden = who !== 'all' && cell.dataset.noticeWriter !== who; });
+      })
+    );
+  }
+</script>

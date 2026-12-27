@@ -1,0 +1,160 @@
+---
+/**
+ * PREVIEW ONLY. News design 1, "The Proclamation".
+ * The newest notice is set as a large manuscript page with a writer's seal and an illuminated first letter.
+ * Older notices follow on a gold timeline, dated in both calendars.
+ */
+import Harag from '../../ornament/Harag.astro';
+import NoticeText from '../../news/NoticeText.astro';
+import Seal from './Seal.astro';
+import { WRITER_TONE, describeDate, type WriterName } from '../../../data/preview-notices';
+import type { ParishNotice } from '../../../lib/notices/parse-csv';
+
+interface Props { notices: ParishNotice[]; prefix: string }
+const { notices, prefix } = Astro.props;
+const [lead, ...rest] = notices;
+const L = lead ? describeDate(lead.date) : undefined;
+const toneOf = (w: string) => WRITER_TONE[w as WriterName] ?? WRITER_TONE.Priesthood;
+---
+
+<section id={`${prefix}church-news`} aria-labelledby={`${prefix}church-news-title`} class="scroll-mt-32 border-b border-[var(--rule)] bg-vellum-50/60">
+  <div class="mx-auto max-w-5xl px-5 py-14 sm:px-8 sm:py-20">
+    <h2 id={`${prefix}church-news-title`} class="text-[clamp(1.7rem,4.5vw,2.7rem)]">Church News & Notices</h2>
+
+    {lead && L ? (
+      <>
+        <!-- the newest notice, as a page of a manuscript -->
+        <article id={`${prefix}${lead.id}`} tabindex="-1" class="lead relative mx-auto mt-12 max-w-3xl scroll-mt-32">
+          <div class="lead-sheet relative">
+            <Harag variant="plait" height={22} />
+            <div class="lead-in">
+              <div class="lead-head">
+                <time class="lead-date" datetime={L.iso}>
+                  <span class="geez lead-eth">{L.ethMonthGeez} {L.ethGeezDay}</span>
+                  <span class="lead-greg">{L.long}</span>
+                </time>
+                <p class="lead-writer">{lead.writer}</p>
+              </div>
+              <h3 class="lead-title"><NoticeText english={lead.titleEnglish} amharic={lead.titleAmharic} /></h3>
+              <div class="lead-rule" aria-hidden="true"><span></span><i></i><span></span></div>
+              {(lead.bodyEnglish || lead.bodyAmharic) && (
+                <p class="lead-body dropcap"><NoticeText english={lead.bodyEnglish} amharic={lead.bodyAmharic} /></p>
+              )}
+              {lead.url && (
+                <a href={lead.url} class="lead-link">Read full notice <span aria-hidden="true">→</span></a>
+              )}
+            </div>
+            <Harag variant="plait" height={14} flip />
+            <Seal writer={lead.writer} size={112} class="lead-seal" />
+          </div>
+        </article>
+
+        <!-- the earlier ones, on a timeline -->
+        {rest.length > 0 && (
+          <ol class="tl mx-auto mt-20 max-w-3xl">
+            {rest.map((notice) => {
+              const d = describeDate(notice.date);
+              const tone = toneOf(notice.writer);
+              return (
+                <li class="tl-item">
+                  <div class="tl-date">
+                    <time datetime={d.iso}>
+                      <span class="geez tl-day">{d.ethGeezDay}</span>
+                      <span class="geez tl-month">{d.ethMonthGeez}</span>
+                      <span class="tl-greg">{d.short}, {d.year}</span>
+                    </time>
+                  </div>
+                  <div class="tl-rail" aria-hidden="true"><span class="tl-node"></span></div>
+                  <article id={`${prefix}${notice.id}`} tabindex="-1" class="tl-card scroll-mt-32" data-expand style={`--tone:${tone.ink}`}>
+                    <p class="tl-writer"><span class="tl-dot" aria-hidden="true"></span>{notice.writer}</p>
+                    <h3 class="tl-title"><NoticeText english={notice.titleEnglish} amharic={notice.titleAmharic} /></h3>
+                    {(notice.bodyEnglish || notice.bodyAmharic) && (
+                      <>
+                        <p class="tl-body" data-expand-body><NoticeText english={notice.bodyEnglish} amharic={notice.bodyAmharic} /></p>
+                        <button type="button" class="tl-more" data-expand-toggle aria-expanded="false"><span data-expand-label>Read more</span></button>
+                      </>
+                    )}
+                    {notice.url && <a href={notice.url} class="tl-more">Read full notice</a>}
+                  </article>
+                </li>
+              );
+            })}
+          </ol>
+        )}
+      </>
+    ) : (
+      <p class="mt-5 text-ink-600">No church news or notices have been posted yet.</p>
+    )}
+  </div>
+</section>
+
+<style>
+  /* ── the lead page ── */
+  .lead-sheet {
+    background: linear-gradient(180deg, var(--color-vellum-50), var(--color-vellum-100));
+    border: 1px solid var(--color-gold-700);
+    box-shadow: 0 0 0 6px var(--color-vellum-50), 0 0 0 7px rgba(192, 145, 46, .65), var(--shadow-lifted);
+  }
+  .lead-in { padding: 2rem 1.6rem 2.2rem; }
+  .lead-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .4rem 1.5rem; }
+  .lead-date { display: grid; line-height: 1.15; }
+  .lead-eth { font-size: clamp(1.7rem, 4vw, 2.3rem); color: var(--color-madder-800); font-weight: 600; }
+  .lead-greg { font: 600 .74rem/1.4 var(--font-ui); letter-spacing: .14em; text-transform: uppercase; color: var(--color-gold-900); }
+  .lead-writer { font: 600 .72rem/1.4 var(--font-ui); letter-spacing: .26em; text-transform: uppercase; color: var(--color-madder-700); }
+  .lead-title {
+    margin-top: 1.2rem; font: 400 clamp(2.1rem, 5.2vw, 3.5rem)/1.06 var(--font-brand); color: var(--color-ink-950);
+    text-wrap: balance; overflow-wrap: anywhere;
+  }
+  .lead-rule { display: flex; align-items: center; gap: .8rem; margin: 1.4rem 0 1.5rem; }
+  .lead-rule span { height: 1px; flex: 1; background: color-mix(in oklab, var(--color-gold-700) 55%, transparent); }
+  .lead-rule span:last-child { max-width: 5rem; }
+  .lead-rule i { width: .55rem; height: .55rem; background: var(--color-gold-600); transform: rotate(45deg); }
+  .lead-body.dropcap::first-letter { font-size: 3.4em; }
+  .lead-body {
+    font: 400 clamp(1.1rem, 1.8vw, 1.3rem)/1.78 var(--font-serif); color: var(--color-ink-800);
+    white-space: pre-line; overflow-wrap: anywhere; padding-right: 0; max-width: 62ch;
+  }
+  .lead-link {
+    display: inline-block; margin-top: 1.4rem; padding: .3rem 0; font: 600 .82rem/1.3 var(--font-ui); letter-spacing: .06em;
+    color: var(--color-madder-800); text-decoration: underline; text-underline-offset: .3em;
+  }
+  .lead :global(.lead-seal) { position: absolute; right: 1.2rem; bottom: -2.6rem; transform: rotate(-9deg); }
+  .lead-in { padding-bottom: 3.4rem; }
+  .lead:target .lead-sheet, .lead:focus-visible .lead-sheet { outline: 2px solid var(--color-gold-600); outline-offset: 10px; }
+  @media (min-width: 40rem) {
+    .lead-in { padding: 2.8rem 3.6rem 3.6rem; }
+    .lead :global(.lead-seal) { right: 2.6rem; bottom: -3rem; }
+  }
+
+  /* ── the timeline ── */
+  .tl-item { display: grid; grid-template-columns: 4.1rem 1.6rem minmax(0, 1fr); column-gap: .5rem; }
+  .tl-date { text-align: right; padding-top: .35rem; }
+  .tl-date time { display: grid; justify-items: end; line-height: 1.1; }
+  .tl-day { font-size: 1.9rem; font-weight: 600; color: var(--color-madder-800); }
+  .tl-month { font-size: .8rem; color: var(--color-gold-900); }
+  .tl-greg { margin-top: .35rem; font: 500 .66rem/1.25 var(--font-ui); letter-spacing: .04em; color: var(--color-ink-500); }
+  .tl-rail { position: relative; }
+  .tl-rail::before { content: ''; position: absolute; top: 0; bottom: 0; left: 50%; width: 1px; background: color-mix(in oklab, var(--color-gold-700) 60%, transparent); }
+  .tl-item:last-child .tl-rail::before { bottom: auto; height: 1.4rem; }
+  .tl-node { position: absolute; top: .75rem; left: 50%; width: .8rem; height: .8rem; margin-left: -.4rem; transform: rotate(45deg); background: var(--color-gold-500); box-shadow: 0 0 0 3px var(--color-vellum-50), 0 0 0 4px var(--color-gold-700); }
+  .tl-card { padding: 0 0 2.4rem .6rem; min-width: 0; }
+  .tl-card:target { outline: 1px solid var(--color-gold-600); outline-offset: .5rem; }
+  .tl-writer { display: flex; align-items: center; gap: .5rem; font: 600 .68rem/1.4 var(--font-ui); letter-spacing: .15em; text-transform: uppercase; color: var(--tone); }
+  .tl-dot { width: .55rem; height: .55rem; border-radius: 50%; background: var(--tone); }
+  .tl-title { margin-top: .3rem; font: 400 clamp(1.45rem, 2.8vw, 1.9rem)/1.15 var(--font-brand); color: var(--color-ink-950); overflow-wrap: anywhere; }
+  .tl-body {
+    margin-top: .6rem; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden;
+    font: 400 1.04rem/1.68 var(--font-serif); color: var(--color-ink-700); white-space: pre-line; overflow-wrap: anywhere;
+  }
+  .tl-card.is-open .tl-body { display: block; -webkit-line-clamp: unset; }
+  .tl-more {
+    display: inline-block; margin-top: .45rem; margin-right: 1rem; padding: .45rem 0; min-height: 2.25rem;
+    font: 600 .8rem/1.2 var(--font-ui); color: var(--color-madder-800); text-decoration: underline; text-underline-offset: .3em;
+  }
+  .tl-more:focus-visible, .lead-link:focus-visible { outline: 2px solid var(--color-madder-700); outline-offset: 3px; }
+  :global(html[lang='am']) :is(.lead-greg, .lead-writer, .tl-writer, .tl-more, .lead-link, .tl-greg) { font-family: var(--font-geez); letter-spacing: normal; }
+  @media (min-width: 40rem) {
+    .tl-item { grid-template-columns: 5.2rem 2rem minmax(0, 1fr); column-gap: .8rem; }
+    .tl-card { padding-left: 1rem; }
+  }
+</style>

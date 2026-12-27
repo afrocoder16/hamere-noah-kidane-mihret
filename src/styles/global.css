@@ -2,7 +2,7 @@
 @import "tailwindcss" source("../");
 
 /* ═══════════════════════════════════════════════════════════════════════
-   ሐመረ ኖኅ ኪዳነ ምሕረት — design system
+   ሐመረ ኖኅ ኪዳነ ምሕረት, design system
    The palette is taken from the pigments of Gondarine panel painting:
    madder red, orpiment gold, indigo, malachite, and the tanned goatskin
    the manuscripts were written on.
@@ -68,6 +68,8 @@
   --font-brand: "Instrument Serif", "EB Garamond", Georgia, serif;
   --font-geez: "Noto Serif Ethiopic", "Abyssinica SIL", serif;
   --font-ui: "Jost", ui-sans-serif, system-ui, sans-serif;
+  /* the header in English: Noto Serif, the Latin sister of Noto Serif Ethiopic, so both languages share one look */
+  --font-noto: "Noto Serif", "Noto Serif Ethiopic", Georgia, serif;
 
   --shadow-panel: 0 2px 4px rgba(20,16,12,.06), 0 12px 32px -8px rgba(20,16,12,.22);
   --shadow-lifted: 0 4px 8px rgba(20,16,12,.08), 0 28px 60px -18px rgba(20,16,12,.34);
@@ -130,7 +132,7 @@
 
   img { display: block; max-width: 100%; }
 
-  /* Ge'ez sets on a different rhythm than Latin — give it room. */
+  /* Ge'ez sets on a different rhythm than Latin, give it room. */
   .geez {
     font-family: var(--font-geez);
     line-height: 1.55;
@@ -211,6 +213,11 @@ html.js [data-reveal] {
   transition-delay: var(--reveal-delay, 0ms);
 }
 html.js [data-reveal].revealed { opacity: 1; transform: none; }
+
+/* The page waits out of sight while its Amharic is put in; see the head of Base.astro.
+   The class is only ever set by that script, so without JavaScript nothing is hidden. */
+html.js body { transition: opacity .18s ease-out; }
+html.lang-pending body { opacity: 0; }
 
 @media print, (prefers-reduced-motion: reduce) {
   html.js [data-reveal] { opacity: 1; transform: none; }

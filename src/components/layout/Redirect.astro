@@ -17,6 +17,9 @@ const destination = u(to);
   <head>
     <meta charset="utf-8" />
     <meta http-equiv="refresh" content={`0;url=${destination}`} />
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href={new URL(destination.split('#')[0], Astro.site).href} />
+    <link rel="icon" type="image/svg+xml" href={u('/icons/parish-favicon.svg')} />
     <title>{title}</title>
   </head>
   <body><p><a href={destination}>Continue to {title}</a></p></body>

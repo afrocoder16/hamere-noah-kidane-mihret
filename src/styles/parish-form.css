@@ -1,0 +1,66 @@
+/*
+ * The parish's own registration forms (family card, Sunday school). Questions show
+ * Amharic with English under it, so the language button does not change them.
+ */
+.pform { color: var(--color-ink-800); background: var(--color-vellum-50); border: 1px solid rgba(227, 190, 99, .6); box-shadow: 0 24px 60px rgba(0, 0, 0, .35); text-align: left; }
+.pform [hidden] { display: none !important; }
+.famcard, .pform { scroll-margin-top: 90px; } /* clear of the header */
+.pform form, .pform-fallback { padding: clamp(20px, 4vw, 36px); }
+
+.pform-progress { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0 0 28px; padding: 0; list-style: none; }
+.pform-progress li { position: relative; display: grid; justify-items: center; gap: 4px; text-align: center; }
+.pform-progress li:not(:first-child)::before { content: ''; position: absolute; top: 19px; right: calc(50% + 26px); width: calc(100% - 52px); height: 1px; background: rgba(110, 78, 18, .3); }
+.pform-mark { display: grid; place-items: center; width: 38px; height: 38px; border: 1px solid rgba(110, 78, 18, .4); border-radius: 50%; color: var(--color-gold-800); transition: background .25s, color .25s; }
+.pform-progress .step-am { font-size: .92rem; line-height: 1.4; color: var(--color-ink-700); }
+.pform-progress .step-en { font: 600 .6rem var(--font-ui); letter-spacing: .12em; text-transform: uppercase; color: var(--color-ink-500); }
+.pform-progress [aria-current] .pform-mark { background: var(--color-madder-800); border-color: var(--color-madder-800); color: var(--color-vellum-50); }
+.pform-progress [aria-current] .step-am { color: var(--color-madder-800); }
+.pform-progress .is-done .pform-mark { background: var(--color-gold-300); border-color: var(--color-gold-600); color: var(--color-ink-900); }
+
+.pform fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.pform legend { display: block; width: 100%; margin-bottom: 18px; padding: 0; }
+.pform legend .geez { display: block; color: var(--color-madder-900); font-size: 1.35rem; line-height: 1.5; }
+.pform legend small { display: block; font: italic 400 .95rem/1.4 var(--font-serif); color: var(--color-ink-500); }
+.pform-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.pform-fields > * { min-width: 0; }
+.pform-fields .wide { grid-column: 1 / -1; }
+
+/* a question: Amharic, English under it, and the box */
+.pform label.q { display: flex; flex-direction: column; justify-content: flex-end; }
+.pform .q-am { font-size: 1rem; line-height: 1.5; color: var(--color-ink-900); }
+.pform .q-en { font: 600 .62rem var(--font-ui); letter-spacing: .1em; text-transform: uppercase; color: var(--color-ink-500); }
+.pform .q i { font-style: normal; color: var(--color-madder-700); }
+.pform input:not([type='checkbox']) { display: block; width: 100%; min-width: 0; min-height: 46px; margin-top: 6px; padding: 10px 13px; border: 1px solid rgba(69, 54, 38, .3); border-radius: 0; background: #fffdf7; color: var(--color-ink-800); font: 400 1rem var(--font-serif); }
+.pform input:focus-visible { outline: 2px solid var(--color-gold-600); outline-offset: 1px; }
+
+/* one sentence to agree to */
+.pform .pledge { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 18px; padding: 16px; border: 1px solid var(--color-gold-600); background: rgba(245, 231, 192, .55); cursor: pointer; }
+.pform .pledge input { flex: none; width: 20px; height: 20px; margin-top: 4px; accent-color: var(--color-madder-800); }
+.pform .pledge .geez { display: block; line-height: 1.7; }
+.pform .pledge .said { display: block; margin-top: 6px; font: italic 400 .92rem/1.5 var(--font-serif); color: var(--color-ink-700); }
+
+.pform-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+.pform-actions [data-back] { margin-right: auto; }
+.pf-primary, .pf-secondary { display: inline-flex; justify-content: center; align-items: center; gap: .5rem; min-height: 48px; padding: 10px 24px; border: 1px solid var(--color-madder-800); font: 600 .78rem/1.3 var(--font-ui); letter-spacing: .08em; text-align: center; white-space: nowrap; cursor: pointer; transition: background .2s, color .2s; }
+.pf-primary { background: var(--color-madder-800); color: var(--color-vellum-50); }
+.pf-primary:hover { background: var(--color-madder-900); }
+.pf-primary:disabled { opacity: .6; cursor: progress; }
+.pf-secondary { background: transparent; color: var(--color-madder-800); }
+.pf-secondary:hover { background: var(--color-madder-800); color: var(--color-vellum-50); }
+
+.pform-failed { margin-top: 18px; padding: 12px 14px; border: 1px solid var(--color-madder-700); background: rgba(139, 32, 40, .08); color: var(--color-madder-900); }
+.pform-small { margin-top: 20px; font: 500 .8rem/1.5 var(--font-ui); color: var(--color-ink-500); }
+.pform-small a { color: var(--color-madder-800); text-decoration: underline; text-underline-offset: .2em; }
+
+.pform-done { display: grid; justify-items: center; gap: 14px; padding: 56px 24px; text-align: center; }
+.pform-done h3 { color: var(--color-madder-900); font-size: 1.9rem; line-height: 1.4; }
+.pform-done h3 small { display: block; font: 500 1.3rem/1.4 var(--font-display); }
+.pform-done p { max-width: 400px; margin: 0; color: var(--color-ink-600); }
+
+.pform-fallback { display: grid; justify-items: center; gap: 16px; padding-block: 56px; text-align: center; }
+
+@media (max-width: 520px) {
+  .pform-fields { grid-template-columns: minmax(0, 1fr); }
+  .pform-actions .pf-primary { flex: 1; }
+  .pf-primary, .pf-secondary { padding-inline: 16px; }
+}

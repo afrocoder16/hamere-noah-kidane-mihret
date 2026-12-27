@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  countdownLabel, daysUntil, fasika, fastStatus, fixedFeasts, fromEthiopic, nextFeast, toEthiopic,
+  countdownLabel, daysUntil, fasika, fastStatus, fixedFeasts, fromEthiopic, isEthiopicLeap, nextFeast, toEthiopic,
 } from '../src/lib/ethiopic.ts';
 
 const day = (y: number, m: number, d: number, hour = 0) => new Date(y, m - 1, d, hour);
@@ -70,3 +70,25 @@ test('the next feast is never a fast', () => {
   assert.notEqual(nextFeast(day(2027, 1, 21))!.tr, 'Tsome Nenewe');
   assert.equal(nextFeast(day(2027, 1, 7, 15))!.tr, 'Ledet · Genna');
 });
+
+test('every Ethiopian month runs into the next, and Pagume has the days the calendar page draws', () => {
+  for (let year = 2010; year <= 2045; year += 1) {
+    const pagume = isEthiopicLeap(year) ? 6 : 5;
+    // the last day of Pagume is followed by New Year, and one day more would not be Pagume
+    const last = fromEthiopic({ year, month: 13, day: pagume });
+    const after = new Date(last.getFullYear(), last.getMonth(), last.getDate() + 1);
+    assert.deepEqual(toEthiopic(after), { year: year + 1, month: 1, day: 1 }, `Pagume ${year}`);
+    // each of the twelve months of thirty days leads into the next
+    for (let month = 1; month <= 12; month += 1) {
+      const end = fromEthiopic({ year, month, day: 30 });
+      const next = toEthiopic(new Date(end.getFullYear(), end.getMonth(), end.getDate() + 1));
+      assert.deepEqual(next, month === 12 ? { year, month: 13, day: 1 } : { year, month: month + 1, day: 1 });
+    }
+  }
+});
+
+test('today, as written on the calendar page, is Tahsas 14, 2019 on December 23, 2026', () => {
+  assert.deepEqual(toEthiopic(day(2026, 12, 23)), { year: 2019, month: 4, day: 14 });
+  assert.equal(fastStatus(day(2026, 12, 23)).tr, 'Tsome Nebiyat');
+});
+

@@ -1,0 +1,43 @@
+---
+/**
+ * PREVIEW ONLY. A writer's seal: a scalloped disc in the writer's colour, a ring of lettering with the writer's name,
+ * and the Ethiopian cross in the middle. Priesthood is red, Melake Berhan is blue, Sebeka Gubaye is green.
+ */
+import MeskelCross from '../../ornament/MeskelCross.astro';
+import { WRITER_TONE, type WriterName } from '../../../data/preview-notices';
+
+interface Props { writer: string; size?: number; class?: string; text?: boolean }
+const { writer, size = 80, class: cls = '', text = true } = Astro.props;
+const tone = WRITER_TONE[writer as WriterName] ?? WRITER_TONE.Priesthood;
+const uid = 'sl' + Math.random().toString(36).slice(2, 7);
+const word = writer.toUpperCase();
+const ring = (word + ' · ').repeat(Math.max(2, Math.ceil(30 / (word.length + 3))));
+const bumps = Array.from({ length: 22 }, (_, i) => {
+  const a = (i / 22) * Math.PI * 2;
+  return [60 + Math.cos(a) * 54, 60 + Math.sin(a) * 54] as const;
+});
+---
+
+<span class={`relative inline-block shrink-0 ${cls}`} style={`width:${size}px;height:${size}px`} aria-hidden="true">
+  <svg viewBox="0 0 120 120" width={size} height={size} class="absolute inset-0 drop-shadow-[0_3px_6px_rgba(20,16,12,.35)]">
+    <defs>
+      <path id={`${uid}-ring`} d="M60 60 m-42 0 a42 42 0 1 1 84 0 a42 42 0 1 1 -84 0" />
+      <radialGradient id={`${uid}-g`} cx=".35" cy=".3" r=".9">
+        <stop offset="0" stop-color={tone.soft} />
+        <stop offset="1" stop-color={tone.ink} />
+      </radialGradient>
+    </defs>
+    {bumps.map(([x, y]) => <circle cx={x} cy={y} r="8" fill={`url(#${uid}-g)`} />)}
+    <circle cx="60" cy="60" r="54" fill={`url(#${uid}-g)`} />
+    <circle cx="60" cy="60" r="49" fill="none" stroke="#E3BE63" stroke-opacity=".75" stroke-width="1.4" />
+    <circle cx="60" cy="60" r="31" fill="none" stroke="#E3BE63" stroke-opacity=".55" stroke-width="1" />
+    {text && (
+      <text font-family="Jost, sans-serif" font-weight="600" font-size="9.2" fill="#F5E7C0" letter-spacing="1.6">
+        <textPath href={`#${uid}-ring`} textLength="262" lengthAdjust="spacing">{ring}</textPath>
+      </text>
+    )}
+  </svg>
+  <span class="absolute inset-0 grid place-items-center">
+    <MeskelCross size={Math.round(size * (text ? 0.36 : 0.5))} stroke="#F5E7C0" accent="#E3BE63" />
+  </span>
+</span>

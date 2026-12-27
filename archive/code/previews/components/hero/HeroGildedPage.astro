@@ -1,0 +1,87 @@
+---
+/**
+ * PREVIEW ONLY. Hero design 3, "The Gilded Page" (closest to today).
+ * Today's full-screen church picture, but set into a manuscript page: a leather binding,
+ * a gold rule, a plaited headpiece and tailpiece, and the parish emblem in place of the cross.
+ */
+import Harag from '../../ornament/Harag.astro';
+import { HERO } from '../../../data/preview-hero';
+import { u } from '../../../lib/url';
+---
+
+<section class="relative isolate overflow-hidden bg-ink-950">
+  <!-- the binding: dark leather with a faint grain -->
+  <div class="absolute inset-0 -z-10 opacity-[.35]" aria-hidden="true"
+       style="background-image:radial-gradient(circle at 1px 1px,rgba(227,190,99,.22) 1px,transparent 0);background-size:14px 14px"></div>
+
+  <div class="mx-auto flex min-h-[100svh] max-w-[1700px] flex-col px-3 pt-[84px] pb-3 sm:px-7 sm:pb-7">
+    <!-- the page -->
+    <div class="gp-page relative flex flex-1 flex-col overflow-hidden bg-vellum-100">
+      <!-- headpiece -->
+      <div class="relative z-10 border-b border-gold-700/50 bg-vellum-100">
+        <Harag variant="plait" height={30} />
+      </div>
+
+      <!-- the picture, with the name on it -->
+      <div class="relative flex min-h-[30rem] flex-1 items-center justify-center overflow-hidden bg-ink-950">
+        <img
+          src={u('/images/parish/church/hero-church.webp')}
+          alt=""
+          width="1536" height="1024"
+          class="absolute inset-0 h-full w-full object-cover object-center"
+          fetchpriority="high"
+          aria-hidden="true"
+        />
+        <div class="absolute inset-0 bg-[radial-gradient(ellipse_70%_60%_at_50%_45%,transparent,rgba(20,16,12,.45)_85%)]" aria-hidden="true"></div>
+        <div class="absolute inset-0 bg-gradient-to-b from-ink-950/45 via-transparent to-ink-950/70" aria-hidden="true"></div>
+        <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_50%_46%_at_50%_58%,rgba(10,8,6,.7),transparent)]" aria-hidden="true"></div>
+        <!-- a thin gold rule set just inside the picture -->
+        <div class="pointer-events-none absolute inset-3 border border-gold-400/40 sm:inset-5" aria-hidden="true"></div>
+
+        <div class="relative mx-auto max-w-3xl px-5 py-14 text-center sm:px-8">
+          <div class="flex justify-center">
+            <img
+              src={u('/images/parish/brand/church-emblem.webp')}
+              alt="The parish emblem: two angels, a wreath of vine and the Ge'ez book"
+              width="228" height="256"
+              class="h-[clamp(5.5rem,15vw,8.5rem)] w-auto drop-shadow-[0_6px_22px_rgba(10,8,6,.7)]"
+            />
+          </div>
+          <p class="rubric mt-6 !text-gold-300 [text-shadow:0_2px_12px_rgba(10,8,6,.9)]">{HERO.kicker}</p>
+          <h2 class="geez gilt gilt-shimmer mt-4 text-[clamp(2.25rem,9.6vw,5.5rem)] leading-[1.14] font-600 drop-shadow-[0_3px_12px_rgba(10,8,6,.9)]">
+            {HERO.geezTop}<br />{HERO.geezBottom}
+          </h2>
+          <p class="mt-4 font-display text-[clamp(.98rem,4.3vw,2rem)] tracking-[.05em] text-vellum-50 [text-shadow:0_2px_14px_rgba(10,8,6,.9)]">{HERO.english}</p>
+        </div>
+      </div>
+
+      <!-- tailpiece -->
+      <div class="relative z-10 border-t border-gold-700/50 bg-vellum-100">
+        <Harag variant="chain" height={22} flip />
+      </div>
+
+      <!-- gold rule round the whole page, and a diamond at each corner -->
+      <div class="pointer-events-none absolute inset-0 z-20 border-2 border-gold-600/80" aria-hidden="true"></div>
+      <div class="pointer-events-none absolute inset-[6px] z-20 border border-gold-700/45" aria-hidden="true"></div>
+      <span class="gp-gem top-[-7px] left-[-7px]" aria-hidden="true"></span>
+      <span class="gp-gem top-[-7px] right-[-7px]" aria-hidden="true"></span>
+      <span class="gp-gem bottom-[-7px] left-[-7px]" aria-hidden="true"></span>
+      <span class="gp-gem right-[-7px] bottom-[-7px]" aria-hidden="true"></span>
+    </div>
+  </div>
+</section>
+
+<style>
+  .gp-page {
+    box-shadow: 0 0 0 5px var(--color-ink-950), 0 0 0 6px rgba(192,145,46,.55), 0 24px 60px -10px rgba(0,0,0,.7);
+  }
+  .gp-gem {
+    position: absolute;
+    z-index: 30;
+    width: 14px;
+    height: 14px;
+    background: linear-gradient(135deg, var(--color-gold-300), var(--color-gold-600));
+    transform: rotate(45deg);
+    box-shadow: 0 0 0 2px var(--color-ink-950);
+  }
+</style>

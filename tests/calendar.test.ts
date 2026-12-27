@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { SUNDAY_PARTS, SUNDAY_USUAL_TIMES } from '../src/data/parish.ts';
+import { timeSpan, westernTime } from '../src/lib/calendar/format.ts';
 import { addDays, AGENDA_AFTER, AGENDA_BEFORE, findPart, LATER_LIMIT, readParishCalendar, WEEKS_AHEAD } from '../src/lib/calendar/parse-ics.ts';
 
 // The shape of a Google Calendar feed.
@@ -202,4 +203,13 @@ test('titles are recognized in Amharic or English, by whole words', () => {
 
 test('every usual time shown before a calendar is connected has an explanation', () => {
   for (const { title } of SUNDAY_USUAL_TIMES) assert.ok(findPart(title, SUNDAY_PARTS), title);
+});
+
+test('times are written on a twelve-hour clock, and an entry with no separate end shows only its start', () => {
+  assert.equal(westernTime('00:30'), '12:30 AM');
+  assert.equal(westernTime('12:00'), '12:00 PM');
+  assert.equal(timeSpan({ start: '06:00', end: '09:30' }), '6:00 AM – 9:30 AM');
+  assert.equal(timeSpan({ start: '18:00', end: '18:00' }), '6:00 PM');
+  assert.equal(timeSpan({ start: '18:00' }), '6:00 PM');
+  assert.equal(timeSpan({}), 'All day');
 });

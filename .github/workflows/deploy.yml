@@ -38,12 +38,12 @@ jobs:
       - name: Test
         run: npm test
 
-      # Fails if the sheet or calendar is configured but cannot be read, so the
-      # published site stays as it was instead of losing the journal or times.
+      # A failed read of a configured feed stops the build and preserves the live site.
       - name: Build
         run: npm run build
         env:
           PARISH_JOURNAL_SHEET_CSV_URL: ${{ vars.PARISH_JOURNAL_SHEET_CSV_URL }}
+          PARISH_NOTICES_SHEET_CSV_URL: ${{ vars.PARISH_NOTICES_SHEET_CSV_URL }}
           PARISH_CALENDAR_ICS_URL: ${{ vars.PARISH_CALENDAR_ICS_URL }}
 
       - uses: actions/configure-pages@v5

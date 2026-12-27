@@ -8,7 +8,9 @@ const ATTRIBUTES = ['alt', 'aria-label', 'title', 'placeholder', 'content'];
 const originalText = new WeakMap<Text, string>();
 const originalAttributes = new WeakMap<Element, Map<string, string>>();
 const sourceTitle = document.title;
-let language: 'en' | 'am' = 'en';
+const UNTRANSLATED = 'script, style, noscript, [data-language-label], [translate="no"]';
+/** The site opens in Amharic; English is used only when the visitor has chosen it. */
+let language: 'en' | 'am' = 'am';
 
 function translated(value: string) {
   const key = value.trim();
@@ -20,7 +22,7 @@ function translated(value: string) {
 }
 
 function translateText(node: Text) {
-  if (node.parentElement?.closest('script, style, noscript, [data-language-label]')) return;
+  if (node.parentElement?.closest(UNTRANSLATED)) return;
   if (!originalText.has(node)) originalText.set(node, node.nodeValue ?? '');
   const source = originalText.get(node) ?? '';
   const result = language === 'am' ? translated(source) : source;
@@ -28,6 +30,7 @@ function translateText(node: Text) {
 }
 
 function translateAttributes(element: Element) {
+  if (element.closest('[translate="no"]')) return;
   let originals = originalAttributes.get(element);
   if (!originals) {
     originals = new Map();
@@ -56,11 +59,7 @@ function setLanguage(next: 'en' | 'am', persist = true) {
   document.documentElement.lang = language;
 
   const walker = document.createTreeWalker(document.documentElement, NodeFilter.SHOW_TEXT);
-  while (walker.nextNode()) {
-    const node = walker.currentNode as Text;
-    if (node.parentElement?.closest('script, style, noscript, [data-language-label]')) continue;
-    translateText(node);
-  }
+  while (walker.nextNode()) translateText(walker.currentNode as Text);
 
   for (const element of document.querySelectorAll('[alt], [aria-label], [title], [placeholder], [content]')) {
     translateAttributes(element);
@@ -95,4 +94,5 @@ observer.observe(document.documentElement, { subtree: true, childList: true, cha
 
 let savedLanguage: string | null = null;
 try { savedLanguage = localStorage.getItem(STORAGE_KEY); } catch { /* storage may be disabled */ }
-setLanguage(savedLanguage === 'am' ? 'am' : 'en', false);
+setLanguage(savedLanguage === 'en' ? 'en' : 'am', false);
+document.documentElement.classList.remove('lang-pending');

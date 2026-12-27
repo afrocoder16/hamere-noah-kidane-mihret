@@ -1,0 +1,77 @@
+---
+/**
+ * PREVIEW ONLY. Home banner for News design 1, "The Proclamation": a slim band on parchment,
+ * with a plaited gold-and-colour border above and below, the writer's seal, and a clear button.
+ */
+import Harag from '../../ornament/Harag.astro';
+import NoticeText from '../../news/NoticeText.astro';
+import Seal from './Seal.astro';
+import { describeDate } from '../../../data/preview-notices';
+import type { ParishNotice } from '../../../lib/notices/parse-csv';
+
+interface Props { notice: ParishNotice; more?: number; prefix?: string }
+const { notice, more = 0, prefix = '' } = Astro.props;
+const d = describeDate(notice.date);
+---
+
+<aside class="b1" aria-label="Parish announcement">
+  <Harag variant="plait" height={13} />
+  <div class="b1-in">
+    <a class="b1-link" href={`#${prefix}${notice.id}`}>
+      <Seal writer={notice.writer} size={68} class="b1-seal" />
+      <span class="b1-copy">
+        <span class="b1-meta"><span class="b1-writer">{notice.writer}</span><span aria-hidden="true">·</span><span>{d.long}</span></span>
+        <span class="b1-title"><NoticeText english={notice.titleEnglish} amharic={notice.titleAmharic} /></span>
+        <span class="b1-excerpt"><NoticeText english={notice.bodyEnglish} amharic={notice.bodyAmharic} /></span>
+      </span>
+      <span class="b1-cta"><span>Read full notice</span><span aria-hidden="true">→</span></span>
+    </a>
+    {more > 0 && (
+      <a class="b1-more" href={`#${prefix}church-news`}>{more} more notice <span aria-hidden="true">→</span></a>
+    )}
+  </div>
+  <Harag variant="plait" height={13} flip />
+</aside>
+
+<style>
+  .b1 {
+    background: linear-gradient(180deg, var(--color-vellum-50), var(--color-vellum-100));
+    border-block: 1px solid var(--color-gold-600);
+    color: var(--color-ink-900);
+  }
+  .b1-in { width: min(100% - 2rem, 1180px); margin-inline: auto; padding: .8rem .25rem .7rem; }
+  .b1-link {
+    display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .6rem 1rem; align-items: center;
+  }
+  .b1-link:focus-visible { outline: 2px solid var(--color-madder-700); outline-offset: 4px; }
+  .b1-copy { display: grid; gap: .12rem; min-width: 0; }
+  .b1-meta {
+    display: flex; flex-wrap: wrap; gap: .1rem .5rem;
+    font: 600 .66rem/1.4 var(--font-ui); letter-spacing: .13em; text-transform: uppercase; color: var(--color-gold-900);
+  }
+  .b1-writer { color: var(--color-madder-800); }
+  .b1-title { font: 400 clamp(1.3rem, 2.5vw, 1.85rem)/1.14 var(--font-brand); color: var(--color-ink-950); overflow-wrap: anywhere; }
+  .b1-excerpt {
+    display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    font: 400 .98rem/1.4 var(--font-serif); color: var(--color-ink-600);
+  }
+  .b1-cta {
+    grid-column: 1 / -1; justify-self: start; display: inline-flex; gap: .5rem; align-items: center;
+    padding: .62rem 1.15rem; background: var(--color-madder-800); color: var(--color-vellum-50);
+    font: 600 .72rem/1 var(--font-ui); letter-spacing: .14em; text-transform: uppercase;
+    transition: background-color .25s;
+  }
+  .b1-link:hover .b1-cta { background: var(--color-madder-700); }
+  .b1-more {
+    display: inline-block; margin-top: .35rem; padding: .35rem 0;
+    font: 600 .74rem/1.2 var(--font-ui); letter-spacing: .08em; color: var(--color-madder-800); text-decoration: underline; text-underline-offset: .25em;
+  }
+  :global(html[lang='am']) :is(.b1-meta, .b1-cta, .b1-more) { font-family: var(--font-geez); letter-spacing: normal; }
+
+  @media (min-width: 40rem) {
+    .b1-link { grid-template-columns: auto minmax(0, 1fr) auto; gap: 1.5rem; }
+    .b1-cta { grid-column: auto; justify-self: end; }
+    .b1-more { float: right; margin-top: .1rem; }
+    .b1-in::after { content: ''; display: block; clear: both; }
+  }
+</style>

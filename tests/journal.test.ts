@@ -56,15 +56,32 @@ test('Read more goes to the Facebook or Google link, and the Google link comes f
   assert.equal(link(row('2026-09-08', 'a')), undefined);
 });
 
-test('a link that is not Facebook or Google is ignored and reported', () => {
+test('a link that is not secure is ignored and reported', () => {
   const { updates, warnings } = parse(
-    row('2026-09-08', 'a', { facebook: 'https://example.org/post' }),
     row('2026-09-09', 'b', { google: 'javascript:alert(1)' }),
     row('2026-09-10', 'c', { facebook: 'http://www.facebook.com/post' }),
   );
-  assert.deepEqual(updates.map((u) => u.data.link), [undefined, undefined, undefined]);
-  assert.equal(warnings.length, 3);
-  assert.match(warnings[0], /Sheet row 2: "https:\/\/example\.org\/post" is not a Facebook or Google link/);
+  assert.deepEqual(updates.map((u) => u.data.link), [undefined, undefined]);
+  assert.equal(warnings.length, 2);
+  assert.match(warnings[0], /Sheet row 2: "javascript:alert\(1\)" is not a secure \(https\) link/);
+});
+
+test('every secure link is kept: both columns, several in a cell, and any website', () => {
+  const pdf = 'https://example.org/bulletin.pdf';
+  const drive = 'https://drive.google.com/file/d/abc123/view';
+  const facebook = 'https://www.facebook.com/share/p/1P9vLACKL7/';
+  const { updates, warnings } = parse(row('2026-09-08', 'a', { google: `${pdf} ${drive}`, facebook }));
+  assert.deepEqual(updates[0].data.links, [pdf, drive, facebook]);
+  assert.equal(updates[0].data.link, pdf);
+  assert.deepEqual(warnings, []);
+});
+
+test('a PDF put in the image cell becomes a link, and the default photo is used', () => {
+  const pdf = 'https://example.org/program.pdf';
+  const { updates, warnings } = parse(row('2026-09-08', 'a', { image: pdf }));
+  assert.deepEqual(updates[0].data.links, [pdf]);
+  assert.equal(updates[0].data.photos[0].src, DEFAULT_JOURNAL_IMAGE);
+  assert.deepEqual(warnings, []);
 });
 
 test('on the same date the row added later comes first', () => {

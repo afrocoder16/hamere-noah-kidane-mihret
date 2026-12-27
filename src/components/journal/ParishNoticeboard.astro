@@ -5,24 +5,23 @@ import ParishUpdateCard from './ParishUpdateCard.astro';
 
 interface Props {
   updates: JournalUpdate[];
-  /** the journal's own page: every post, under the page heading */
+  /** show the full journal in News & Events */
   archive?: boolean;
 }
 
 const { updates, archive = false } = Astro.props;
 const HOME_LIMIT = 3;
 const shown = archive ? updates : updates.slice(0, HOME_LIMIT);
-const Heading = archive ? 'h1' : 'h2';
 ---
 
 {(archive || updates.length > 0) && (
-  <section id="parish-news" class="parish-announcements" aria-labelledby="parish-news-title">
+  <section id={archive ? 'parish-journal' : 'parish-news'} class="parish-announcements scroll-mt-24" aria-labelledby="parish-news-title">
     <div class="announcements-top-rule" aria-hidden="true"></div>
     <div class="announcements-inner">
       <header class="announcements-heading" data-reveal>
         <div class="journal-heading-copy">
           <p class="journal-kicker"><span></span> Parish life · Stories · Gatherings</p>
-          <Heading id="parish-news-title">Parish journal <span class="journal-divider" aria-hidden="true">·</span><span class="journal-geez geez">የደብሩ ዜና</span></Heading>
+          <h2 id="parish-news-title">Parish Journal <span class="journal-divider" aria-hidden="true">·</span><span class="journal-geez geez">የደብሩ ማስታወሻ</span></h2>
           <p class="journal-intro">A living record of the people, worship, and moments that make our parish home.</p>
           <div class="announcements-heading-rule" aria-hidden="true"></div>
         </div>
@@ -42,12 +41,12 @@ const Heading = archive ? 'h1' : 'h2';
           ))}
         </div>
       ) : (
-        <p class="journal-empty">No parish news has been posted yet.</p>
+        <p class="journal-empty">No parish journal entries have been posted yet.</p>
       )}
 
-      {updates.length > shown.length && (
+      {!archive && (
         <p class="journal-all">
-          <a href={u('/journal')}><span>See all parish news</span> <span aria-hidden="true">→</span></a>
+          <a href={u('/news-events#parish-journal')}><span>See the Parish Journal</span> <span aria-hidden="true">→</span></a>
         </p>
       )}
     </div>
@@ -100,7 +99,7 @@ const Heading = archive ? 'h1' : 'h2';
 
   .journal-kicker span { width: 27px; height: 1px; background: var(--color-gold-400); }
 
-  .announcements-heading :is(h1, h2) {
+  .announcements-heading h2 {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
@@ -114,8 +113,9 @@ const Heading = archive ? 'h1' : 'h2';
     line-height: 1.05;
   }
 
-  .announcements-heading :is(h1, h2) .journal-geez { color: var(--color-gold-300); font-size: .65em; font-weight: 400; letter-spacing: 0; }
-  .announcements-heading :is(h1, h2) .journal-divider { color: var(--color-gold-500); font-size: .72em; font-weight: 400; }
+  .announcements-heading h2 .journal-geez { color: var(--color-gold-300); font-size: .65em; font-weight: 400; letter-spacing: 0; }
+  .announcements-heading h2 .journal-divider { color: var(--color-gold-500); font-size: .72em; font-weight: 400; }
+  :global(html[lang='am']) .journal-geez, :global(html[lang='am']) .journal-divider { display: none; }
 
   .journal-intro { max-width: 39rem; margin: 17px 0 0; color: color-mix(in oklab, var(--color-vellum-200) 78%, transparent); font: 400 .98rem/1.7 var(--font-ui); }
 

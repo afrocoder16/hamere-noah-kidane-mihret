@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import PageHeader from '../../components/layout/PageHeader.astro';
 import MeskelCross from '../../components/ornament/MeskelCross.astro';
+import SundaySchoolForm from '../../components/forms/SundaySchoolForm.astro';
 import { PARISH } from '../../data/parish';
 import { u } from '../../lib/url';
 
@@ -38,6 +39,7 @@ const MEZEMERAN_PHOTOS = [
       </div>
       <p class="mt-6 text-[.9rem] leading-relaxed text-ink-600">The exact class schedule and age groups are set by the parish. Ask the parish office about enrollment and current classes.</p>
       <div class="mt-7 flex flex-wrap items-center gap-x-7 gap-y-4">
+        <a href="#register" class="inline-flex items-center border border-madder-800 bg-madder-800 px-7 py-3 font-ui text-[.78rem] tracking-[.14em] text-vellum-50 uppercase transition hover:bg-madder-900" translate="no"><span class="geez mr-2 tracking-normal">ይመዝገቡ</span> Register</a>
         <a href={PARISH.phoneHref} class="inline-flex border border-madder-800 px-6 py-3 font-ui text-[.7rem] tracking-[.14em] text-madder-800 uppercase transition hover:bg-madder-800 hover:text-vellum-50">Ask about Sunday School</a>
         <a href="#mezemeran" class="font-ui text-[.7rem] tracking-[.14em] text-madder-800 uppercase underline underline-offset-4">Meet the Mezemeran ↓</a>
       </div>
@@ -46,6 +48,8 @@ const MEZEMERAN_PHOTOS = [
       {PHOTOS.map((photo) => <img src={u(photo.src)} alt={photo.alt} class="aspect-square w-full border border-gold-700/25 object-cover" loading="lazy" />)}
     </div>
   </section>
+
+  <SundaySchoolForm />
 
   <section class="border-y border-[var(--rule)] bg-vellum-100/70">
     <div class="mx-auto max-w-[1240px] px-5 py-20 lg:px-8 lg:py-24">

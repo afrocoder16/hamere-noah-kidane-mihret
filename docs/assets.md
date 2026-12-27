@@ -31,10 +31,12 @@ Everything in `public/` is copied into the website unchanged, and anyone can dow
 
 | File | Role |
 | --- | --- |
-| `parish/church/hero-church.webp` | Home hero, and the default picture for news posts. Keep this name. |
+| `parish/church/hero-iconostasis-760.webp`, `-1200.webp`, `-1800.webp`, `-2880.webp` | Home hero, shown full screen with no frame: the sanctuary wall with the closed curtain, 2880 × 3236 pixels at full size (the carpet below the curtain is cut off, so the picture ends at the foot of the curtain). One picture in four sizes (760, 1200, 1800 and 2880 pixels wide). The page picks the size by itself: a phone gets a lighter copy, a large or sharp screen gets the full one. The parish name is set on the curtain, so the curtain must stay in the middle of the picture and keep its place (about 1140 pixels down, ending about 3236 down, in the full-size picture). To replace it with another picture of the same shape, make all four with the same names; for a different shape, the numbers at the top of the style block in [`HomeHero.astro`](../src/components/home/HomeHero.astro) need to change too. The full-size original, with the carpet, is `church-background-2880px.png` in [`archive/images/originals/parish/church/`](../archive/images/README.md): to rebuild the four sizes, cut it to the top 3236 rows, then resize to each width. The earlier hero, `church-interior-enhanced-1200.webp`, `-1800.webp`, `-2880.webp`, is still in the folder, unused. |
+| `parish/church/hero-church.webp` | The default picture for news posts (it was the Home hero until 2026-12-21). Keep this name. |
 | `parish/church/share-card.jpg` | Shown when a page is shared on social media. 1200 × 630 pixels. |
 | `parish/faith/*.webp` | Web copies (about 200 KB each) of the six full-size pictures in [`archive/images/art/mysteries/`](../archive/images/README.md), which are kept untouched. `nicene-creed.webp` is cropped square to remove a Greek caption; `baptism.webp` is upright (900 × 1200). To replace one, upload a new file with the same name. |
 | `parish/brand/church-emblem.webp` | The header emblem, 228 × 256 pixels with a transparent background, made from the full-size file in [`archive/images/originals/`](../archive/images/README.md). The wording beside it is `PARISH.brandName` in `src/data/parish.ts`. |
+| `parish/decorative/processional-cross.webp` | The gold Ethiopian cross on the About page: above the name in the header, and above the verse in the clergy section. 180 × 360 pixels, transparent background. Supplied by Samson on 26 December 2026 with the background already removed. Where the artwork came from, and its licence, are not recorded yet. The original is `archive/images/originals/parish/decorative/processional-cross.png`. |
 
 ## AI-enhanced images
 
@@ -42,7 +44,9 @@ These pictures were enhanced with AI tools:
 
 | Published file | Picture |
 | --- | --- |
-| `parish/church/hero-church.webp` | Home view of the sanctuary |
+| `parish/church/hero-iconostasis-760.webp`, `-1200.webp`, `-1800.webp`, `-2880.webp` | Home hero, the sanctuary wall with the closed curtain. Supplied already enhanced (2880 pixels wide); the tool used is unconfirmed, needs verification |
+| `parish/church/church-interior-enhanced-1200.webp`, `-1800.webp`, `-2880.webp` | Earlier Home hero, the sanctuary wall. No longer used: moved to [`archive/images/unused/`](../archive/README.md) on 25 December 2026. |
+| `parish/church/hero-church.webp` | Earlier view of the sanctuary |
 | `parish/church/nave.webp` | Church interior |
 | `parish/decorative/kidane-mihret-icon.webp` | Kidane Mihret icon |
 | `parish/decorative/gondar-ceiling.webp` | Gondar church ceiling |
@@ -50,6 +54,8 @@ These pictures were enhanced with AI tools:
 No page on the site says so. Keep this list up to date when another picture is enhanced.
 
 The untouched files, with any content credentials embedded in them, are in [`archive/images/originals/`](../archive/images/README.md). The published WebP copies do not carry that information.
+
+On 25 December 2026, 29 pictures were re-compressed in place (JPEG with mozjpeg, WebP at a lower quality) with the same file names and formats, because the journal sheet accepts these paths. Their untouched originals are in `archive/images/originals/` under the same folder names. Do not change a file name or format without checking the sheets first.
 
 ## Retiring images
 

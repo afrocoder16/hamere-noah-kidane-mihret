@@ -1,0 +1,60 @@
+---
+import type { ParishNotice } from '../../lib/notices/parse-csv';
+import NoticeText from './NoticeText.astro';
+
+interface Props {
+  notices: ParishNotice[];
+}
+
+const { notices } = Astro.props;
+const dateFormat = (locale: string) =>
+  new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: 'UTC', calendar: 'gregory' });
+const dateEnglish = dateFormat('en-US');
+const dateAmharic = dateFormat('am-ET');
+---
+
+<section id="church-news" aria-labelledby="church-news-title" class="scroll-mt-24 border-b border-[var(--rule)] bg-vellum-50/60">
+  <div class="mx-auto max-w-5xl px-5 py-14 sm:px-8 sm:py-20">
+    <h2 id="church-news-title" class="text-[clamp(1.7rem,4.5vw,2.7rem)]">Church News & Notices</h2>
+    {notices.length > 0 ? (
+      <ul class="mt-7 divide-y divide-gold-700/25 border-y border-gold-700/25">
+        {notices.map((notice) => (
+          <li class="py-6 sm:py-8">
+            <article id={notice.id} tabindex="-1" class="notice grid min-w-0 scroll-mt-24 gap-3 rounded-sm sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-6">
+              <div class="pt-1 font-ui text-sm text-gold-900">
+                <time datetime={notice.date.toISOString().slice(0, 10)}>
+                  <NoticeText english={dateEnglish.format(notice.date)} amharic={dateAmharic.format(notice.date)} />
+                </time>
+                {notice.writer && <p class="mt-1 font-600 text-madder-800">{notice.writer}</p>}
+              </div>
+              <div>
+                <h3 class="text-xl wrap-break-word">
+                  <NoticeText english={notice.titleEnglish} amharic={notice.titleAmharic} />
+                </h3>
+                {(notice.bodyEnglish || notice.bodyAmharic) && (
+                  <p class="mt-2 leading-relaxed wrap-break-word whitespace-pre-line text-ink-700">
+                    <NoticeText english={notice.bodyEnglish} amharic={notice.bodyAmharic} />
+                  </p>
+                )}
+                {notice.url && (
+                  <a href={notice.url} class="mt-3 inline-block py-1 font-ui text-sm font-600 text-madder-800 underline underline-offset-4">
+                    Read full notice
+                  </a>
+                )}
+              </div>
+            </article>
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <p class="mt-5 text-ink-600">No church news or notices have been posted yet.</p>
+    )}
+  </div>
+</section>
+
+<style>
+  .notice:target {
+    outline: 1px solid var(--color-gold-600);
+    outline-offset: .65rem;
+  }
+</style>

@@ -1,0 +1,117 @@
+---
+/**
+ * PREVIEW ONLY. Name section design 1, "The Diptych" (elegant).
+ * Two leaves face each other like a hinged icon: the Ark on the left, the Covenant of Mercy on the right,
+ * joined by a cross at the seam. The leaves swing open when the section comes into view.
+ */
+import MeskelCross from '../../ornament/MeskelCross.astro';
+import CrossDivider from '../../ornament/CrossDivider.astro';
+import ArkScene from './ArkScene.astro';
+import { NAME } from '../../../data/preview-name';
+import { toGeez } from '../../../lib/ethiopic';
+import { u } from '../../../lib/url';
+---
+
+<section class="dip relative overflow-hidden border-b border-[var(--rule)] bg-vellum-50">
+  <div class="absolute inset-0 opacity-35" aria-hidden="true"
+       style="background-image:radial-gradient(circle at 1px 1px,rgba(110,78,18,.18) 1px,transparent 0);background-size:18px 18px"></div>
+  <div class="absolute inset-x-0 top-0"><CrossDivider tone="light" size={38} /></div>
+
+  <div class="relative z-10 mx-auto max-w-[1240px] px-5 py-24 lg:px-8 lg:py-28">
+    <header class="mx-auto mb-14 max-w-2xl text-center">
+      <p class="rubric">{NAME.kicker}</p>
+      <h2 class="mt-4 text-[clamp(1.9rem,4vw,2.9rem)]">{NAME.heading}</h2>
+      <p class="mt-4 text-[1.05rem] leading-relaxed text-ink-600">{NAME.intro}</p>
+    </header>
+
+    <div class="dip-book relative mx-auto max-w-[1080px]">
+      <div class="dip-leaves grid gap-10 md:grid-cols-2 md:gap-0">
+        {NAME.names.map((n, i) => (
+          <>
+          {i === 1 && <div class="md:hidden"><CrossDivider tone="light" size={40} /></div>}
+          <article class:list={['dip-leaf', i === 0 ? 'dip-leaf-l' : 'dip-leaf-r']}>
+            <div class="dip-leaf-inner relative flex h-full flex-col items-center border border-gold-700/40 bg-gradient-to-b from-vellum-50 to-vellum-100 px-6 pt-9 pb-10 text-center shadow-lifted sm:px-10">
+              <span class="geez absolute top-4 text-[1.6rem] leading-none text-gold-700/45 select-none" class:list={[i === 0 ? 'left-5' : 'right-5']} aria-hidden="true">{toGeez(i + 1)}</span>
+
+              <div class="relative w-[min(100%,19rem)]">
+                <div class="dip-frame absolute -inset-[6px]" aria-hidden="true"></div>
+                <div class="dip-art relative overflow-hidden bg-ink-900" style="aspect-ratio:4 / 5">
+                  {i === 0 ? (
+                    <ArkScene layers="all" label="The Ark of Noah on the water, with a dove carrying an olive branch" class="absolute inset-0 h-full w-full" />
+                  ) : (
+                    <img
+                      src={u(NAME.iconSrc)}
+                      alt={NAME.iconAlt}
+                      width="1043" height="1508"
+                      class="absolute inset-0 h-full w-full object-cover"
+                      style="object-position:50% 22%"
+                      loading="lazy"
+                    />
+                  )}
+                </div>
+              </div>
+
+              <p class="geez mt-9 text-[clamp(2.15rem,4.6vw,3.15rem)] leading-tight text-madder-800">{n.geez}</p>
+              <p class="mt-3 font-display text-[1.15rem] tracking-[.08em] text-gold-800 uppercase">{n.tr}</p>
+              <p class="mt-1 text-[1.02rem] italic text-ink-600">“{n.en}”</p>
+              <div class="my-5 h-px w-24 bg-gold-700/45"></div>
+              <p class="max-w-[44ch] text-[1.02rem] leading-[1.72] text-ink-700">{n.body}</p>
+            </div>
+          </article>
+          </>
+        ))}
+      </div>
+
+      <!-- the seam, with the cross that joins the leaves -->
+      <div class="pointer-events-none absolute inset-y-0 left-1/2 hidden w-0 md:block" aria-hidden="true">
+        <span class="absolute inset-y-0 -left-[3px] w-px bg-gold-600/70"></span>
+        <span class="absolute inset-y-0 left-[2px] w-px bg-gold-600/70"></span>
+        <span class="absolute top-[-1.9rem] left-1/2 flex h-[4.4rem] w-[4.4rem] -translate-x-1/2 items-center justify-center rounded-full border border-gold-600/70 bg-vellum-50 shadow-panel">
+          <MeskelCross size={44} stroke="var(--color-madder-700)" accent="var(--color-gold-500)" />
+        </span>
+      </div>
+    </div>
+
+    <p class="mx-auto mt-14 max-w-2xl text-center font-display text-[1.08rem] leading-relaxed text-madder-800">
+      Kept especially on {NAME.feastEth}
+      <span class="geez text-gold-700">&#8202;({NAME.feastGeez})</span>, and remembered on the sixteenth of every month.
+    </p>
+  </div>
+</section>
+
+<style>
+  .dip-art, .dip-frame {
+    clip-path: url(#dip-arch);
+  }
+  .dip-frame {
+    background: linear-gradient(150deg, var(--color-gold-600), var(--color-gold-300) 38%, var(--color-gold-700) 62%, var(--color-gold-500));
+  }
+
+  /* the leaves swing open from the seam; on a phone they simply rise into place */
+  .dip-leaves { perspective: 1900px; }
+  .dip-leaf { transition: transform 1.7s cubic-bezier(.2, .7, .2, 1), opacity 1.2s ease; }
+  @media (min-width: 768px) {
+    :global(html.js) .dip-leaf-l { transform-origin: 100% 50%; transform: rotateY(64deg); opacity: .1; }
+    :global(html.js) .dip-leaf-r { transform-origin: 0% 50%; transform: rotateY(-64deg); opacity: .1; }
+    :global(html.js [data-design].in-view) .dip-leaf-l,
+    :global(html.js [data-design].in-view) .dip-leaf-r { transform: none; opacity: 1; }
+  }
+  @media (max-width: 767px) {
+    :global(html.js) .dip-leaf { transform: translateY(30px); opacity: 0; }
+    :global(html.js [data-design].in-view) .dip-leaf { transform: none; opacity: 1; }
+    :global(html.js [data-design].in-view) .dip-leaf-r { transition-delay: .25s; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .dip-leaf { transition: none; }
+    :global(html.js) .dip-leaf { transform: none !important; opacity: 1 !important; }
+  }
+</style>
+
+<!-- the arch, drawn once: the shouldered opening used on the Services page -->
+<svg width="0" height="0" class="absolute" aria-hidden="true">
+  <defs>
+    <clipPath id="dip-arch" clipPathUnits="objectBoundingBox">
+      <path d="M0.5,0 C0.79,0 0.97,0.075 0.985,0.155 C0.997,0.225 1,0.27 1,0.30 L1,1 L0,1 L0,0.30 C0,0.27 0.003,0.225 0.015,0.155 C0.03,0.075 0.21,0 0.5,0 Z" />
+    </clipPath>
+  </defs>
+</svg>

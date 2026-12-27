@@ -1,0 +1,124 @@
+---
+/**
+ * PREVIEW ONLY. The Ark, drawn in code in the flat, bright manner of an Ethiopian icon:
+ * a hull of madder red, a cabin under a gold roof with a cross, a dove bringing an olive branch,
+ * a sun disk, and three rows of water. Nothing here is a photograph or stock art.
+ *
+ * layers: "all" draws sky, ark and water in one picture.
+ *         "sky" / "ark" / "waves" draw one layer each (same box), so a page can move them separately.
+ */
+interface Props {
+  layers?: 'all' | 'sky' | 'ark' | 'waves';
+  class?: string;
+  label?: string;
+}
+const { layers = 'all', class: cls = '', label } = Astro.props;
+const uid = 'ark' + Math.random().toString(36).slice(2, 7);
+const showSky = layers === 'all' || layers === 'sky';
+const showArk = layers === 'all' || layers === 'ark';
+const showWaves = layers === 'all' || layers === 'waves';
+---
+
+<svg
+  viewBox="0 0 400 500"
+  preserveAspectRatio="xMidYMid slice"
+  class={cls}
+  role={label ? 'img' : undefined}
+  aria-label={label}
+  aria-hidden={label ? undefined : 'true'}
+>
+  <defs>
+    <linearGradient id={`${uid}-sky`} x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0E1A2E" />
+      <stop offset=".55" stop-color="#1B3355" />
+      <stop offset="1" stop-color="#2F5A8E" />
+    </linearGradient>
+    <radialGradient id={`${uid}-sun`} cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#F5E7C0" />
+      <stop offset=".55" stop-color="#E3BE63" />
+      <stop offset="1" stop-color="#D4A741" />
+    </radialGradient>
+    <linearGradient id={`${uid}-hull`} x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#A62C32" />
+      <stop offset="1" stop-color="#56141A" />
+    </linearGradient>
+  </defs>
+
+  {showSky && (
+    <g>
+      <rect width="400" height="500" fill={`url(#${uid}-sky)`} />
+      <!-- the sun, ringed as a saint's halo is ringed -->
+      <circle cx="200" cy="140" r="104" fill="none" stroke="#E3BE63" stroke-opacity=".22" stroke-width="2" />
+      <circle cx="200" cy="140" r="88" fill="none" stroke="#E3BE63" stroke-opacity=".4" stroke-width="2" />
+      <circle cx="200" cy="140" r="70" fill={`url(#${uid}-sun)`} />
+      <circle cx="200" cy="140" r="70" fill="none" stroke="#8A621A" stroke-opacity=".55" stroke-width="2.5" />
+      <!-- cloud puffs, as in the clouds of the Covenant of Mercy icon -->
+      <g fill="#6B92BD" fill-opacity=".55">
+        <circle cx="42" cy="215" r="26" /><circle cx="74" cy="226" r="22" /><circle cx="16" cy="232" r="20" /><circle cx="52" cy="240" r="22" />
+        <circle cx="352" cy="195" r="24" /><circle cx="326" cy="210" r="20" /><circle cx="384" cy="212" r="22" /><circle cx="356" cy="224" r="20" />
+      </g>
+      <g fill="#F6EDD9" fill-opacity=".28">
+        <circle cx="64" cy="82" r="16" /><circle cx="86" cy="90" r="13" /><circle cx="44" cy="92" r="12" />
+        <circle cx="334" cy="64" r="14" /><circle cx="354" cy="72" r="11" />
+      </g>
+    </g>
+  )}
+
+  {showArk && (
+    <g class="ark-body">
+      <!-- the dove, with the olive branch -->
+      <g transform="translate(296 108) scale(1.25)">
+        <path d="M0 0 C 10 -8 26 -6 33 2 C 26 9 12 11 0 0 Z" fill="#FBF5E6" stroke="#8A621A" stroke-width="1" />
+        <path d="M13 -2 C 15 -20 29 -25 38 -22 C 32 -14 25 -6 19 1 Z" fill="#FBF5E6" stroke="#8A621A" stroke-width="1" />
+        <path d="M33 2 L42 1 L34 5 Z" fill="#E8A33D" />
+        <circle cx="28" cy="0" r="1.2" fill="#14100C" />
+        <path d="M-1 3 L-12 8 L-6 1 Z" fill="#FBF5E6" stroke="#8A621A" stroke-width="1" />
+        <path d="M42 1 C 52 -2 58 3 64 12" fill="none" stroke="#2A7A61" stroke-width="2" stroke-linecap="round" />
+        <path d="M52 -1 C 52 -8 58 -9 60 -6 C 58 -3 55 -2 52 -1 Z M58 5 C 60 -1 66 -1 67 3 C 65 5 61 6 58 5 Z" fill="#2A7A61" />
+      </g>
+
+      <!-- the hull -->
+      <path d="M62 300 L338 300 C 330 350 276 384 200 384 C 124 384 70 350 62 300 Z"
+            fill={`url(#${uid}-hull)`} stroke="#D4A741" stroke-width="3" stroke-linejoin="round" />
+      <path d="M74 322 C 120 336 280 336 326 322" fill="none" stroke="#D4A741" stroke-opacity=".7" stroke-width="2" />
+      <path d="M92 346 C 140 360 260 360 308 346" fill="none" stroke="#D4A741" stroke-opacity=".5" stroke-width="2" />
+      <!-- a gold band along the rail -->
+      <rect x="56" y="292" width="288" height="12" rx="2" fill="#D4A741" />
+      <g fill="#8A621A">
+        <rect x="76" y="295" width="8" height="6" /><rect x="104" y="295" width="8" height="6" /><rect x="132" y="295" width="8" height="6" />
+        <rect x="160" y="295" width="8" height="6" /><rect x="188" y="295" width="8" height="6" /><rect x="216" y="295" width="8" height="6" />
+        <rect x="244" y="295" width="8" height="6" /><rect x="272" y="295" width="8" height="6" /><rect x="300" y="295" width="8" height="6" />
+      </g>
+
+      <!-- the house on the deck -->
+      <rect x="124" y="232" width="152" height="62" fill="#E4D2A9" stroke="#6E4E12" stroke-width="2.5" />
+      <g stroke="#8A621A" stroke-opacity=".55" stroke-width="1.5">
+        <path d="M124 252 H276" /><path d="M124 272 H276" />
+      </g>
+      <path d="M112 236 L200 178 L288 236 Z" fill="#8B2028" stroke="#D4A741" stroke-width="3" stroke-linejoin="round" />
+      <path d="M130 228 L200 183 L270 228" fill="none" stroke="#D4A741" stroke-opacity=".55" stroke-width="2" />
+      <!-- the cross at the peak -->
+      <g stroke="#E3BE63" stroke-width="4" stroke-linecap="round">
+        <path d="M200 178 V148" /><path d="M187 160 H213" />
+      </g>
+      <circle cx="200" cy="146" r="4" fill="#E3BE63" />
+      <!-- door and windows -->
+      <path d="M186 294 V262 a14 14 0 0 1 28 0 V294 Z" fill="#14263F" stroke="#6E4E12" stroke-width="2" />
+      <g fill="#14263F" stroke="#6E4E12" stroke-width="2">
+        <path d="M138 270 V252 a9 9 0 0 1 18 0 V270 Z" /><path d="M244 270 V252 a9 9 0 0 1 18 0 V270 Z" />
+      </g>
+    </g>
+  )}
+
+  {showWaves && (
+    <g class="ark-waves">
+      <path d="M0 352 Q 33 336 67 352 T 133 352 T 200 352 T 267 352 T 333 352 T 400 352 V500 H0 Z" fill="#2F5A8E" />
+      <path d="M0 352 Q 33 336 67 352 T 133 352 T 200 352 T 267 352 T 333 352 T 400 352" fill="none" stroke="#EED596" stroke-width="3" stroke-linecap="round" />
+      <path d="M0 392 Q 40 372 80 392 T 160 392 T 240 392 T 320 392 T 400 392 V500 H0 Z" fill="#24446F" />
+      <path d="M0 392 Q 40 372 80 392 T 160 392 T 240 392 T 320 392 T 400 392" fill="none" stroke="#6B92BD" stroke-width="2.5" stroke-linecap="round" />
+      <path d="M0 436 Q 50 414 100 436 T 200 436 T 300 436 T 400 436 V500 H0 Z" fill="#1B3355" />
+      <path d="M0 436 Q 50 414 100 436 T 200 436 T 300 436 T 400 436" fill="none" stroke="#6B92BD" stroke-opacity=".7" stroke-width="2" stroke-linecap="round" />
+      <path d="M0 474 Q 60 456 120 474 T 240 474 T 360 474 T 480 474 V500 H0 Z" fill="#14263F" />
+    </g>
+  )}
+</svg>
