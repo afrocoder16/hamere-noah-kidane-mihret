@@ -46,7 +46,7 @@ Two parts are previews for now: the giving form on Give (it takes no payment unt
 
 ## Quick start
 
-You need [Node.js](https://nodejs.org/) 22.22 or newer.
+You need [Node.js](https://nodejs.org/) 22.23.4 or newer.
 
 ```bash
 npm ci                       # install the exact locked versions

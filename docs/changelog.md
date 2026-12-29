@@ -2,6 +2,12 @@
 
 Notable changes to the website, newest first, described as a visitor or editor would notice them. The complete record is the Git history.
 
+## 29 December 2026
+
+- **Notices:** each notice shows once. The site now reads the single **Data** tab of the Notices workbook, which holds every month.
+- **No sample content:** a copy of the site running on a computer no longer adds made-up notices, posts or events. Everything comes from the sheets and the calendar.
+- **Astro 7.5.4:** building the site now needs Node.js 22.23.4 or newer.
+
 ## 26 December 2026
 
 - **Kept as previews:** the giving form on **Give** and the request form on **Services** stay on the site as placeholders. Give will take real gifts once the Zeffy key is connected, and the request form will send to a Google Form. Until then both say they are previews and send nothing.

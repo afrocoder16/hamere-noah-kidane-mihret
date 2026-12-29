@@ -15,17 +15,8 @@ import { loadParishNotices } from '../lib/notices/load';
 import { liveParishNotices } from '../lib/notices/feature';
 
 const [posts, notices] = await Promise.all([loadParishJournal(), loadParishNotices()]);
-const realNotices = liveParishNotices(notices);
-
-// While the site runs on this computer, a made-up notice stands in when the sheet has none live,
-// so the church can see how the notice looks on Home. A build never shows it, and its file is not
-// committed (the glob finds nothing where it is missing).
-type Sample = { LIVE_ON_HOME: typeof realNotices };
-const sample = import.meta.env.DEV && realNotices.length === 0
-  ? Object.values(import.meta.glob<Sample>('../data/preview-notices.ts', { eager: true }))[0]
-  : undefined;
 // the newest live notice is the one on Home: one at a time, for three days
-const featuredNotice = (sample ? sample.LIVE_ON_HOME : realNotices)[0];
+const featuredNotice = liveParishNotices(notices)[0];
 
 // Switch for the notice banner on Home. Set to false to hide it (notices in the sheet then stay off Home).
 const SHOW_NOTICE_BANNER = true;

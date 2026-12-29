@@ -6,16 +6,7 @@ import { loadParishCalendar } from '../lib/calendar/load';
 import { loadParishJournal } from '../lib/journal/load';
 import { loadParishNotices } from '../lib/notices/load';
 
-const real = await Promise.all([loadParishNotices(), loadParishJournal(), loadParishCalendar()]);
-
-// Made-up posts join the real ones while the site runs on this computer, so the
-// church can see a fuller page. A build never shows them, and their file is not
-// committed (the glob finds nothing where it is missing).
-type Sample = { withSamples: (...content: typeof real) => { notices: (typeof real)[0]; posts: (typeof real)[1]; calendar: (typeof real)[2] } };
-const sample = import.meta.env.DEV
-  ? Object.values(import.meta.glob<Sample>('../data/preview-board.ts', { eager: true }))[0]
-  : undefined;
-const { notices, posts, calendar } = sample ? sample.withSamples(...real) : { notices: real[0], posts: real[1], calendar: real[2] };
+const [notices, posts, calendar] = await Promise.all([loadParishNotices(), loadParishJournal(), loadParishCalendar()]);
 const description = 'Church notices, stories from the parish journal, and upcoming services and events in Sioux Falls.';
 ---
 

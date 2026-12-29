@@ -1,6 +1,6 @@
 # Technical reference: Hamere Noah Kidane Mihret website
 
-**Last updated:** 2026-12-25
+**Last updated:** 2026-12-29
 
 This is the technical reference in Midvora's two-file format. It points to the guides already in this folder instead of repeating them. The guides are listed in [README.md](README.md).
 
@@ -8,6 +8,9 @@ This is the technical reference in Midvora's two-file format. It points to the g
 
 ## Changelog
 
+- **2026-12-29**: `npm run dev` no longer adds made-up notices, posts or events. Home and News & Events show only what the sheets and calendar hold, the same as the published site.
+- **2026-12-29**: Notices are read from the one **Data** tab of the Notices workbook (`src/lib/notices/load.ts`). The seven month tabs no longer exist, and Google answered each with the same tab, so every notice showed seven times.
+- **2026-12-29**: Astro updated from 7.4.1 to 7.5.4 and pinned there. Node.js 22.23.4 or newer is now required. On Node 24.15.0: type check 0 errors, 71 of 71 tests, build 23 pages.
 - **2026-12-25**: Seven changes on the parish's list. The site opens in Amharic (`src/i18n/language-switch.ts` and an early script in `src/layouts/Base.astro` that hides the page briefly; English is kept once chosen). The header has no colour stripe and no Ge'ez words under English items; its member buttons go to `/give#membership`, and the Membership page moved to `archive/code/pages/` with `/membership` forwarding. Ge'ez numerals are gone from every page. The Today strip links to the Faith calendar. The Home notice is one sheet at a time, the newest live notice shown in full, with no title, the words running on as one piece, and a stamp with the days left (`ParishNoticeBanner.astro`, which takes a single `notice`; the wording is in `src/lib/notices/days-left.ts`, shared with the page's script). The top of it peeks in under the hero (`HomeHero.astro`, 9rem). The English header is set like the Amharic one (`brandName` is now `Hamere Noh Kidanemeheret` and the English side uses Noto Serif, in `Nav.astro` and `Base.astro`). News & Events opens on the current month in three labelled sections, Notices then Journal then Events, each heading naming the time on the same line, such as "December 2026 Notices" (`NewsBoard.astro`). Details are in [changelog.md](changelog.md), which also records the 23 and 24 December work. Type check 0 errors, 70 of 70 tests, checked in Chrome at phone, tablet and computer sizes in both languages. Not committed or published.
 - **2026-12-25**: Pre-launch quality check. Fonts self-hosted, 29 pictures re-compressed (page weight down about 35%), preview pages and unused files moved to `archive/`, favicon set, `robots.txt`, `sitemap.xml` and web manifest added, Amharic added for the department pages, Faith intro, Give notes and the 404 page, and every link, picture and page width checked (see the [changelog](changelog.md)). Open items K10 to K12 added.
 - **2026-12-21**: Three changes to Home, chosen by the parish from the design previews. (1) The hero is the parish emblem and names over a new sanctuary picture, filling the whole screen with no frame (the parish asked for the gold frame to be removed). The picture comes in three sizes, `church-interior-enhanced-1200.webp`, `-1800.webp` and `-2880.webp`, and the page picks one by screen size (`src/components/home/HomeHero.astro`). Shading is light so the painting’s colours show; the writing is kept readable by a soft shadow and a faint glow behind the text only. (2) The notice banner is the pinned-note design and shows about six lines of the summary on a computer and eight on a phone, in both languages, with the days left on Home and a count of the other live notices (`src/components/home/ParishNoticeBanner.astro`, `liveParishNotices` and `daysLeftOnHome` in `src/lib/notices/feature.ts`). (3) “Two names. One calling.” is “The Gilded Pair”, with a cross in a circle between each plaque and the icon, and the four corner angels kept (`src/components/home/TwoNames.astro`). The Amharic labels “days left on Home” and “more notices” are not written yet and show in English. Type check 0 errors, 67 of 67 tests; checked in Chrome at 1920 × 1080, 1440 × 900, 1366 × 768, tablet and two phone sizes (no sideways scroll; the hero fits the screen height at each). The real notices sheet had no live Home notice that day, so the banner was checked on a temporary page with long English and Amharic sample text, which was then deleted. The preview pages and their components remain in the laptop folder and must not be committed (K9). Not committed or published.
@@ -39,7 +42,7 @@ The repository is public because GitHub Pages on a free personal account needs a
 
 ## 3. How it is built
 
-Stack and versions: [`package.json`](../package.json). Node.js `>=22.22.0` is required. Astro is pinned to 7.4.1 on purpose, see [development.md](development.md#dependencies). Code layout and data flow: [architecture.md](architecture.md).
+Stack and versions: [`package.json`](../package.json). Node.js `>=22.23.4` is required. Astro is pinned to 7.5.4, see [development.md](development.md#dependencies). Code layout and data flow: [architecture.md](architecture.md).
 
 Outside services: [architecture.md](architecture.md#outside-services).
 
@@ -88,7 +91,7 @@ Checked 2026-12-15:
 | K6 | Content | Five pictures were enhanced with AI and no page says so ([assets.md](assets.md#ai-enhanced-images)) | Open. Decision for Samson and the parish |
 | K7 | Info | `.claude/` and `.vscode/settings.json` sit untracked in the laptop folder. Do not commit them | Open |
 | K8 | Content | The notices sheet holds placeholder rows (titles such as "Notice 3", Lorem ipsum text), seen 2026-12-18 and again 2026-12-25 (a notice and a journal post titled "Lorem Ipsum" still come through the sheets). The Home page and News & Events would show them once published | Open. Delete before publishing |
-| K9 | Info | The design-preview pages are now in `archive/code/previews/`, so the build no longer publishes them. Two sample-content files remain in `src/data/` (`preview-board.ts`, `preview-notices.ts`): they show made-up notices and events only while the site runs on a computer, and `.gitignore` keeps them out of Git. The laptop's `temp/` folder is ignored too | Closed 25 December 2026 |
+| K9 | Info | The design-preview pages are now in `archive/code/previews/`, so the build no longer publishes them. Since 29 December 2026 no page reads the sample files (`preview-board.ts`, `preview-notices.ts`); any copies on the laptop stay out of Git. The laptop's `temp/` folder is ignored too | Closed 25 December 2026 |
 | K10 | Low | **Speed is measured on one laptop only.** Chrome with slow 4G and a 4 times slower processor gives first content at about 2.5 to 3.8 s and a page weight of 0.5 to 0.9 MB (Services 1.5 MB). Real phones differ | Open. Run PageSpeed Insights on the live address after publishing |
 | K11 | Low | `robots.txt` and `sitemap.xml` are published under the project path (`/hamere-noah-kidane-mihret/`). Search engines read them only at the top of a domain, so on the GitHub address they are ignored until the site moves to its own domain | Open. After a domain move, set `site` and `base` in `astro.config.mjs` and submit the sitemap in Google Search Console |
 | K12 | Low | The Amharic dictionary is sent to every page as one script (about 206 KB, 69 KB compressed) because the site opens in Amharic. It could be cut to the words each page uses | Open. Only worth doing if PageSpeed Insights complains |
@@ -98,11 +101,7 @@ Checked 2026-12-15:
 
 Do these the next time you work on the church site. None is urgent.
 
-1. **Update Astro** (known issue K3).
-   1. Upgrade Node.js to 22.23.4 or newer on every machine that builds the site. The laptop's default is 22.22.3; Node 24.15.0 is also installed there. The workflow already uses the newest Node 22. The home lab's Node version is unconfirmed, needs verification.
-   2. Run `npm install astro@latest`, then change `engines.node` in `package.json` to match, and keep Astro pinned to the exact version as it is now.
-   3. Run `npm run check && npm test && npm run build`, then push to `main`.
-   - Tried on 2026-12-15 with Astro 7.5.1 on Node 24.15.0 and then undone: the type check, tests and build all passed. The four audit warnings stayed, so this will not clear them.
+1. **Update Node.js on the home lab** to 22.23.4 or newer if it builds this site. Its version is unconfirmed, needs verification. Astro itself was updated on 2026-12-29 (known issue K3; `npm audit` was not rerun).
 2. **Decide about the photo credits** (K1). Either restore them or leave them off. The records are in `archive/images/credits-at-removal.json`.
 3. **Back up the originals** in `archive/` outside the repository, then decide what to delete (K2, and the [launch checklist](launch-checklist.md#before-publishing)).
 4. **Switch on Dependabot alerts** in the repository's GitHub settings (K4). It needs your login.

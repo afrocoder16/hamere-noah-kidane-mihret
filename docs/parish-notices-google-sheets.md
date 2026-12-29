@@ -2,7 +2,7 @@
 
 Not sure whether to post a notice or a journal post? See [Notices or journal](notices-or-journal.md).
 
-Post in a month tab of the **Notices** workbook. Every row with a valid date and a title appears under **Notices** on **News & Events** after the next site rebuild. That page opens on the current month, so a notice shows there in the month of its date, and under **All dates** at any time.
+Post in the **Data** tab of the **Notices** workbook, which holds every month. Every row with a valid date and a title appears under **Notices** on **News & Events** after the next site rebuild. That page opens on the current month, so a notice shows there in the month of its date, and under **All dates** at any time.
 
 ## Post a notice
 
@@ -20,9 +20,9 @@ A file in Google Drive must be shared first: set **General access** to **Anyone 
 
 ## Where the site reads notices
 
-The website reads the November through May tabs directly from the parish’s shared workbook. Keep general access set to **Anyone with the link → Viewer** so the build can read it. Parish staff with editing access can post by adding or changing rows. [Notices workbook](https://docs.google.com/spreadsheets/d/1digIz3JcwAgjwpW9ANe0vTPDfoCciqSxKGaNc5PlclI/edit) · [Google Sheets data access](https://developers.google.com/chart/interactive/docs/spreadsheets)
+The website reads the **Data** tab directly from the parish’s shared workbook. Keep general access set to **Anyone with the link → Viewer** so the build can read it. Parish staff with editing access can post by adding or changing rows. [Notices workbook](https://docs.google.com/spreadsheets/d/1digIz3JcwAgjwpW9ANe0vTPDfoCciqSxKGaNc5PlclI/edit) · [Google Sheets data access](https://developers.google.com/chart/interactive/docs/spreadsheets)
 
-Reuse existing tabs for later years by entering the full date. When adding a new month tab, copy the headings from [the CSV template](parish-notices-template.csv) and add the tab’s `gid` to the list in [the notices loader](../src/lib/notices/load.ts).
+Keep every month and year in that tab, with the full date in each row. Do not delete it: Google then answers with whichever tab comes first.
 
 To test an alternative CSV, set `PARISH_NOTICES_SHEET_CSV_URL`. The site accepts the earlier **Body** headings as well as **Summary**. If CI cannot read a feed, the build stops and the previous site stays online.
 
@@ -30,9 +30,9 @@ To test an alternative CSV, set `PARISH_NOTICES_SHEET_CSV_URL`. The site accepts
 
 While the site is being tested, the Notices workbook belongs to a personal Google account. Before launch it must belong to the church, so the site does not depend on one person’s login.
 
-1. In the church’s Google account, make a copy of the workbook (**File → Make a copy**), or create a new one with the same headings and the month tabs.
+1. In the church’s Google account, make a copy of the workbook (**File → Make a copy**), or create a new one with the same headings and a **Data** tab.
 2. Set **General access** to **Anyone with the link → Viewer**, and give the church’s editors **Editor** access.
-3. In [`src/lib/notices/load.ts`](../src/lib/notices/load.ts), replace the address in `WORKBOOK` with the new workbook’s address, and the numbers in `MONTH_TABS` with the new tabs’ `gid` values (the number after `gid=` in each tab’s address).
+3. In [`src/lib/notices/load.ts`](../src/lib/notices/load.ts), replace the address in `WORKBOOK` with the new workbook’s address, and the number in `DATA_TAB` with the new tab’s `gid` value (the number after `gid=` in its address).
 4. Run `npm run build`, check that the notices appear, then push to `main`.
 5. Make the old workbook private, so nobody keeps posting to it.
 

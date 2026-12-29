@@ -4,7 +4,7 @@ How to run, change, and check the website on your own computer.
 
 ## Requirements
 
-- [Node.js](https://nodejs.org/) 22.22 or newer, which includes npm.
+- [Node.js](https://nodejs.org/) 22.23.4 or newer, which includes npm.
 - Git.
 
 ## Set up
@@ -128,13 +128,13 @@ Then open `http://localhost:4321/hamere-noah-kidane-mihret/`.
 
 ## Dependencies
 
-Astro is pinned to version 7.4.1, because later 7.4 releases require Node.js 22.23.4 or newer. After upgrading Node on every machine that builds the site:
+Astro is pinned to version 7.5.4, which requires Node.js 22.23.4 or newer. To update it:
 
-1. Run `npm install astro@latest`.
-2. Raise `engines.node` in `package.json`.
+1. Run `npm install astro@<version> --save-exact`.
+2. Raise `engines.node` in `package.json` if the new version asks for it.
 3. Run the three checks above.
 
-Until then `npm audit` reports a moderate Astro advisory about server features that this static site does not use. Avoid `npm audit fix --force`; it can install a release that will not start on an older Node.
+Avoid `npm audit fix --force`; it can install a much older release.
 
 ## Troubleshooting
 
