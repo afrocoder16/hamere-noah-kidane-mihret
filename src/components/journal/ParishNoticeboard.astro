@@ -1,176 +1,65 @@
 ---
+/**
+ * The latest journal posts on Home. Each card is a short taste of its story and
+ * opens the whole of it on News & Events.
+ */
 import type { JournalUpdate } from '../../lib/journal/load';
 import { u } from '../../lib/url';
+import MeskelCross from '../ornament/MeskelCross.astro';
+import NoticeText from '../news/NoticeText.astro';
 import ParishUpdateCard from './ParishUpdateCard.astro';
+import JournalOrnaments from './JournalOrnaments.astro';
 
 interface Props {
   updates: JournalUpdate[];
-  /** show the full journal in News & Events */
-  archive?: boolean;
 }
 
-const { updates, archive = false } = Astro.props;
-const HOME_LIMIT = 3;
-const shown = archive ? updates : updates.slice(0, HOME_LIMIT);
+const { updates } = Astro.props;
+const shown = updates.slice(0, 3);
 ---
 
-{(archive || updates.length > 0) && (
-  <section id={archive ? 'parish-journal' : 'parish-news'} class="parish-announcements scroll-mt-24" aria-labelledby="parish-news-title">
-    <div class="announcements-top-rule" aria-hidden="true"></div>
-    <div class="announcements-inner">
-      <header class="announcements-heading" data-reveal>
-        <div class="journal-heading-copy">
-          <p class="journal-kicker"><span></span> Parish life · Stories · Gatherings</p>
-          <h2 id="parish-news-title">Parish Journal <span class="journal-divider" aria-hidden="true">·</span><span class="journal-geez geez">የደብሩ ማስታወሻ</span></h2>
-          <p class="journal-intro">A living record of the people, worship, and moments that make our parish home.</p>
-          <div class="announcements-heading-rule" aria-hidden="true"></div>
-        </div>
-        <aside class="journal-note" aria-label="Journal edition">
-          <span class="journal-note-mark" aria-hidden="true">
-            <svg viewBox="0 0 40 40" fill="none"><path d="M20 3v34M7 15h26M12 10v10m16-10v10M12 29h16" stroke="currentColor" stroke-width="1.6"/><circle cx="20" cy="20" r="18" stroke="currentColor" stroke-opacity=".38"/></svg>
-          </span>
-          <span class="journal-note-label">The parish record</span>
-          <span class="journal-note-value">Sioux Falls · South Dakota</span>
-        </aside>
+{shown.length > 0 && (
+  <section id="parish-news" class="journal scroll-mt-24" aria-labelledby="parish-news-title">
+    <JournalOrnaments />
+    <div class="journal-inner">
+      <header class="journal-head" data-reveal>
+        <p class="journal-mark" aria-hidden="true"><span></span><MeskelCross size={54} stroke="var(--color-gold-700)" accent="var(--color-madder-700)" /><span></span></p>
+        <h2 id="parish-news-title"><NoticeText english="Our Parish Life" amharic="የደብራችን ሕይወት" /></h2>
+        <figure class="journal-verse">
+          <blockquote>
+            <p><NoticeText english="“Behold, how good and how pleasant it is for brethren to dwell together in unity!”" amharic="«ወንድማማቾች በአንድነት ቢኖሩ እነሆ እንዴት መልካምና እንዴት ያማረ ነው።»" /></p>
+          </blockquote>
+          <figcaption><NoticeText english="Psalm 133:1" amharic="መዝሙረ ዳዊት 132፥1" /></figcaption>
+        </figure>
       </header>
 
-      {shown.length > 0 ? (
-        <div class="announcement-grid">
-          {shown.map((update) => (
-            <ParishUpdateCard update={update} pinned={update.data.pinned} />
-          ))}
-        </div>
-      ) : (
-        <p class="journal-empty">No parish journal entries have been posted yet.</p>
-      )}
+      <div class="journal-grid">
+        {shown.map((update) => <ParishUpdateCard update={update} />)}
+      </div>
 
-      {!archive && (
-        <p class="journal-all">
-          <a href={u('/news-events#parish-journal')}><span>See the Parish Journal</span> <span aria-hidden="true">→</span></a>
-        </p>
-      )}
+      <p class="journal-all">
+        <a href={u('/news-events#parish-journal')}>
+          <NoticeText english="All journal stories" amharic="ሁሉንም ታሪኮች ይመልከቱ" /> <span aria-hidden="true">→</span>
+        </a>
+      </p>
     </div>
   </section>
 )}
 
 <style>
-  .parish-announcements {
-    position: relative;
-    overflow: hidden;
-    border-top: 1px solid rgba(138, 98, 26, .28);
-    background: var(--color-lapis-950);
-    color: var(--color-vellum-100);
-  }
-
-  .announcements-top-rule {
-    position: absolute;
-    top: 0;
-    left: 33%;
-    width: 44px;
-    height: 3px;
-    background: var(--color-gold-600);
-  }
-
-  .announcements-inner {
-    width: min(100% - 48px, 1680px);
-    margin-inline: auto;
-    padding-block: clamp(64px, 7vw, 96px) clamp(72px, 8vw, 112px);
-  }
-
-  .announcements-heading {
-    display: flex;
-    align-items: end;
-    justify-content: space-between;
-    gap: 2rem;
-  }
-
-  .journal-heading-copy { max-width: 54rem; }
-
-  .journal-kicker {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin: 0 0 18px;
-    color: var(--color-gold-300);
-    font: 600 .64rem/1.4 var(--font-ui);
-    letter-spacing: .19em;
-    text-transform: uppercase;
-  }
-
-  .journal-kicker span { width: 27px; height: 1px; background: var(--color-gold-400); }
-
-  .announcements-heading h2 {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: .12em .42em;
-    margin: 0;
-    color: var(--color-vellum-50);
-    font-family: var(--font-serif);
-    font-size: clamp(2.7rem, 5vw, 4.4rem);
-    font-weight: 500;
-    letter-spacing: -.045em;
-    line-height: 1.05;
-  }
-
-  .announcements-heading h2 .journal-geez { color: var(--color-gold-300); font-size: .65em; font-weight: 400; letter-spacing: 0; }
-  .announcements-heading h2 .journal-divider { color: var(--color-gold-500); font-size: .72em; font-weight: 400; }
-  :global(html[lang='am']) .journal-geez, :global(html[lang='am']) .journal-divider { display: none; }
-
-  .journal-intro { max-width: 39rem; margin: 17px 0 0; color: color-mix(in oklab, var(--color-vellum-200) 78%, transparent); font: 400 .98rem/1.7 var(--font-ui); }
-
-  .announcements-heading-rule {
-    width: min(100%, 430px);
-    height: 1px;
-    margin-top: 27px;
-    background: linear-gradient(90deg, var(--color-gold-600), rgba(192, 145, 46, .08));
-  }
-
-  .journal-note {
-    display: grid;
-    justify-items: end;
-    gap: 6px;
-    min-width: 230px;
-    margin-bottom: 4px;
-    border-right: 1px solid rgba(227, 190, 99, .38);
-    padding: 5px 18px 5px 0;
-    text-align: right;
-  }
-
-  .journal-note-mark { width: 34px; height: 34px; margin-bottom: 7px; color: var(--color-gold-400); }
-  .journal-note-mark svg { display: block; width: 100%; height: 100%; }
-  .journal-note-label { color: var(--color-vellum-100); font: 500 .82rem/1.4 var(--font-serif); }
-  .journal-note-value { color: color-mix(in oklab, var(--color-vellum-200) 58%, transparent); font: 500 .56rem/1.4 var(--font-ui); letter-spacing: .14em; text-transform: uppercase; }
-  .journal-empty { margin-top: 42px; color: color-mix(in oklab, var(--color-vellum-200) 78%, transparent); }
-  .journal-all { margin-top: 40px; text-align: center; }
-  .journal-all a { display: inline-flex; align-items: center; gap: 12px; border: 1px solid rgba(227, 190, 99, .55); padding: 13px 22px; color: var(--color-gold-300); font: 600 .72rem/1.4 var(--font-ui); letter-spacing: .14em; text-transform: uppercase; transition: background .2s, color .2s; }
-  .journal-all a:hover { background: var(--color-gold-400); color: var(--color-ink-950); }
-
-  .announcement-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    align-items: start;
-    gap: 28px;
-    margin-top: 42px;
-  }
-
-  @media (min-width: 700px) {
-    .announcement-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  }
-
-  @media (min-width: 1120px) {
-    .announcement-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px; }
-  }
-
-  @media (max-width: 480px) {
-    .announcements-inner { width: min(100% - 32px, 1680px); }
-  }
-
-  @media (max-width: 700px) {
-    .announcements-heading { align-items: start; }
-    .journal-note { display: none; }
-    .announcements-heading :is(h1, h2) { display: block; }
-    .announcements-heading :is(h1, h2) .journal-geez { display: block; margin-top: .35em; }
-    .journal-intro { font-size: .9rem; }
-  }
+  .journal { position: relative; overflow: hidden; border-block: 1px solid rgb(138 98 26 / 22%); background: radial-gradient(ellipse at top, var(--color-vellum-50), var(--color-vellum-100) 70%); }
+  .journal-inner { width: min(100% - 40px, 1240px); margin-inline: auto; padding-block: clamp(40px, 5vw, 68px) clamp(56px, 7vw, 96px); }
+  .journal-head { text-align: center; }
+  .journal-mark { display: flex; align-items: center; justify-content: center; gap: 1.1rem; }
+  .journal-mark span { width: clamp(3.5rem, 12vw, 9rem); height: 7px; border-top: 3px solid var(--color-gold-600); border-bottom: 1px solid var(--color-gold-600); }
+  .journal-head h2 { margin-top: .9rem; color: var(--color-madder-800); font-size: clamp(2.5rem, 6vw, 4.2rem); font-weight: 700; line-height: 1.25; }
+  .journal-verse { max-width: 34rem; margin: 1rem auto 0; }
+  .journal-verse blockquote { margin: 0; border: 0; padding: 0; color: var(--color-ink-800); font-size: 1.22rem; line-height: 1.75; text-wrap: balance; }
+  .journal-verse figcaption { margin-top: .5rem; color: var(--color-gold-800); font-family: var(--font-ui); font-size: .9rem; font-weight: 600; }
+  .journal-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: clamp(1.4rem, 3vw, 2.2rem); margin-top: 3rem; }
+  .journal-all { margin-top: 3rem; text-align: center; }
+  .journal-all a { display: inline-flex; align-items: center; gap: .7rem; border: 2px solid var(--color-madder-800); padding: 1rem 2.1rem; background: var(--color-madder-800); box-shadow: inset 0 0 0 1px var(--color-gold-400), 0 16px 28px -16px rgb(59 12 16 / 70%); color: var(--color-vellum-50); font-family: var(--font-ui); font-size: .95rem; font-weight: 600; transition: background-color .2s; }
+  .journal-all a:hover { background: var(--color-madder-950); }
+  /* room under the button for the drum */
+  @media (max-width: 40rem) { .journal-inner { padding-bottom: 6.5rem; } }
 </style>

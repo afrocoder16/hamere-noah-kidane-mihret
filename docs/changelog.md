@@ -4,6 +4,10 @@ Notable changes to the website, newest first, described as a visitor or editor w
 
 ## 29 December 2026
 
+- **Parish Journal on Home:** a bolder cream design with one language at a time and a short opening of each post: pictures in arched frames, and a large day number on each card. The heading is now የደብራችን ሕይወት (Our Parish Life) with Psalm 133:1, and a sistrum and a drum sit in two corners. Choosing a card opens the whole story on News & Events.
+- **Decorative bands:** the braided and patterned line bands were removed from every page.
+- **News & Events:** the dark blue banner is now cream, and journal posts show only the chosen language, on the cards and in the opened story.
+- **Faith calendar:** now a ruled table with a green frame, like a church wall calendar: Ge'ez numbers with the plain number under them, the Western date in red, and weekdays in both languages. The members asked for the Ge'ez numbers back here. Each day also names its monthly remembrance in the side panel.
 - **Notices:** each notice shows once. The site now reads the single **Data** tab of the Notices workbook, which holds every month.
 - **No sample content:** a copy of the site running on a computer no longer adds made-up notices, posts or events. Everything comes from the sheets and the calendar.
 - **Astro 7.5.4:** building the site now needs Node.js 22.23.4 or newer.

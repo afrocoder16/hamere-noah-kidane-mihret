@@ -1,5 +1,4 @@
 ---
-import Harag from '../ornament/Harag.astro';
 import MeskelCross from '../ornament/MeskelCross.astro';
 
 interface Props {
@@ -52,13 +51,9 @@ const { eyebrow, geez, title, lede, image, imageAlt = '', position = 'center', c
 
   <div class="pointer-events-none absolute inset-x-0 bottom-0">
     <div class="h-px bg-gradient-to-r from-transparent via-gold-500/50 to-transparent"></div>
-    {closing === 'cross' ? (
+    {closing === 'cross' && (
       <div class="flex justify-center py-3 opacity-90">
         <MeskelCross size={34} stroke="var(--color-gold-400)" accent="var(--color-madder-500)" class="shrink-0" />
-      </div>
-    ) : closing === 'none' ? null : (
-      <div class="opacity-50">
-        <Harag variant="vine" height={26} mono color="var(--color-gold-500)" />
       </div>
     )}
   </div>

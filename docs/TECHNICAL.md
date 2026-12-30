@@ -8,6 +8,9 @@ This is the technical reference in Midvora's two-file format. It points to the g
 
 ## Changelog
 
+- **2026-12-29**: Home journal heading is now የደብራችን ሕይወት / Our Parish Life with Psalm 133:1 (132 in Amharic), with a sistrum and a drum as corner ornaments (`JournalOrnaments.astro`). The design with arched pictures is the one kept. Not committed or published.
+- **2026-12-29**: Home journal made bolder on its cream background (arched pictures, large day number). All braid and line bands removed from the site at Samson’s request; `Harag.astro` is no longer used. News & Events: cream banner, and journal titles and text in the chosen language only (`NewsBoard.astro`, `news-events.astro`). Type check 0 errors, 71 of 71 tests, build complete. Not committed or published.
+- **2026-12-29**: Home journal redesigned on a light background, one language at a time, with a short opening of each post; a card opens the story on News & Events (`ParishNoticeboard.astro`, `ParishUpdateCard.astro`). The Faith calendar is drawn like a printed church calendar (`FaithCalendar.astro`). At the members' request it uses Ge'ez numerals, the only place on the site that does. Type check 0 errors, 71 of 71 tests, checked in headless Chrome at 1440 and 390 wide in both languages. Not committed or published.
 - **2026-12-29**: `npm run dev` no longer adds made-up notices, posts or events. Home and News & Events show only what the sheets and calendar hold, the same as the published site.
 - **2026-12-29**: Notices are read from the one **Data** tab of the Notices workbook (`src/lib/notices/load.ts`). The seven month tabs no longer exist, and Google answered each with the same tab, so every notice showed seven times.
 - **2026-12-29**: Astro updated from 7.4.1 to 7.5.4 and pinned there. Node.js 22.23.4 or newer is now required. On Node 24.15.0: type check 0 errors, 71 of 71 tests, build 23 pages.
@@ -107,6 +110,9 @@ Do these the next time you work on the church site. None is urgent.
 4. **Switch on Dependabot alerts** in the repository's GitHub settings (K4). It needs your login.
 5. **Confirm the facts** in the [launch checklist](launch-checklist.md) with the parish office (K5).
 6. **Move the Google Sheets to the church’s Google account** (K13), following the steps in the [notices guide](parish-notices-google-sheets.md#moving-to-the-churchs-google-account) and the [journal guide](parish-journal-google-sheets.md#moving-to-the-churchs-google-account).
+7. **The top picture of Home** (asked for on 2026-12-29, left for later). Show the whole picture on one screen: down to the foot of the curtain, with both angels and no floor. For computers there is a `hero-iconostasis-4K.webp` (3840 × 2160) in the Downloads folder on the laptop; keep that file. On phones, show the whole current picture with the church name below it. The current picture also has a visible seam just above the angels’ names, where its top and bottom halves do not line up.
+8. **Record where the sistrum and drum pictures came from** and whether the church may use them ([asset guide](assets.md)).
+9. **Finish the Home journal** after members’ feedback: try it on a real phone and in Safari; decide whether the two ornaments should be bigger on phones; on tablets the third card sits alone on a second row and could be centred.
 
 ## 10. Resolved
 

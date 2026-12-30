@@ -13,6 +13,8 @@ Full-size files that were replaced by WebP copies on 3 December 2026, under the 
 | `decorative/angels winged cherub faces-Photoroom.png` | `decorative/cherub.webp` |
 | `decorative/image-Photoroom (25).png` | `decorative/cherub-frieze.webp` |
 | `decorative/processional-cross.png` | `decorative/processional-cross.webp` |
+| `decorative/tsenatsil.png` (added 29 December 2026) | `decorative/tsenatsil.webp` |
+| `decorative/kebero.png` (added 29 December 2026) | `decorative/kebero.webp` |
 
 The church emblem in the header was added on 5 December 2026. Its full-size file, delivered as `image-Photoroom.png`, is `originals/parish/brand/church-emblem.png`; the published copy is `parish/brand/church-emblem.webp`.
 

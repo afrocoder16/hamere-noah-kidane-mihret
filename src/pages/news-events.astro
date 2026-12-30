@@ -1,6 +1,5 @@
 ---
 import Base from '../layouts/Base.astro';
-import Harag from '../components/ornament/Harag.astro';
 import NewsBoard from '../components/news/NewsBoard.astro';
 import { loadParishCalendar } from '../lib/calendar/load';
 import { loadParishJournal } from '../lib/journal/load';
@@ -11,12 +10,11 @@ const description = 'Church notices, stories from the parish journal, and upcomi
 ---
 
 <Base title="News & Events" description={description}>
-  <header class="bg-lapis-950 text-vellum-100">
+  <header class="border-b border-gold-700/30 bg-vellum-50">
     <div class="mx-auto max-w-[76rem] px-5 pt-9 pb-7 sm:px-8 sm:pt-12 sm:pb-9">
-      <h1 class="font-brand text-[clamp(2.6rem,6vw,4.4rem)] leading-none font-normal text-vellum-50">News & Events</h1>
-      <p class="mt-3 max-w-2xl text-lg leading-relaxed text-vellum-200">{description}</p>
+      <h1 class="font-brand text-[clamp(2.6rem,6vw,4.4rem)] leading-none font-normal text-madder-800">News & Events</h1>
+      <p class="mt-3 max-w-2xl text-lg leading-relaxed text-ink-800">{description}</p>
     </div>
-    <Harag variant="vine" height={18} mono color="var(--color-gold-500)" class="opacity-55" />
   </header>
 
   <NewsBoard notices={notices} posts={posts} calendar={calendar} />

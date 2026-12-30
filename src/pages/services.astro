@@ -2,7 +2,6 @@
 import Base from '../layouts/Base.astro';
 import PageHeader from '../components/layout/PageHeader.astro';
 import Divider from '../components/ornament/Divider.astro';
-import Harag from '../components/ornament/Harag.astro';
 import MeskelCross from '../components/ornament/MeskelCross.astro';
 import { PARISH } from '../data/parish';
 import { u } from '../lib/url';
@@ -234,7 +233,7 @@ const EXPECT = [
       </div>
     </section>
 
-    <div class="closing-band"><Harag variant="plait" height={22} /><p>“Bear one another’s burdens.” <span>Galatians 6:2</span></p><Harag variant="plait" height={22} flip /></div>
+    <div class="closing-band"><p>“Bear one another’s burdens.” <span>Galatians 6:2</span></p></div>
     <Divider />
   </div>
 </Base>
@@ -324,8 +323,7 @@ const EXPECT = [
   .request button:hover { background: var(--color-madder-900); }
   .status { margin: 18px 0 0; padding: 9px 12px; border-left: 2px solid var(--color-gold-600); background: rgba(245,231,192,.45); color: var(--color-ink-600); font-size: .9rem; line-height: 1.45; }
 
-  .closing-band { text-align: center; padding: 0 25px 42px; color: var(--color-madder-800); }
-  .closing-band svg { max-width: 1120px; margin: 0 auto; opacity: .7; }
+  .closing-band { text-align: center; padding: 26px 25px 30px; color: var(--color-madder-800); }
   .closing-band p { margin: 16px auto; font: italic 1.15rem var(--font-serif); }
   .closing-band p span { color: var(--color-ink-500); font-size: .85rem; }
 

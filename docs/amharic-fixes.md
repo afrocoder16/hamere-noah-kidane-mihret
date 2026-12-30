@@ -36,7 +36,7 @@ These sit in the dictionary, but no page uses the English text any more, so visi
 | ምሥጢር, ምሥጢራት for sacrament | ቁርባን for "sacrament" | ቁርባን is only for Holy Communion or the Eucharist |
 | ሱ ፎልስ for Sioux Falls (decided by Samson on 26 December 2026; the parish's own journal post uses it too) | ሲዩክስ ፎልስ, ሲኦክስ ፏፏቴ, ሲዎክስ ፎልስ | none now: changed in all 28 places |
 
-Plain digits only (1, 2, 3), never Ge'ez numerals. Ge'ez month and weekday names are fine.
+Plain digits only (1, 2, 3), never Ge’ez numerals, except in the Faith calendar table. Ge'ez month and weekday names are fine.
 
 ## 4. Waiting for an answer or a check
 

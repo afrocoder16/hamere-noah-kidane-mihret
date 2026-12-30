@@ -1,0 +1,45 @@
+---
+/**
+ * Two instruments of the church's worship in the corners of the Home journal: the ጸናጽል (sistrum)
+ * at the top right and the ከበሮ (drum) at the bottom left. Each moves once, as it comes into view.
+ * Decoration only, so screen readers pass over them.
+ */
+import { u } from '../../lib/url';
+---
+
+<div class="ornament sistrum" aria-hidden="true" data-reveal>
+  <img src={u('/images/parish/decorative/tsenatsil.webp')} alt="" width="260" height="665" loading="lazy" />
+</div>
+<div class="ornament drum" aria-hidden="true" data-reveal>
+  <span class="ring"></span><span class="ring"></span>
+  <img src={u('/images/parish/decorative/kebero.webp')} alt="" width="520" height="465" loading="lazy" />
+</div>
+
+<style>
+  .ornament { position: absolute; pointer-events: none; }
+  .ornament img { position: relative; display: block; width: 100%; height: auto; filter: drop-shadow(0 14px 14px rgb(59 12 16 / 32%)); }
+
+  /* the tilt swings the top outwards, so it stands in from the edge by most of its own width */
+  .sistrum { --w: clamp(2.6rem, 7vw, 6.2rem); top: 2.6rem; right: max(calc(var(--w) * .8), calc((100% - 1240px) / 2 + 2rem)); width: var(--w); }
+  /* turned about its handle, where a hand would hold it */
+  .sistrum img { rotate: 16deg; transform-origin: 50% 90%; }
+  .drum { bottom: 1.6rem; left: max(.8rem, calc((100% - 1240px) / 2)); width: clamp(4.4rem, 13vw, 11rem); }
+
+  /* the sistrum is shaken once; the drum is struck twice, and the sound spreads from its skin */
+  .sistrum:global(.revealed) img { animation: ornament-shake 1.5s ease-in-out .5s; }
+  .drum:global(.revealed) img { animation: ornament-beat 1.3s ease-in-out .7s; }
+  .ring { position: absolute; top: 32%; left: 30%; width: 100%; aspect-ratio: 1; translate: -50% -50%; border: 2px solid var(--color-gold-600); border-radius: 50%; opacity: 0; }
+  .drum:global(.revealed) .ring { animation: ornament-ring 1.6s ease-out .7s; }
+  .drum:global(.revealed) .ring + .ring { animation-delay: 1.35s; }
+
+  @keyframes ornament-shake { 0%, 100% { rotate: 16deg; } 15% { rotate: 28deg; } 32% { rotate: 5deg; } 49% { rotate: 24deg; } 66% { rotate: 10deg; } 82% { rotate: 19deg; } }
+  @keyframes ornament-beat { 0%, 45%, 100% { scale: 1; } 16%, 62% { scale: 1.09; } }
+  @keyframes ornament-ring { from { scale: .25; opacity: .9; } to { scale: 1.6; opacity: 0; } }
+
+  /* a phone: small enough to stay clear of the words */
+  @media (max-width: 40rem) {
+    .sistrum { --w: 2rem; top: .8rem; right: 1.6rem; }
+    .drum { bottom: .8rem; left: .5rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { .ornament img, .ornament .ring { animation: none !important; } }
+</style>
