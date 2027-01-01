@@ -47,42 +47,48 @@ const SHOW_NOTICE_BANNER = true;
             class="aspect-[4/5] w-full object-cover object-center"
             loading="lazy"
           />
-          <figcaption class="flex items-center justify-between gap-4 px-3 py-3 text-vellum-200/72">
-            <span class="text-[.78rem] leading-snug">Hamere Noah Kidane Mihret, Sioux Falls</span>
-            <span class="font-ui text-[.58rem] tracking-[.12em] text-gold-400/75 uppercase">Our parish home</span>
+          <figcaption class="px-3 py-3 text-vellum-200/72">
+            <span class="block text-[.78rem] leading-snug">Hamere Noah Kidane Mihret, Sioux Falls</span>
           </figcaption>
         </figure>
-        <div class="absolute -right-4 bottom-20 bg-madder-800 px-5 py-4 text-vellum-50 shadow-panel sm:-right-7 sm:px-6">
-          <span class="block font-ui text-[.6rem] tracking-[.18em] text-gold-300 uppercase">A home of prayer</span>
-          <span class="mt-1 block font-display text-[1.1rem]">West 11th Street</span>
-        </div>
       </div>
 
       <div data-reveal style="--reveal-delay:120ms">
         <p class="rubric"><NoticeText english="Our parish story" amharic="የደብራችን ታሪክ" /></p>
         <h2 class="mt-4 text-[clamp(1.9rem,4vw,2.9rem)]">
-          <NoticeText english="From a few homes" amharic="ከጥቂት ቤቶች" /><br />
-          <NoticeText english="to a church of our own." amharic="ወደ ራሳችን ቤተ ክርስቲያን።" />
+          <NoticeText english="A journey begun" amharic="በእግዚአብሔር ቸርነት" /><br />
+          <NoticeText english="by the goodness of God" amharic="የተጀመረ ጉዞ" />
         </h2>
         <div class="reading mt-7 text-[1.07rem] leading-[1.75] text-ink-700">
           <p class="dropcap">
             <NoticeText
-              english="Our parish began in 1998, when a few Ethiopians met in one another’s homes to teach each other and to sing hymns. As the faithful grew in number, places were rented for worship, and in 2002 the parish bought a very small church of its own."
-              amharic="ደብራችን በ1991 ዓ.ም. (1998) በውስን ኢትዮጵያውያን በግለሰቦች ቤት እርስ በእርስ በመማማር እና በመዝሙር ተጀመረ። የምእመኑ ቁጥር እየበዛ ሲሄድ ቦታ በመከራየት አገልግሎቱ ቀጠለ፤ በ1995 ዓ.ም. (2002) እጅግ በጣም አነስተኛ የራስ ቤተ ክርስቲያን ተገዛ።"
+              english="Our parish began in 1998 (1991 E.C.), when a few Ethiopians met in one another’s homes to teach each other and to sing hymns. As the faithful grew in number, the services continued in rented churches. In 2002 we bought the first small church of our own."
+              amharic="ደብራችን በ1991 ዓ.ም. (1998) በውስን ኢትዮጵያውያን በግለሰቦች ቤት እርስ በእርስ በመማማርና በመዝሙር ተጀመረ። የምእመናኑ ቁጥር እየበዛ ሲሄድ ቤተ ክርስቲያን በመከራየት አገልግሎቱ ቀጠለ። በ1995 ዓ.ም. (2002) የመጀመሪያዋን አነስተኛ የራሳችንን ቤተ ክርስቲያን ገዛን።"
             />
           </p>
           <p>
             <NoticeText
-              english="In 2013 we bought the church building where we worship today. Since 2019 we have taught and raised our own deacons, and today our church is served by 3 priests and 9 deacons. Glory be to God."
-              amharic="በ2013 እንደ አውሮፓ አቆጣጠር አሁን የምንገለገልበትን ሕንጻ ቤተ ክርስቲያን ገዛን። ከ2019 ጀምሮ ዲያቆናትን እዚሁ እያስተማርን ሲሆን፣ ዛሬ ቤተ ክርስቲያናችን በ3 ቀሳውስት እና በ9 ዲያቆናት እየተገለገለች ትገኛለች። ወስብሐት ለእግዚአብሔር።"
+              english="By the goodness of God and through the prayers and intercession of Our Lady, in 2013 we bought the church building where we worship today. Since 2019 we have taught and raised deacons here. Today our church is served by 3 priests and 9 deacons, and is also raising servants for other churches."
+              amharic="በእግዚአብሔር ቸርነትና በእመቤታችን ጸሎትና ምልጃ እ.ኤ.አ. በ2013 አሁን የምንገለገልበትን ሕንጻ ቤተ ክርስቲያን ገዛን። ከ2019 ጀምሮ ዲያቆናትን እዚሁ ማስተማርና ማፍራት ጀመርን። ዛሬ ቤተ ክርስቲያናችን በ3 ቀሳውስትና በ9 ዲያቆናት እየተገለገለች ከመሆኗም ባሻገር ለሌሎች አብያተ ክርስቲያናትም አገልጋዮችን በማፍራት ላይ ትገኛለች።"
             />
           </p>
+        </div>
+
+        <div class="mt-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
+          <p class="text-[1.07rem] leading-[1.75] text-madder-800">
+            <NoticeText english="And glory be to God." amharic="ወስብሐት ለእግዚአብሔር።" />
+          </p>
+          <a href={u('/about#parish')}
+             class="group inline-flex items-center gap-3 border-2 border-madder-800 bg-madder-800 px-8 py-4 font-ui text-[.95rem] font-semibold text-vellum-50 shadow-[inset_0_0_0_1px_var(--color-gold-400),0_16px_28px_-16px_rgb(59_12_16/70%)] transition-colors duration-200 hover:bg-madder-950">
+            <NoticeText english="Read our full story" amharic="ሙሉ ታሪካችንን ያንብቡ" />
+            <span class="inline-block transition-transform duration-300 group-hover:translate-x-1.5" aria-hidden="true">→</span>
+          </a>
         </div>
 
         <div class="mt-8 grid grid-cols-3 border-y border-[var(--rule)] py-5">
           <div class="pr-3">
             <span class="block font-display text-[1.45rem] leading-tight text-madder-800">1998</span>
-            <span class="mt-1 block font-ui text-[.62rem] leading-snug tracking-[.12em] text-ink-500 uppercase"><NoticeText english="Began in homes" amharic="በቤት ተጀመረ" /></span>
+            <span class="mt-1 block font-ui text-[.62rem] leading-snug tracking-[.12em] text-ink-500 uppercase"><NoticeText english="Service begun in homes" amharic="በቤት የተጀመረ አገልግሎት" /></span>
           </div>
           <div class="border-x border-[var(--rule)] px-3 sm:px-5">
             <span class="block font-display text-[1.45rem] leading-tight text-madder-800">2013</span>
@@ -90,15 +96,9 @@ const SHOW_NOTICE_BANNER = true;
           </div>
           <div class="pl-3 sm:pl-5">
             <span class="block font-display text-[1.45rem] leading-tight text-madder-800">3 + 9</span>
-            <span class="mt-1 block font-ui text-[.62rem] leading-snug tracking-[.12em] text-ink-500 uppercase"><NoticeText english="Priests and deacons" amharic="ቀሳውስት እና ዲያቆናት" /></span>
+            <span class="mt-1 block font-ui text-[.62rem] leading-snug tracking-[.12em] text-ink-500 uppercase"><NoticeText english="Priests and deacons" amharic="ቀሳውስትና ዲያቆናት" /></span>
           </div>
         </div>
-
-        <a href={u('/about#parish')}
-           class="group mt-9 inline-flex items-center gap-3 border-2 border-madder-800 bg-madder-800 px-8 py-4 font-ui text-[.95rem] font-semibold text-vellum-50 shadow-[inset_0_0_0_1px_var(--color-gold-400),0_16px_28px_-16px_rgb(59_12_16/70%)] transition-colors duration-200 hover:bg-madder-950">
-          <NoticeText english="Read our full story" amharic="ሙሉ ታሪካችንን ያንብቡ" />
-          <span class="inline-block transition-transform duration-300 group-hover:translate-x-1.5" aria-hidden="true">→</span>
-        </a>
       </div>
     </div>
   </section>

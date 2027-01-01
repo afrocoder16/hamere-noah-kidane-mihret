@@ -537,20 +537,28 @@ const amharicOverrides: Record<string, string> = {
     'የርዕስ ገጽ',
   'The parish story as a book':
     'የደብሩ ታሪክ በመጽሐፍ መልክ',
-  'The congregation at worship':
-    'ምእመናን በጸሎት ላይ',
-  'Clergy and faithful at a church service':
-    'ካህናትና ምእመናን በቤተ ክርስቲያን አገልግሎት ላይ',
-  'The parish gathered before the sanctuary':
-    'የደብሩ ማኅበረሰብ በመቅደሱ ፊት ተሰብስቦ',
-  'Clergy and faithful in an outdoor procession':
-    'ካህናትና ምእመናን በዑደት ላይ',
-  'The nave and sanctuary of the church':
-    'የቤተ ክርስቲያኑ ውስጠኛ ክፍልና መቅደስ',
   'Deacons of the parish in vestments':
     'የደብሩ ዲያቆናት በልብሰ ተክህኖ',
-  'The three priests of the parish':
-    'የደብሩ ሦስት ካህናት',
+  'The parish story, moving sideways': 'የደብሩ ታሪክ፣ ወደ ጎን የሚንቀሳቀስ',
+  'Before and now': 'በፊትና አሁን',
+  'Next picture': 'ቀጣዩ ሥዕል',
+  'Abune Zena Markos': 'ብፁዕ አቡነ ዜና ማርቆስ',
+  'Abune Melke Tsedek': 'ብፁዕ አቡነ መልከ ጼዴቅ',
+  'His Holiness Abune Merkorios': 'ብፁዕ ወቅዱስ አቡነ መርቆሬዎስ',
+  'Abune Zekarias': 'ብፁዕ አቡነ ዘካርያስ',
+  'Icon of Pentecost: the Mother of God and the apostles gathered in prayer': 'የጰራቅሊጦስ ሥዕል፦ እመቤታችንና ሐዋርያት በጸሎት ተሰብስበው',
+  'A small white church building with the parish name over its door': 'ከበሩ በላይ የደብሩ ስም ያለበት ትንሽ ነጭ የቤተ ክርስቲያን ሕንጻ',
+  'The faithful bowed in prayer in the small church': 'ምእመናን በትንሿ ቤተ ክርስቲያን ሰግደው ሲጸልዩ',
+  'The long hall of the new church before it was painted': 'አዲሱ ቤተ ክርስቲያን ከመቀባቱ በፊት የነበረው ረጅሙ አዳራሽ',
+  'The church building from the street, brick and dark blue, with a gold dome and cross beside it': 'የቤተ ክርስቲያኑ ሕንጻ ከመንገድ ሲታይ፣ በጡብና በጥቁር ሰማያዊ፣ አጠገቡ መስቀል ያለበት ወርቃማ ጉልላት',
+  'A bishop and a priest in gold vestments in the aisle': 'ጳጳስና ካህን በወርቃማ ልብሰ ተክህኖ በመተላለፊያው ላይ',
+  'A bishop blessing the church from outside, before a large flag': 'ጳጳስ ከውጭ በትልቅ ሰንደቅ ዓላማ ፊት ቤተ ክርስቲያኑን ሲባርኩ',
+  'A bishop and priests during the service': 'ጳጳስና ካህናት በአገልግሎት ላይ',
+  'Clergy and young members of the parish before the painted wall': 'ካህናትና የደብሩ ወጣቶች በሥዕል ባጌጠው ግድግዳ ፊት',
+  'Clergy seated in front of the painted wall': 'ካህናት በሥዕል ባጌጠው ግድግዳ ፊት ተቀምጠው',
+  'A hall of the church with painted walls and pews': 'ግድግዳው በሥዕል ያጌጠና መቀመጫዎች ያሉት የቤተ ክርስቲያኑ አዳራሽ',
+  'The front wall of the church before it was painted, with three curtains': 'ከመቀባቱ በፊት ሦስት መጋረጃዎች የነበሩት የቤተ ክርስቲያኑ የፊት ግድግዳ',
+  'The front wall of the church today, with three painted arches': 'ዛሬ ሦስት በሥዕል ያጌጡ ቅስቶች ያሉት የቤተ ክርስቲያኑ የፊት ግድግዳ',
 };
 
 export default amharicOverrides;

@@ -1,0 +1,22 @@
+---
+/** Amharic and English together, with the names of the fathers and priests in light crimson. */
+import type { Text } from './story';
+
+interface Props {
+  text: Text;
+}
+const { text } = Astro.props;
+
+const NAMES = /(Abune Merkorios|Abune Zena Markos|Abune Melke Tsedek|Abune Zekarias|Abebe Lamesgin|Kesis Ermiyas Sahilu|Kesis Getu Hailemariam|አቡነ መርቆሬዎስ|አቡነ ዜና ማርቆስ|አቡነ መልከ ጼዴቅ|አቡነ ዘካርያስ|አበበ ላመስግን|ኤርምያስ ሳህሉ|ኤርምያስ ሣህሉ|ቀሲስ ሃይለማርያም መልአከ)/;
+// splitting on a captured group puts every name at an odd place in the list
+const parts = (value: string) => value.split(NAMES).map((part, i) => ({ part, name: i % 2 === 1 }));
+---
+
+<span class="w-en" lang="en" translate="no">{parts(text.en).map((p) => (p.name ? <em class="name">{p.part}</em> : p.part))}</span><span class="w-am geez" lang="am" translate="no">{parts(text.am).map((p) => (p.name ? <em class="name">{p.part}</em> : p.part))}</span>
+
+<style>
+  .w-am { display: none; }
+  :global(html[lang='am']) .w-am { display: inline; }
+  :global(html[lang='am']) .w-en { display: none; }
+  .name { font-style: normal; font-weight: 600; color: #b8324a; }
+</style>

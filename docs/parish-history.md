@@ -82,6 +82,6 @@ And glory be to God.
 
 ## To confirm with the priest
 
-1. **Who was ordained?** The text gives no name for the one who had served since the founding.
-2. **The date of the blessing.** “ሐምሌ 14 2014” is read here as July 14, 2014. Ethiopian Hamle 14 would be July 21.
+1. **When was Kesis Getu ordained?** The text gives no name for the one who had served since the founding; the parish said on 2027-01-01 that it was Kesis Getu Hailemariam, and the site puts his name in the sentence. The month and year are still blank. His name in Amharic on the site reads መጋቤ ሥርዓት ቀሲስ ሃይለማርያም መልአከ, without ጌቱ: to check.
+2. **The date of the blessing.** “ሐምሌ 14 2014” is read here as July 14, 2014. Ethiopian Hamle 14 would be July 21, and the sign in one photo of the ceremony reads ሐምሌ 12, 2006 (July 19, 2014). The site keeps July 14 for now.
 3. **Small spelling fixes, not yet made:** ጸሎታና to ጸሎትና, አቋቋሞ to አቋቁሞ, and ሳህሉ to ሣህሉ (the spelling used elsewhere on the site).

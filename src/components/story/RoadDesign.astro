@@ -1,0 +1,556 @@
+---
+/**
+ * The parish story as a road (About Us).
+ *
+ * One strip that moves sideways, about a screen tall. A gold line runs through the years,
+ * pictures stand above it and the words sit under it. A year takes only the width its own
+ * pictures and words need, so a year with one picture does not look half empty.
+ */
+import MeskelCross from '../ornament/MeskelCross.astro';
+import { u } from '../../lib/url';
+import { PICTURES, WALL, type Picture } from './pictures';
+import { CHAPTERS, DOXOLOGY, HEADING, INVOCATION, TITLE, TODAY, type Text } from './story';
+import Words from './Words.astro';
+
+interface Props {
+  id?: string;
+}
+const { id } = Astro.props;
+
+const t = (en: string, am: string): Text => ({ en, am });
+
+const chapter = (id: string) => CHAPTERS.find((c) => c.id === id)!;
+const church = chapter('church');
+
+interface Stop {
+  mark: string;
+  year: Text;
+  ec?: Text | null;
+  title: Text;
+  body: Text[];
+  pictures?: Picture[];
+  kind?: 'cover' | 'before-now' | 'pictures';
+}
+const fromChapter = (id: string): Stop => {
+  const c = chapter(id);
+  return { mark: c.year, year: t(c.year, c.year), ec: c.ec, title: c.title, body: c.body, pictures: PICTURES[id] };
+};
+
+// the photos of the blessing stand by themselves, so that 2014 is not wider than a screen
+const isBlessing = (p: Picture) => p.src.includes('/blessing-');
+
+const stops: Stop[] = [
+  { mark: '✚', year: t('✚', '✚'), title: HEADING, body: [INVOCATION, TITLE], kind: 'cover' },
+  fromChapter('homes'),
+  fromChapter('rented'),
+  fromChapter('better'),
+  fromChapter('own'),
+  fromChapter('abebe'),
+  fromChapter('ermiyas'),
+  {
+    mark: '2013',
+    year: t('2013', '2013'),
+    title: t('Before and now', 'በፊትና አሁን'),
+    body: [t('Drag the gold line across the picture to see the front of the church before it was painted, and as it is now.', 'የቤተ ክርስቲያኑ ፊት ከመቀባቱ በፊት እንደነበረና አሁን እንዳለ ለማየት ወርቃማውን መስመር ይጎትቱ።')],
+    kind: 'before-now',
+  },
+  { ...fromChapter('church'), pictures: PICTURES.church!.filter((p) => !isBlessing(p)) },
+  { mark: church.year, year: t(church.year, church.year), title: t('The blessing of the church', 'የቤተ ክርስቲያኑ ቡራኬ'), body: [], pictures: PICTURES.church!.filter(isBlessing), kind: 'pictures' },
+  fromChapter('school'),
+  { mark: 'today', year: TODAY.label, title: t('3 priests and 9 deacons', '3 ቀሳውስት እና 9 ዲያቆናት'), body: [TODAY.body, DOXOLOGY], pictures: PICTURES.today },
+];
+
+const marks = [...new Set(stops.map((s) => s.mark))];
+---
+
+<section id={id} class="road-scene" data-road-scene>
+  <div class="road" data-road tabindex="0" role="group" aria-label="The parish story, moving sideways">
+    {stops.map((s) => (
+      <article class:list={['stop', s.kind && `is-${s.kind}`]} data-stop data-mark={marks.indexOf(s.mark)}>
+        <div class="up" data-year={s.mark === 'today' || s.kind === 'cover' ? '✚' : s.mark}>
+          {s.kind === 'cover' && (
+            <div class="pics">
+              <MeskelCross size={130} stroke="var(--color-madder-700)" />
+              <button type="button" class="go" data-forward><Words text={t('Walk the road', 'ጉዞውን ይጀምሩ')} /> <span aria-hidden="true">→</span></button>
+            </div>
+          )}
+          {s.kind === 'before-now' && (
+            <div class="compare" data-compare>
+              <img src={u(WALL.now.src)} alt={WALL.now.alt} loading="lazy" draggable="false" />
+              <img class="before" src={u(WALL.before.src)} alt={WALL.before.alt} loading="lazy" draggable="false" />
+              <span class="tag old"><Words text={t('Before', 'በፊት')} /></span>
+              <span class="tag new"><Words text={t('Now', 'አሁን')} /></span>
+              <span class="knob" data-knob role="slider" tabindex="0" aria-label="Before and now" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"></span>
+            </div>
+          )}
+          {s.pictures && (
+            <div class="pics" data-pics style={`--n:${s.pictures.filter((p) => p.face).length || 1}`}>
+              {s.pictures.map((p) => (
+                <figure class={p.face ? 'face' : 'photo'} style={p.face ? undefined : `--ratio:${p.ratio}`}>
+                  <span class="frame"><img src={u(p.src)} alt={p.alt} loading="lazy" draggable="false" /></span>
+                  <figcaption><Words text={p.caption} /></figcaption>
+                </figure>
+              ))}
+              <span class="counter" data-counter aria-hidden="true"></span>
+            </div>
+          )}
+        </div>
+
+        <div class="mid">
+          <p class="when">
+            <b><Words text={s.year} /></b>
+            {s.ec && <small><Words text={s.ec} /></small>}
+          </p>
+        </div>
+
+        <div class="down">
+          <div class="flow" data-flow>
+            {s.kind === 'cover' ? <h2><Words text={s.title} /></h2> : <h3><Words text={s.title} /></h3>}
+            {s.body.map((p) => <p><Words text={p} /></p>)}
+          </div>
+        </div>
+      </article>
+    ))}
+  </div>
+
+  <div class="controls">
+    <button type="button" class="step" data-back><span aria-hidden="true">←</span> <Words text={t('Back', 'ወደ ኋላ')} /></button>
+    <div class="years">
+      {marks.map((m, i) => (
+        <button type="button" data-jump={i}><Words text={m === 'today' ? TODAY.label : t(m, m)} /></button>
+      ))}
+    </div>
+    <p class="count" data-count></p>
+    <button type="button" class="step" data-forward><Words text={t('Next', 'ቀጥል')} /> <span aria-hidden="true">→</span></button>
+  </div>
+</section>
+
+<script>
+  for (const scene of document.querySelectorAll<HTMLElement>('[data-road-scene]')) {
+    const road = scene.querySelector<HTMLElement>('[data-road]')!;
+    const stops = [...road.querySelectorAll<HTMLElement>('[data-stop]')];
+    const header = document.querySelector<HTMLElement>('header');
+    const narrow = matchMedia('(max-width: 52rem), (max-height: 32rem)');
+    const short = matchMedia('(max-height: 32rem)');
+    const still = matchMedia('(prefers-reduced-motion: reduce)');
+    const count = scene.querySelector<HTMLElement>('[data-count]')!;
+
+    /* ───────── sizes: each stop is as wide as what it holds ───────── */
+    function fit() {
+      scene.style.setProperty('--head', `${header?.offsetHeight ?? 64}px`);
+      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+      const view = road.clientWidth;
+      const phone = narrow.matches;
+      scene.style.setProperty('--view', `${view}px`);
+      scene.style.setProperty('--panel', `${short.matches ? view * 0.42 : view}px`);
+
+      for (const stop of stops) {
+        const pics = stop.querySelector<HTMLElement>('[data-pics]');
+        const down = stop.querySelector<HTMLElement>('.down')!;
+        const flow = stop.querySelector<HTMLElement>('[data-flow]')!;
+        stop.querySelectorAll('.snap').forEach((s) => s.remove());
+        flow.removeAttribute('style');
+        stop.style.width = phone ? `${view}px` : '';
+        stop.classList.remove('split');
+        if (pics) gather(pics);
+
+        const height = down.clientHeight - parseFloat(getComputedStyle(down).paddingTop);
+        const columns = (width: number, gap: number) => {
+          Object.assign(flow.style, { width: `${width}px`, height: `${height}px`, columnWidth: `${width}px`, columnGap: `${gap}px` });
+          return Math.max(1, Math.round((flow.scrollWidth + gap) / (width + gap)));
+        };
+        const spread = (n: number, width: number, gap: number) => (flow.style.width = `${n * width + (n - 1) * gap}px`);
+
+        if (phone) {
+          const pad = 1.25 * rem;
+          const width = view - (short.matches ? view * 0.42 : 0) - 2 * pad;
+          const gap = view - width;
+          let n = 1;
+          for (const size of [1.04, 0.98, 0.92]) {
+            flow.style.fontSize = `${size}rem`;
+            n = columns(width, gap);
+            if (n === 1) break;
+          }
+          if (n > 1) {
+            flow.style.fontSize = '0.98rem';
+            n = columns(width, gap);
+          }
+          spread(n, width, gap);
+          stop.style.width = `${n * view}px`;
+          for (let i = 1; i < n; i++) {
+            const snap = document.createElement('i');
+            snap.className = 'snap';
+            snap.style.left = `${i * view}px`;
+            stop.append(snap);
+          }
+          stop.classList.toggle('long', n > 1);
+          if (pics) arrange(stop, pics, n);
+        } else {
+          stop.classList.remove('long');
+          const shown = pics ?? stop.querySelector<HTMLElement>('[data-compare]');
+          const pictures = shown?.offsetWidth ?? 0;
+          const gap = 2.5 * rem;
+          let width = Math.min(Math.max(21 * rem, pictures / 3), 28 * rem);
+          let n = columns(width, gap);
+          if (n === 1) {
+            width = Math.min(Math.max(pictures, width), 32 * rem);
+            n = columns(width, gap);
+          } else if (n > 2 && (pictures - gap) / 2 > width) {
+            // two good columns read better than three thin ones, where the pictures leave room
+            width = Math.min((pictures - gap) / 2, 30 * rem);
+            n = columns(width, gap);
+          }
+          spread(n, width, gap);
+          stop.style.width = `${Math.max(pictures, n * width + (n - 1) * gap) + 4 * rem}px`;
+        }
+      }
+    }
+
+    /* ───────── pictures on a phone ───────── */
+    const figuresOf = new Map([...road.querySelectorAll<HTMLElement>('[data-pics]')].map((pics) => [pics, [...pics.querySelectorAll<HTMLElement>(':scope > figure')]]));
+    const isPhoto = (figure: HTMLElement) => figure.classList.contains('photo');
+
+    /** an element made here still has to pick up this component's styles */
+    function make(tag: string, like: HTMLElement) {
+      const element = document.createElement(tag);
+      for (const { name } of like.attributes) if (name.startsWith('data-astro-')) element.setAttribute(name, '');
+      return element;
+    }
+
+    /** all the pictures of a stop back in one row, in their first order */
+    function gather(pics: HTMLElement) {
+      pile(pics, false);
+      const counter = pics.querySelector(':scope > [data-counter]');
+      for (const figure of figuresOf.get(pics)!) pics.insertBefore(figure, counter);
+      pics.querySelectorAll(':scope > .group').forEach((group) => group.remove());
+      pics.classList.remove('split');
+    }
+
+    /** a long stop spreads its pictures over its screens; several photos on one screen are stacked */
+    function arrange(stop: HTMLElement, pics: HTMLElement, screens: number) {
+      const figures = figuresOf.get(pics)!;
+      const mixed = figures.some(isPhoto);
+      if (screens === 1 || figures.length === 1) {
+        pile(pics, figures.length > 1 && mixed);
+        return;
+      }
+      // one wide picture followed by faces: the picture opens the year, the faces come after it
+      const leads = isPhoto(figures[0]!) && !figures.slice(1).some(isPhoto);
+      const faces = leads ? figures.slice(1) : figures;
+      const each = Math.ceil(faces.length / (leads ? screens - 1 : screens));
+      for (let i = 0; i < screens; i++) {
+        // photos are dealt out in turn; faces keep the order in which the words name them
+        const at = leads ? i - 1 : i;
+        const mine = leads && i === 0 ? [figures[0]!]
+          : mixed && !leads ? figures.filter((_, k) => k % screens === i)
+          : faces.slice(at * each, (at + 1) * each);
+        const group = make('div', pics);
+        group.className = 'group';
+        group.dataset.year = stop.querySelector<HTMLElement>('.up')!.dataset.year;
+        group.style.setProperty('--n', String(Math.max(1, mine.length)));
+        group.append(...mine);
+        pics.append(group);
+        pile(group, mine.length > 1 && mine.some(isPhoto));
+      }
+      pics.classList.add('split');
+      stop.classList.add('split');
+    }
+
+    /* ───────── a stack of pictures; tap for the next ───────── */
+    function pile(stack: HTMLElement, on: boolean) {
+      const cards = [...stack.querySelectorAll<HTMLElement>(':scope > figure')];
+      stack.classList.toggle('piled', on);
+      cards.forEach((card, i) => (on ? (card.dataset.at = String(i)) : delete card.dataset.at));
+      let counter = stack.querySelector<HTMLElement>(':scope > [data-counter]');
+      if (on) {
+        if (!counter) {
+          counter = make('span', stack);
+          counter.className = 'counter';
+          counter.dataset.counter = '';
+          counter.setAttribute('aria-hidden', 'true');
+          stack.append(counter);
+        }
+        counter.textContent = `1 / ${cards.length} ↻`;
+        stack.setAttribute('role', 'button');
+        stack.setAttribute('aria-label', 'Next picture');
+        stack.tabIndex = 0;
+      } else {
+        if (counter) counter.textContent = '';
+        stack.removeAttribute('role');
+        stack.removeAttribute('aria-label');
+        stack.removeAttribute('tabindex');
+      }
+    }
+    function turn(stack: HTMLElement) {
+      const cards = [...stack.querySelectorAll<HTMLElement>(':scope > figure')];
+      for (const card of cards) card.dataset.at = String((Number(card.dataset.at) + cards.length - 1) % cards.length);
+      const top = cards.findIndex((card) => card.dataset.at === '0');
+      stack.querySelector(':scope > [data-counter]')!.textContent = `${top + 1} / ${cards.length} ↻`;
+    }
+    const stackAt = (event: Event) => (event.target as Element).closest<HTMLElement>('.piled');
+    road.addEventListener('click', (event) => {
+      const stack = stackAt(event);
+      if (stack) turn(stack);
+    });
+    road.addEventListener('keydown', (event) => {
+      const stack = stackAt(event);
+      if (!stack || (event.key !== 'Enter' && event.key !== ' ')) return;
+      event.preventDefault();
+      turn(stack);
+    });
+
+    /* ───────── moving along the road ───────── */
+    /** every place the road can come to rest: each stop, and on a phone each of its screens */
+    const places = () => stops.flatMap((stop) => {
+      const screens = narrow.matches ? Math.round(stop.offsetWidth / road.clientWidth) : 1;
+      return Array.from({ length: screens }, (_, i) => ({ x: stop.offsetLeft + i * road.clientWidth, mark: Number(stop.dataset.mark) }));
+    });
+    const end = () => road.scrollWidth - road.clientWidth;
+    const go = (x: number) => road.scrollTo({ left: Math.min(x, end()), behavior: still.matches ? 'auto' : 'smooth' });
+
+    function step(way: 1 | -1) {
+      const here = road.scrollLeft;
+      const all = places();
+      const next = way > 0 ? all.find((p) => p.x > here + 8) : [...all].reverse().find((p) => p.x < here - 8);
+      let x = next ? next.x : way > 0 ? end() : 0;
+      // a very wide stop is walked through a screen at a time
+      if (!narrow.matches && Math.abs(x - here) > road.clientWidth * 0.9) x = here + way * road.clientWidth * 0.8;
+      go(x);
+    }
+
+    function mark() {
+      const here = road.scrollLeft;
+      const all = places();
+      let at: number;
+      if (narrow.matches) {
+        at = all.reduce((best, p, i) => (Math.abs(p.x - here) < Math.abs(all[best]!.x - here) ? i : best), 0);
+        count.textContent = `${at + 1} / ${all.length}`;
+      } else {
+        at = here < 8 ? 0 : here >= end() - 4 ? all.length - 1 : all.reduce((last, p, i) => (p.x <= here + road.clientWidth * 0.4 ? i : last), 0);
+      }
+      for (const button of scene.querySelectorAll<HTMLElement>('[data-jump]')) {
+        button.setAttribute('aria-current', String(Number(button.dataset.jump) === all[at]!.mark));
+      }
+      for (const button of scene.querySelectorAll<HTMLButtonElement>('.controls [data-back]')) button.disabled = here < 8;
+      for (const button of scene.querySelectorAll<HTMLButtonElement>('.controls [data-forward]')) button.disabled = here > end() - 8;
+    }
+
+    scene.querySelectorAll('[data-back]').forEach((b) => b.addEventListener('click', () => step(-1)));
+    scene.querySelectorAll('[data-forward]').forEach((b) => b.addEventListener('click', () => step(1)));
+    for (const button of scene.querySelectorAll<HTMLElement>('[data-jump]')) {
+      button.addEventListener('click', () => go(places().find((p) => p.mark === Number(button.dataset.jump))!.x));
+    }
+
+    let frame = 0;
+    road.addEventListener('scroll', () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(mark);
+    }, { passive: true });
+
+    // a mouse can take hold of the road and pull it; fingers already can
+    let held: { x: number; left: number } | null = null;
+    road.addEventListener('pointerdown', (event) => {
+      if (event.pointerType !== 'mouse' || event.button !== 0 || (event.target as Element).closest('button, [data-compare]')) return;
+      held = { x: event.clientX, left: road.scrollLeft };
+      road.setPointerCapture(event.pointerId);
+      road.classList.add('held');
+    });
+    road.addEventListener('pointermove', (event) => {
+      if (held) road.scrollLeft = held.left - (event.clientX - held.x);
+    });
+    for (const type of ['pointerup', 'pointercancel']) {
+      road.addEventListener(type, () => {
+        held = null;
+        road.classList.remove('held');
+      });
+    }
+
+    /* ───────── before and now ───────── */
+    for (const compare of road.querySelectorAll<HTMLElement>('[data-compare]')) {
+      const knob = compare.querySelector<HTMLElement>('[data-knob]')!;
+      let pos = 50;
+      let touched = false;
+      const set = (value: number) => {
+        pos = Math.max(0, Math.min(100, value));
+        compare.style.setProperty('--pos', `${pos}%`);
+        knob.setAttribute('aria-valuenow', String(Math.round(pos)));
+      };
+      const from = (x: number) => {
+        touched = true;
+        const box = compare.getBoundingClientRect();
+        set(((x - box.left) / box.width) * 100);
+      };
+      knob.addEventListener('pointerdown', (event) => {
+        event.preventDefault();
+        knob.setPointerCapture(event.pointerId);
+      });
+      knob.addEventListener('pointermove', (event) => knob.hasPointerCapture(event.pointerId) && from(event.clientX));
+      knob.addEventListener('keydown', (event) => {
+        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+        event.preventDefault();
+        event.stopPropagation();
+        touched = true;
+        set(pos + (event.key === 'ArrowLeft' ? -5 : 5));
+      });
+      compare.addEventListener('click', (event) => from(event.clientX));
+
+      // move the line once by itself, so people see that it moves
+      if (still.matches) continue;
+      new IntersectionObserver(([entry], watcher) => {
+        if (!entry?.isIntersecting) return;
+        watcher.disconnect();
+        const began = performance.now();
+        const sweep = (now: number) => {
+          const p = Math.min(1, (now - began) / 1600);
+          if (touched) return;
+          set(50 + 38 * Math.sin(p * Math.PI * 2) * (1 - p));
+          if (p < 1) requestAnimationFrame(sweep);
+        };
+        requestAnimationFrame(sweep);
+      }, { threshold: 0.8 }).observe(compare);
+    }
+
+    /* ───────── measure again when the screen, language or fonts change ───────── */
+    function layout() {
+      const keep = places();
+      const here = keep.reduce((best, p, i) => (Math.abs(p.x - road.scrollLeft) < Math.abs(keep[best]!.x - road.scrollLeft) ? i : best), 0);
+      const stop = keep[here]!.mark;
+      const moved = road.scrollLeft > 8;
+      fit();
+      if (moved) road.scrollTo({ left: places().find((p) => p.mark === stop)!.x, behavior: 'auto' });
+      mark();
+    }
+    let size = '';
+    new ResizeObserver(() => {
+      const now = `${road.clientWidth}x${road.clientHeight}`;
+      if (now === size) return;
+      size = now;
+      requestAnimationFrame(layout);
+    }).observe(road);
+    new MutationObserver(layout).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+    document.fonts.addEventListener('loadingdone', layout);
+    document.fonts.ready.then(layout);
+  }
+</script>
+
+<style>
+  .road-scene { --line: var(--color-gold-600); scroll-margin-top: var(--head, 4.75rem); padding: .6rem 0 1.1rem; background: radial-gradient(70rem 30rem at 30% 0%, var(--color-vellum-50), var(--color-vellum-100)); color: var(--color-ink-900); }
+
+  .road { position: relative; display: flex; height: clamp(31rem, calc(100vh - var(--head, 4.6rem) - 6.5rem), 42rem); height: clamp(31rem, calc(100svh - var(--head, 4.6rem) - 6.5rem), 42rem); overflow: auto hidden; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: none; cursor: grab; }
+  .road::-webkit-scrollbar { display: none; }
+  .road.held { cursor: grabbing; scroll-snap-type: none; user-select: none; }
+  .road:focus-visible { outline: 3px solid var(--color-gold-600); outline-offset: -3px; }
+
+  .stop { position: relative; flex: none; width: 24rem; display: grid; grid-template-rows: 53% 3.4rem minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); scroll-snap-align: start; }
+
+  .up { container-type: size; position: relative; display: flex; justify-content: center; align-items: flex-end; padding-bottom: .3rem; }
+  .pics { position: relative; display: flex; align-items: flex-end; justify-content: center; gap: 1.1rem; width: max-content; }
+  figure { display: flex; flex-direction: column; align-items: center; gap: .45rem; margin: 0; text-align: center; }
+  .frame { display: block; overflow: hidden; border: 3px solid var(--color-gold-600); background: var(--color-vellum-200); box-shadow: 0 16px 24px -16px rgb(60 20 10 / 60%); }
+  .frame img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .face .frame { width: calc(min(12rem, 100cqh - 5rem) * .8); aspect-ratio: 4 / 5; border-radius: 50% 50% 4px 4px / 36% 36% 4px 4px; }
+  .photo .frame { width: calc(min(14rem, 100cqh - 3.4rem) * var(--ratio)); aspect-ratio: var(--ratio); border-radius: 6px; }
+  figcaption { font-size: .8rem; line-height: 1.35; color: var(--color-ink-500); text-wrap: balance; }
+  .face figcaption { width: 9.6rem; color: #b8324a; font-weight: 600; }
+  .counter:empty { display: none; }
+
+  .mid { position: relative; display: flex; align-items: center; justify-content: center; }
+  .mid::before { content: ''; position: absolute; inset-inline: 0; top: 50%; border-top: 2px solid var(--line); }
+  .when { position: relative; display: flex; align-items: baseline; gap: .6rem; margin: 0; padding: .3rem 1.1rem; border: 2px solid var(--color-gold-500); border-radius: 3rem; background: var(--color-madder-800); color: var(--color-gold-200); white-space: nowrap; }
+  .when b { font-family: var(--font-display); font-size: 1.35rem; line-height: 1.3; }
+  .when small { font-size: .78rem; color: var(--color-vellum-100); }
+
+  .down { display: flex; justify-content: center; min-height: 0; padding-top: .5rem; }
+  .flow { flex: none; column-fill: auto; font-size: 1rem; line-height: 1.6; }
+  .flow h2 { margin: 0 0 .3rem; font-size: 2.2em; line-height: 1.2; text-align: center; color: var(--color-madder-800); }
+  .flow h3 { margin: 0 0 .45rem; font-size: 1.22em; line-height: 1.35; color: var(--color-madder-800); break-after: avoid; }
+  .flow p { margin: 0 0 .6em; orphans: 2; widows: 2; }
+  .is-cover .flow, .is-pictures .flow { text-align: center; }
+  .is-cover .pics { flex-direction: column; align-items: center; }
+  .go { margin-bottom: .2rem; padding: .6rem 1.4rem; border: 1px solid var(--color-gold-500); border-radius: 3rem; background: var(--color-madder-800); color: var(--color-gold-200); cursor: pointer; }
+
+  .compare { --pos: 50%; position: relative; width: calc(min(19rem, 100cqh - .8rem) * 1.5); aspect-ratio: 3 / 2; overflow: hidden; border: 3px solid var(--color-gold-600); border-radius: 8px; box-shadow: 0 18px 28px -18px rgb(60 20 10 / 65%); cursor: pointer; user-select: none; }
+  .compare img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .compare .before { clip-path: inset(0 calc(100% - var(--pos)) 0 0); }
+  .tag { position: absolute; top: .5rem; padding: .1rem .65rem; border-radius: 3rem; background: rgb(25 8 6 / 75%); color: #fff; font-size: .78rem; pointer-events: none; }
+  .tag.old { left: .5rem; }
+  .tag.new { right: .5rem; }
+  .knob { position: absolute; top: 0; bottom: 0; left: var(--pos); width: 3rem; margin-left: -1.5rem; touch-action: none; cursor: ew-resize; }
+  .knob::before { content: ''; position: absolute; top: 0; bottom: 0; left: calc(50% - 2px); width: 4px; background: var(--color-gold-400); }
+  .knob::after { content: '⟷'; position: absolute; top: 50%; left: 50%; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; translate: -50% -50%; border: 2px solid var(--color-gold-300); border-radius: 50%; background: var(--color-madder-800); color: var(--color-gold-200); }
+  .knob:focus-visible::after { outline: 3px solid #fff; }
+
+  .controls { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .6rem .8rem; max-width: 64rem; margin: .7rem auto 0; padding-inline: 1rem; }
+  .controls button { cursor: pointer; }
+  .step { padding: .55rem 1.1rem; border: 1px solid var(--color-madder-800); background: transparent; color: var(--color-madder-800); white-space: nowrap; }
+  .step:disabled { opacity: .35; cursor: default; }
+  .years { display: flex; justify-content: center; gap: .2rem; }
+  .years button { padding: .4rem .6rem; border: 0; border-bottom: 3px solid transparent; background: transparent; color: var(--color-ink-500); font-size: .85rem; }
+  .years button[aria-current='true'] { border-bottom-color: var(--line); background: var(--color-madder-800); color: var(--color-gold-200); }
+  .count { display: none; margin: 0; font-size: .85rem; color: var(--color-ink-500); text-align: center; }
+
+  @media (max-width: 52rem), (max-height: 32rem) {
+    .road { height: clamp(26rem, calc(100vh - var(--head, 4rem) - 7.4rem), 40rem); height: clamp(26rem, calc(100svh - var(--head, 4rem) - 7.4rem), 40rem); scroll-snap-type: x mandatory; cursor: auto; }
+    .stop { grid-template-rows: 44% 3rem minmax(0, 1fr); scroll-snap-stop: always; }
+    .stop :global(.snap) { position: absolute; top: 0; width: 1px; height: 1px; scroll-snap-align: start; scroll-snap-stop: always; }
+    /* the year and the pictures stay on the first screen of a long stop */
+    .up, .mid, .down { justify-content: flex-start; }
+    .pics { width: var(--panel); flex: none; gap: .6rem; }
+    .mid { padding-left: 1.25rem; }
+    .down { padding-inline: 1.25rem 0; }
+    .long:not(.split) .up::after, .group:empty::after { content: attr(data-year); position: absolute; left: var(--panel); bottom: 1rem; width: var(--panel); text-align: center; font-family: var(--font-display); font-size: 5rem; line-height: 1; color: rgb(138 98 26 / 22%); }
+    .pics.split { width: auto; height: 100%; gap: 0; }
+    .group { position: relative; flex: none; display: flex; align-items: flex-end; justify-content: center; gap: .6rem; width: var(--panel); height: 100%; }
+    .group:empty::after { position: static; width: auto; margin-bottom: 1rem; }
+    .is-before-now .up { justify-content: center; }
+    .compare { flex: none; width: calc(min((var(--panel) - 1.5rem) / 1.5, 100cqh - .8rem) * 1.5); margin-inline: .75rem; }
+
+    .face { width: calc((var(--panel) - 2.5rem) / var(--n)); }
+    .face .frame { width: calc(min((var(--panel) - 3.5rem) / var(--n) * 1.25, 100cqh - 5.4rem) * .8); }
+    .face figcaption { width: 100%; font-size: .72rem; }
+    .photo .frame { width: calc(min((var(--panel) - 3rem) / var(--ratio), 100cqh - 2.6rem) * var(--ratio)); }
+
+    .pics.piled, .group.piled { display: grid; justify-items: center; align-items: end; height: 100%; cursor: pointer; }
+    .piled figure { grid-area: 1 / 1; width: auto; justify-content: flex-end; transition: rotate .3s, translate .3s; }
+    .piled .face .frame { width: calc(min(16rem, 100cqh - 4.4rem) * .8); }
+    .piled .photo .frame { width: calc(min((var(--panel) - 4rem) / var(--ratio), 100cqh - 3.4rem) * var(--ratio)); }
+    .piled figure[data-at='0'] { z-index: 9; }
+    .piled figure:not([data-at='0']) figcaption { visibility: hidden; }
+    .piled figure[data-at='1'] { z-index: 8; rotate: 5deg; translate: .8rem -.3rem; }
+    .piled figure[data-at='2'] { z-index: 7; rotate: -5deg; translate: -.8rem -.3rem; }
+    .piled figure[data-at='3'], .piled figure[data-at='4'] { z-index: 6; rotate: 2deg; }
+    .piled .counter { position: absolute; top: .4rem; right: .6rem; z-index: 10; padding: .15rem .6rem; border-radius: 3rem; background: var(--color-madder-800); color: var(--color-gold-200); font-size: .74rem; }
+
+    .controls { grid-template-columns: 1fr auto 1fr; margin-top: .4rem; padding-inline: .6rem; }
+    .years { grid-column: 1 / -1; grid-row: 1; justify-content: space-between; gap: 0; }
+    .years button { padding: .3rem .2rem; font-size: clamp(.6rem, 2.9vw, .74rem); }
+    .step:first-of-type { justify-self: start; }
+    .step:last-of-type { justify-self: end; }
+    .count { display: block; }
+  }
+
+  /* a phone on its side: pictures beside the words */
+  @media (max-height: 32rem) {
+    /* the road and its buttons have to fit under the header without scrolling the page */
+    .road-scene { padding-block: .3rem .35rem; }
+    .road { height: clamp(11rem, calc(100svh - var(--head, 4.6rem) - 3.3rem), 24rem); }
+    .controls { margin-top: .2rem; }
+    .step { padding-block: .3rem; }
+    .stop { grid-template-rows: 3rem minmax(0, 1fr); grid-template-columns: var(--panel) minmax(0, 1fr); }
+    .mid { grid-column: 1 / -1; grid-row: 1; }
+    .up { grid-column: 1; grid-row: 2; }
+    .down { grid-column: 2; grid-row: 2; }
+    .face .frame { width: calc(min((var(--panel) - 3.5rem) / var(--n) * 1.25, 100cqh - 3.4rem) * .8); }
+    /* later screens of a long year: their pictures, or the year, stay on the left */
+    .split .up { grid-column: 1 / -1; }
+    .group { margin-right: calc(var(--view) - var(--panel)); }
+    .long:not(.split) .up::after { left: var(--view); bottom: .5rem; font-size: 3.5rem; }
+    .is-before-now .up { justify-content: flex-start; }
+    .years { display: none; }
+    .controls { grid-template-columns: 1fr auto 1fr; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .piled figure { transition: none; }
+  }
+</style>

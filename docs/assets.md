@@ -10,6 +10,7 @@ Everything in `public/` is copied into the website unchanged, and anyone can dow
 | `public/images/parish/church/` | The building, services, and congregation. Includes the home hero and the social sharing card. |
 | `public/images/parish/clergy/` | Clergy portraits and group photographs. |
 | `public/images/parish/community/` | Parish gatherings and events. |
+| `public/images/parish/history/` | Web copies of the pictures in the parish story on About Us, supplied by the parish contact on 2027-01-01. Whether any were enhanced with AI tools is unconfirmed, needs verification. |
 | `public/images/parish/ministries/` | Mahlet and Sunday School. |
 | `public/images/parish/decorative/` | Artwork used as decoration or background. |
 | `public/images/parish/faith/` | The six pictures on Our Faith: the Nicene Creed and the five mysteries. |
