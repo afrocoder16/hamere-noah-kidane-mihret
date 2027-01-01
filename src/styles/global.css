@@ -83,11 +83,15 @@
     color-scheme: light;
     --rule: color-mix(in oklab, var(--color-ink-800) 18%, transparent);
     --rule-gold: color-mix(in oklab, var(--color-gold-700) 42%, transparent);
-    scroll-behavior: smooth;
+  }
+
+  /* Smooth scrolling starts once the page has arrived (the class is set in Base.astro), so a link
+     to a spot on another page opens straight there and does not slide down from the top. */
+  @media (prefers-reduced-motion: no-preference) {
+    :root.settled { scroll-behavior: smooth; }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    :root { scroll-behavior: auto; }
     *, *::before, *::after {
       animation-duration: .001ms !important;
       animation-iteration-count: 1 !important;

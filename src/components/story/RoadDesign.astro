@@ -350,7 +350,7 @@ const marks = [...new Set(stops.map((s) => s.mark))];
     // a mouse can take hold of the road and pull it; fingers already can
     let held: { x: number; left: number } | null = null;
     road.addEventListener('pointerdown', (event) => {
-      if (event.pointerType !== 'mouse' || event.button !== 0 || (event.target as Element).closest('button, [data-compare]')) return;
+      if (event.pointerType !== 'mouse' || event.button !== 0 || (event.target as Element).closest('button, [data-compare], .piled')) return;
       held = { x: event.clientX, left: road.scrollLeft };
       road.setPointerCapture(event.pointerId);
       road.classList.add('held');

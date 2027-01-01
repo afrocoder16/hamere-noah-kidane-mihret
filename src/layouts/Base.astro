@@ -106,6 +106,17 @@ const shareImage = new URL(u('/images/parish/church/share-card.jpg'), Astro.site
 
     <Nav overHero={bleed} />
 
+    <script is:inline>
+      // The header's real height, for bars that stick under it and for links that stop below it.
+      (function () {
+        var header = document.querySelector('[data-header]');
+        if (!header) return;
+        var measure = function () { document.documentElement.style.setProperty('--head', header.offsetHeight + 'px'); };
+        measure();
+        if (window.ResizeObserver) new ResizeObserver(measure).observe(header);
+      })();
+    </script>
+
     <main id="main" class={bleed ? '' : 'pt-[76px]'}>
       <slot />
     </main>
@@ -127,6 +138,9 @@ const shareImage = new URL(u('/images/parish/church/share-card.jpg'), Astro.site
       );
       document.querySelectorAll('[data-reveal]').forEach((el) => io.observe(el));
       window.revealReady = true;
+
+      // Only now may the page scroll smoothly; see :root.settled in global.css.
+      addEventListener('load', () => setTimeout(() => document.documentElement.classList.add('settled'), 300));
 
       // The header takes on a rule and a ground once the page has moved.
       const header = document.querySelector('[data-header]');

@@ -598,7 +598,8 @@ const clip = 'm13 7.5-5.2 5.2a3 3 0 0 1-4.3-4.3L9 2.9a2 2 0 0 1 2.9 2.9L6.4 11.2
       const kind = Object.keys(KIND_HASH).find((key) => KIND_HASH[key] === `#${id}`);
       if (kind) {
         set({ kind, year: '', month: '', writer: '' });
-        board!.scrollIntoView();
+        // the section the address names, the same spot the browser itself goes to
+        sections[kind as Kind].scrollIntoView();
         return;
       }
       const card = document.getElementById(id);
@@ -639,8 +640,7 @@ const clip = 'm13 7.5-5.2 5.2a3 3 0 0 1-4.3-4.3L9 2.9a2 2 0 0 1 2.9 2.9L6.4 11.2
   [hidden] { display: none !important; }
 
   /* ── tabs ── */
-  .tabs { position: sticky; top: 4rem; z-index: 6; background: color-mix(in oklab, var(--color-vellum-50) 95%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--rule-soft); }
-  @media (min-width: 64rem) { .tabs { top: 4.75rem; } }
+  .tabs { position: sticky; top: var(--head, 4rem); z-index: 6; background: color-mix(in oklab, var(--color-vellum-50) 95%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--rule-soft); }
   .tabs-row { display: flex; gap: .25rem; max-width: 76rem; margin: auto; padding: .5rem .75rem; }
   .tabs-row a { display: inline-flex; flex: 1 1 0; min-width: 0; flex-direction: column; align-items: center; justify-content: center; gap: .25rem; min-height: 3rem; padding: .4rem .15rem; border: 1px solid transparent; font: 600 .76rem/1.2 var(--font-ui); letter-spacing: .03em; color: var(--color-madder-900); text-align: center; }
   .tabs-row a:hover { border-color: var(--rule-soft); }
@@ -649,7 +649,8 @@ const clip = 'm13 7.5-5.2 5.2a3 3 0 0 1-4.3-4.3L9 2.9a2 2 0 0 1 2.9 2.9L6.4 11.2
   @media (min-width: 40rem) { .tabs-row { padding-inline: 2rem; gap: .5rem; } .tabs-row a { flex: 0 0 auto; flex-direction: row; gap: .45rem; min-width: 9rem; min-height: 2.75rem; padding-inline: .6rem; font-size: .9rem; } }
 
   /* ── layout ── */
-  .layout { max-width: 76rem; margin: auto; padding: 1.25rem 1rem 4rem; scroll-margin-top: 8rem; }
+  /* a link stops below the header and the tabs (the tabs are up to 4.5rem tall) */
+  .layout { max-width: 76rem; margin: auto; padding: 1.25rem 1rem 4rem; scroll-margin-top: calc(var(--head, 4.6rem) + 5rem); }
   @media (min-width: 40rem) { .layout { padding: 2rem 2rem 5rem; } }
 
   /* ── year and month, with the way back to this month or to every date ── */
@@ -693,7 +694,7 @@ const clip = 'm13 7.5-5.2 5.2a3 3 0 0 1-4.3-4.3L9 2.9a2 2 0 0 1 2.9 2.9L6.4 11.2
 
   /* ── the three kinds, each under its own heading ── */
   .sec + .sec { margin-top: 3rem; }
-  .sec { scroll-margin-top: 8rem; }
+  .sec { scroll-margin-top: calc(var(--head, 4.6rem) + 5rem); }
   .sec-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .15rem 1.25rem; margin-bottom: 1.1rem; padding-bottom: .55rem; border-bottom: 2px solid var(--color-gold-500); }
   .sec-head h2 { display: flex; flex-wrap: wrap; align-items: center; gap: .1rem .6rem; font: 500 clamp(1.4rem, 4vw, 2.15rem)/1.2 var(--font-display); color: var(--color-madder-900); }
   /* the time and the kind of thing, side by side: "December 2026 Events" */
