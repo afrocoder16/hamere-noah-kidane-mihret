@@ -256,8 +256,11 @@ const TODAY_MARK = CHAPTERS.length + 1;
     const forwards = [...scene.querySelectorAll<HTMLButtonElement>('.thumbs [data-forward]')];
     const count = scene.querySelector<HTMLElement>('[data-count]')!;
     const years = [...scene.querySelectorAll<HTMLButtonElement>('[data-year]')];
-    let wanted: number | null = null;
+    let wanted: number | null = null; // the page a tap is on its way to, for quick taps in a row
+    let asked: { page: number; at: number } | null = null; // the last page tapped for, until a finger takes over
     let settle = 0;
+    let moving = false; // a finger or a tap is still sliding the pages
+    let due = false; // the pages need laying out again once they stop
 
     const slides = () => [...reel.querySelectorAll<HTMLElement>(':scope > .slide')];
     const at = () => Math.round(reel.scrollLeft / Math.max(1, reel.clientWidth));
@@ -273,6 +276,7 @@ const TODAY_MARK = CHAPTERS.length + 1;
     function slideTo(i: number, behavior: ScrollBehavior = still ? 'instant' : 'smooth') {
       const to = Math.max(0, Math.min(slides().length - 1, i));
       wanted = behavior === 'smooth' ? to : null;
+      asked = { page: to, at: performance.now() };
       reel.scrollTo({ left: to * reel.clientWidth, behavior });
       mark(to);
     }
@@ -288,12 +292,21 @@ const TODAY_MARK = CHAPTERS.length + 1;
       e.preventDefault();
       slideTo((wanted ?? at()) + (e.key === 'ArrowRight' ? 1 : -1));
     });
+    // a finger on the book takes over from whatever was tapped
+    for (const touch of ['pointerdown', 'touchstart']) {
+      reel.addEventListener(touch, () => (wanted = asked = null), { passive: true });
+    }
+    function rest() {
+      moving = false;
+      wanted = null;
+      mark(at());
+      if (due) layout();
+    }
     reel.addEventListener('scroll', () => {
+      moving = true;
       clearTimeout(settle);
-      settle = window.setTimeout(() => {
-        wanted = null;
-        mark(at());
-      }, 120);
+      // a slide started by a tap can pause on a busy phone, so it gets longer until it arrives
+      settle = window.setTimeout(rest, wanted !== null && at() !== wanted ? 1500 : 120);
     }, { passive: true });
 
     /** Words that do not fit one page run on to the next. Measured on the phone that is reading. */
@@ -301,7 +314,9 @@ const TODAY_MARK = CHAPTERS.length + 1;
       if (!reel.clientWidth) return;
       // remember which chapter is open, and how far into it
       const before = slides();
-      const here = before[at()] ?? before[0];
+      // where a tap was heading, not where the slide has got to: late letters must not undo it
+      const recent = asked && performance.now() - asked.at < 2500 ? asked.page : null;
+      const here = before[recent ?? at()] ?? before[0];
       const chapter = here.dataset.mark;
       const part = before.filter((s) => s.dataset.mark === chapter).indexOf(here);
       reel.querySelectorAll('[data-extra]').forEach((extra) => extra.remove());
@@ -336,6 +351,8 @@ const TODAY_MARK = CHAPTERS.length + 1;
     const header = document.querySelector<HTMLElement>('[data-header]');
     let size = '';
     function layout() {
+      due = moving; // never pull the pages out from under a finger
+      if (moving) return;
       // the menu is taller on some screens and in one language, and the book fits under it
       if (header) scene.style.setProperty('--head', `${header.offsetHeight}px`);
       fit();
