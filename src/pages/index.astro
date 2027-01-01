@@ -9,7 +9,7 @@ import ParishEvents from '../components/home/ParishEvents.astro';
 import ParishNoticeBanner from '../components/home/ParishNoticeBanner.astro';
 import HomeHero from '../components/home/HomeHero.astro';
 import TwoNames from '../components/home/TwoNames.astro';
-import ParishStory from '../components/story/BookDesign.astro';
+import NoticeText from '../components/news/NoticeText.astro';
 import { u } from '../lib/url';
 import { loadParishJournal } from '../lib/journal/load';
 import { loadParishNotices } from '../lib/notices/load';
@@ -35,7 +35,73 @@ const SHOW_NOTICE_BANNER = true;
   <ParishNoticeboard updates={posts} />
 
   <!-- ══════════════════════════ OUR STORY ══════════════════════════ -->
-  <ParishStory />
+  <!-- The parish story in short. The whole of it is the book on About Us (docs/parish-history.md). -->
+  <section class="mx-auto max-w-[1240px] px-5 py-24 lg:px-8 lg:py-32">
+    <div class="grid items-center gap-14 lg:grid-cols-[.94fr_1.06fr] lg:gap-20">
+      <div class="relative mx-auto w-full max-w-[34rem] lg:mx-0" data-reveal>
+        <div class="absolute -top-4 -left-4 h-full w-full border border-gold-700/38" aria-hidden="true"></div>
+        <figure class="relative overflow-hidden bg-ink-900 p-2 shadow-lifted">
+          <img
+            src={u('/images/parish/church/nave.webp')}
+            alt="The painted interior and central aisle of Hamere Noah Kidane Mihret Church in Sioux Falls"
+            class="aspect-[4/5] w-full object-cover object-center"
+            loading="lazy"
+          />
+          <figcaption class="flex items-center justify-between gap-4 px-3 py-3 text-vellum-200/72">
+            <span class="text-[.78rem] leading-snug">Hamere Noah Kidane Mihret, Sioux Falls</span>
+            <span class="font-ui text-[.58rem] tracking-[.12em] text-gold-400/75 uppercase">Our parish home</span>
+          </figcaption>
+        </figure>
+        <div class="absolute -right-4 bottom-20 bg-madder-800 px-5 py-4 text-vellum-50 shadow-panel sm:-right-7 sm:px-6">
+          <span class="block font-ui text-[.6rem] tracking-[.18em] text-gold-300 uppercase">A home of prayer</span>
+          <span class="mt-1 block font-display text-[1.1rem]">West 11th Street</span>
+        </div>
+      </div>
+
+      <div data-reveal style="--reveal-delay:120ms">
+        <p class="rubric"><NoticeText english="Our parish story" amharic="የደብራችን ታሪክ" /></p>
+        <h2 class="mt-4 text-[clamp(1.9rem,4vw,2.9rem)]">
+          <NoticeText english="From a few homes" amharic="ከጥቂት ቤቶች" /><br />
+          <NoticeText english="to a church of our own." amharic="ወደ ራሳችን ቤተ ክርስቲያን።" />
+        </h2>
+        <div class="reading mt-7 text-[1.07rem] leading-[1.75] text-ink-700">
+          <p class="dropcap">
+            <NoticeText
+              english="Our parish began in 1998, when a few Ethiopians met in one another’s homes to teach each other and to sing hymns. As the faithful grew in number, places were rented for worship, and in 2002 the parish bought a very small church of its own."
+              amharic="ደብራችን በ1991 ዓ.ም. (1998) በውስን ኢትዮጵያውያን በግለሰቦች ቤት እርስ በእርስ በመማማር እና በመዝሙር ተጀመረ። የምእመኑ ቁጥር እየበዛ ሲሄድ ቦታ በመከራየት አገልግሎቱ ቀጠለ፤ በ1995 ዓ.ም. (2002) እጅግ በጣም አነስተኛ የራስ ቤተ ክርስቲያን ተገዛ።"
+            />
+          </p>
+          <p>
+            <NoticeText
+              english="In 2013 we bought the church building where we worship today. Since 2019 we have taught and raised our own deacons, and today our church is served by 3 priests and 9 deacons. Glory be to God."
+              amharic="በ2013 እንደ አውሮፓ አቆጣጠር አሁን የምንገለገልበትን ሕንጻ ቤተ ክርስቲያን ገዛን። ከ2019 ጀምሮ ዲያቆናትን እዚሁ እያስተማርን ሲሆን፣ ዛሬ ቤተ ክርስቲያናችን በ3 ቀሳውስት እና በ9 ዲያቆናት እየተገለገለች ትገኛለች። ወስብሐት ለእግዚአብሔር።"
+            />
+          </p>
+        </div>
+
+        <div class="mt-8 grid grid-cols-3 border-y border-[var(--rule)] py-5">
+          <div class="pr-3">
+            <span class="block font-display text-[1.45rem] leading-tight text-madder-800">1998</span>
+            <span class="mt-1 block font-ui text-[.62rem] leading-snug tracking-[.12em] text-ink-500 uppercase"><NoticeText english="Began in homes" amharic="በቤት ተጀመረ" /></span>
+          </div>
+          <div class="border-x border-[var(--rule)] px-3 sm:px-5">
+            <span class="block font-display text-[1.45rem] leading-tight text-madder-800">2013</span>
+            <span class="mt-1 block font-ui text-[.62rem] leading-snug tracking-[.12em] text-ink-500 uppercase"><NoticeText english="Today’s church" amharic="የዛሬው ቤተ ክርስቲያን" /></span>
+          </div>
+          <div class="pl-3 sm:pl-5">
+            <span class="block font-display text-[1.45rem] leading-tight text-madder-800">3 + 9</span>
+            <span class="mt-1 block font-ui text-[.62rem] leading-snug tracking-[.12em] text-ink-500 uppercase"><NoticeText english="Priests and deacons" amharic="ቀሳውስት እና ዲያቆናት" /></span>
+          </div>
+        </div>
+
+        <a href={u('/about#parish')}
+           class="group mt-9 inline-flex items-center gap-3 border-2 border-madder-800 bg-madder-800 px-8 py-4 font-ui text-[.95rem] font-semibold text-vellum-50 shadow-[inset_0_0_0_1px_var(--color-gold-400),0_16px_28px_-16px_rgb(59_12_16/70%)] transition-colors duration-200 hover:bg-madder-950">
+          <NoticeText english="Read our full story" amharic="ሙሉ ታሪካችንን ያንብቡ" />
+          <span class="inline-block transition-transform duration-300 group-hover:translate-x-1.5" aria-hidden="true">→</span>
+        </a>
+      </div>
+    </div>
+  </section>
 
   <!-- ══════════════════════════ ANGELIC BAND ══════════════════════════ -->
   <div
