@@ -50,6 +50,7 @@ export const PICTURES: Record<string, Picture[]> = {
     photo('together', 1.5, 'Clergy and young members of the parish before the painted wall', t('Our parish today', 'ዛሬ ደብራችን')),
     photo('clergy-seated', 1.36, 'Clergy seated in front of the painted wall', t('Clergy of the Church', 'ካህናተ ቤተ ክርስቲያን')),
     photo('hall', 1.33, 'A hall of the church with painted walls and pews', t('Inside the church', 'የቤተ ክርስቲያኑ ውስጥ')),
+    { src: '/images/parish/church/nave.webp', ratio: 0.75, alt: 'The painted interior and central aisle of Hamere Noah Kidane Mihret Church in Sioux Falls', caption: t('Inside the church', 'የቤተ ክርስቲያኑ ውስጥ') },
   ],
 };
 
