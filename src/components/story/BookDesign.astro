@@ -1,5 +1,11 @@
 ---
-/** The parish story as an illuminated book. Parchment pages that turn, rubrics in red, pictures framed like icons. */
+/**
+ * The parish story as an illuminated book.
+ *
+ * On a wide screen it is two pages that turn. On a phone it is one page at a time that slides
+ * under the finger: every page is the same size and the buttons stay put, so nothing on the
+ * screen moves. Words that do not fit one phone page run on to the next.
+ */
 import NoticeText from '../news/NoticeText.astro';
 import MeskelCross from '../ornament/MeskelCross.astro';
 import { u } from '../../lib/url';
@@ -10,83 +16,157 @@ interface Props {
 }
 const { id } = Astro.props;
 
-const tabs = [
-  { label: null },
-  ...CHAPTERS.map((c) => ({ label: c.year })),
-  { label: 'today' },
-];
+// the markers under the book: the title page, each chapter, then today
+const marks = [null, ...CHAPTERS.map((c) => c.year), 'today'];
+const TODAY_MARK = CHAPTERS.length + 1;
 ---
 
 <section id={id} class="scene" data-book-scene>
-  <div class="book" data-book tabindex="0" role="group" aria-label="The parish story as a book">
-    <!-- the title opening -->
-    <div class="spread" data-spread>
-      <div class="page left opening">
-        <MeskelCross size={120} stroke="var(--color-madder-700)" />
-        <p class="invocation"><NoticeText english={INVOCATION.en} amharic={INVOCATION.am} /></p>
-      </div>
-      <div class="page right opening">
-        <h2><NoticeText english={HEADING.en} amharic={HEADING.am} /></h2>
-        <span class="rule" aria-hidden="true"></span>
-        <p class="sub"><NoticeText english={TITLE.en} amharic={TITLE.am} /></p>
-        <button type="button" class="open" data-next><NoticeText english="Open the book" amharic="መጽሐፉን ይክፈቱ" /> <span aria-hidden="true">→</span></button>
-      </div>
-    </div>
-
-    {CHAPTERS.map((c) => (
+  <!-- ═════════════ wide screens: two pages that turn ═════════════ -->
+  <div class="wide">
+    <div class="book" data-book tabindex="0" role="group" aria-label="The parish story as a book">
       <div class="spread" data-spread>
-        <div class="page left">
-          <p class="when"><b>{c.year}</b>{c.ec && <span><NoticeText english={c.ec.en} amharic={c.ec.am} /></span>}</p>
-          <h3><NoticeText english={c.title.en} amharic={c.title.am} /></h3>
-          {c.body.map((p, i) => <p class:list={['text', i === 0 && 'first']}><NoticeText english={p.en} amharic={p.am} /></p>)}
+        <div class="page left opening">
+          <MeskelCross size={120} stroke="var(--color-madder-700)" />
+          <p class="invocation"><NoticeText english={INVOCATION.en} amharic={INVOCATION.am} /></p>
+        </div>
+        <div class="page right opening">
+          <h2><NoticeText english={HEADING.en} amharic={HEADING.am} /></h2>
+          <span class="rule" aria-hidden="true"></span>
+          <p class="sub"><NoticeText english={TITLE.en} amharic={TITLE.am} /></p>
+          <button type="button" class="open" data-next><NoticeText english="Open the book" amharic="መጽሐፉን ይክፈቱ" /> <span aria-hidden="true">→</span></button>
+        </div>
+      </div>
+
+      {CHAPTERS.map((c) => (
+        <div class="spread" data-spread>
+          <div class="page left story-page">
+            <p class="when"><b>{c.year}</b>{c.ec && <span><NoticeText english={c.ec.en} amharic={c.ec.am} /></span>}</p>
+            <h3><NoticeText english={c.title.en} amharic={c.title.am} /></h3>
+            {c.body.map((p, i) => <p class:list={['text', i === 0 && 'first']}><NoticeText english={p.en} amharic={p.am} /></p>)}
+          </div>
+          <div class="page right plate">
+            <figure>
+              <span class="arch"><img src={u(c.photo.src)} alt={c.photo.alt} loading="lazy" /></span>
+              <figcaption><NoticeText english={c.photo.caption.en} amharic={c.photo.caption.am} /></figcaption>
+            </figure>
+          </div>
+        </div>
+      ))}
+
+      <div class="spread" data-spread>
+        <div class="page left story-page">
+          <p class="when"><b><NoticeText english={TODAY.label.en} amharic={TODAY.label.am} /></b></p>
+          <div class="counts">
+            <p><b>3</b><span><NoticeText english={TODAY.priests.en} amharic={TODAY.priests.am} /></span></p>
+            <p><b>9</b><span><NoticeText english={TODAY.deacons.en} amharic={TODAY.deacons.am} /></span></p>
+          </div>
+          <p class="text"><NoticeText english={TODAY.body.en} amharic={TODAY.body.am} /></p>
+          <p class="glory"><NoticeText english={DOXOLOGY.en} amharic={DOXOLOGY.am} /></p>
         </div>
         <div class="page right plate">
           <figure>
-            <img src={u(c.photo.src)} alt={c.photo.alt} />
-            <figcaption><NoticeText english={c.photo.caption.en} amharic={c.photo.caption.am} /></figcaption>
+            <span class="arch"><img src={u(TODAY.photo.src)} alt={TODAY.photo.alt} loading="lazy" /></span>
+            <figcaption><NoticeText english={TODAY.photo.caption.en} amharic={TODAY.photo.caption.am} /></figcaption>
           </figure>
         </div>
       </div>
-    ))}
+    </div>
 
-    <div class="spread" data-spread>
-      <div class="page left closing">
+    <div class="controls">
+      <button type="button" class="turn" data-prev><span aria-hidden="true">←</span> <NoticeText english="Back" amharic="ወደ ኋላ" /></button>
+      <div class="markers">
+        {marks.map((label, i) => (
+          <button type="button" class="marker" data-goto={i}>
+            {label === null ? <span aria-hidden="true">✚</span> : label === 'today' ? <NoticeText english={TODAY.label.en} amharic={TODAY.label.am} /> : label}
+            {label === null && <span class="sr-only">Title page</span>}
+          </button>
+        ))}
+      </div>
+      <button type="button" class="turn" data-next><NoticeText english="Next" amharic="ቀጥል" /> <span aria-hidden="true">→</span></button>
+    </div>
+  </div>
+
+  <!-- ═════════════ phones: one page at a time ═════════════ -->
+  <div class="narrow">
+    <div class="reel" data-reel tabindex="0" role="group" aria-label="The parish story as a book">
+      <div class="slide cover" data-mark="0">
+        <MeskelCross size={76} stroke="var(--color-madder-700)" />
+        <p class="invocation"><NoticeText english={INVOCATION.en} amharic={INVOCATION.am} /></p>
+        <h2><NoticeText english={HEADING.en} amharic={HEADING.am} /></h2>
+        <span class="rule" aria-hidden="true"></span>
+        <p class="sub"><NoticeText english={TITLE.en} amharic={TITLE.am} /></p>
+        <button type="button" class="open" data-forward><NoticeText english="Open the book" amharic="መጽሐፉን ይክፈቱ" /> <span aria-hidden="true">→</span></button>
+      </div>
+
+      {CHAPTERS.map((c, i) => (
+        <>
+          <div class="slide picture" data-mark={i + 1}>
+            <figure>
+              <span class="arch"><img src={u(c.photo.src)} alt={c.photo.alt} loading="lazy" /></span>
+              <figcaption><NoticeText english={c.photo.caption.en} amharic={c.photo.caption.am} /></figcaption>
+            </figure>
+            <p class="when"><b>{c.year}</b>{c.ec && <span><NoticeText english={c.ec.en} amharic={c.ec.am} /></span>}</p>
+            <h3><NoticeText english={c.title.en} amharic={c.title.am} /></h3>
+          </div>
+          <div class="slide words" data-mark={i + 1}>
+            <p class="running"><b>{c.year}</b> <NoticeText english={c.title.en} amharic={c.title.am} /></p>
+            <div class="window">
+              <div class="flow">
+                {c.body.map((p, n) => <p class:list={['text', n === 0 && 'first']}><NoticeText english={p.en} amharic={p.am} /></p>)}
+              </div>
+            </div>
+          </div>
+        </>
+      ))}
+
+      <div class="slide picture" data-mark={TODAY_MARK}>
+        <figure>
+          <span class="arch"><img src={u(TODAY.photo.src)} alt={TODAY.photo.alt} loading="lazy" /></span>
+          <figcaption><NoticeText english={TODAY.photo.caption.en} amharic={TODAY.photo.caption.am} /></figcaption>
+        </figure>
         <p class="when"><b><NoticeText english={TODAY.label.en} amharic={TODAY.label.am} /></b></p>
         <div class="counts">
           <p><b>3</b><span><NoticeText english={TODAY.priests.en} amharic={TODAY.priests.am} /></span></p>
           <p><b>9</b><span><NoticeText english={TODAY.deacons.en} amharic={TODAY.deacons.am} /></span></p>
         </div>
-        <p class="text"><NoticeText english={TODAY.body.en} amharic={TODAY.body.am} /></p>
-        <p class="glory"><NoticeText english={DOXOLOGY.en} amharic={DOXOLOGY.am} /></p>
       </div>
-      <div class="page right plate">
-        <figure>
-          <img class="priests" src={u(TODAY.photo.src)} alt={TODAY.photo.alt} />
-          <figcaption><NoticeText english={TODAY.photo.caption.en} amharic={TODAY.photo.caption.am} /></figcaption>
-        </figure>
+      <div class="slide words" data-mark={TODAY_MARK}>
+        <p class="running"><b><NoticeText english={TODAY.label.en} amharic={TODAY.label.am} /></b></p>
+        <div class="window">
+          <div class="flow">
+            <p class="text first"><NoticeText english={TODAY.body.en} amharic={TODAY.body.am} /></p>
+            <p class="glory"><NoticeText english={DOXOLOGY.en} amharic={DOXOLOGY.am} /></p>
+          </div>
+        </div>
       </div>
     </div>
-  </div>
 
-  <div class="controls">
-    <button type="button" class="turn" data-prev><span aria-hidden="true">←</span> <NoticeText english="Back" amharic="ወደ ኋላ" /></button>
-    <div class="markers">
-      {tabs.map((t, i) => (
-        <button type="button" class="marker" data-goto={i}>
-          {t.label === null ? <span aria-hidden="true">✚</span> : t.label === 'today' ? <NoticeText english={TODAY.label.en} amharic={TODAY.label.am} /> : t.label}
-          {t.label === null && <span class="sr-only">Title page</span>}
-        </button>
-      ))}
+    <div class="thumbs">
+      <div class="years">
+        {marks.map((label, i) => (
+          <button type="button" class="marker" data-year={i}>
+            {label === null ? <span aria-hidden="true">✚</span> : label === 'today' ? <NoticeText english={TODAY.label.en} amharic={TODAY.label.am} /> : label}
+            {label === null && <span class="sr-only">Title page</span>}
+          </button>
+        ))}
+      </div>
+      <div class="row">
+        <button type="button" class="turn" data-back><span aria-hidden="true">←</span> <NoticeText english="Back" amharic="ወደ ኋላ" /></button>
+        <span class="count" data-count></span>
+        <button type="button" class="turn" data-forward><NoticeText english="Next" amharic="ቀጥል" /> <span aria-hidden="true">→</span></button>
+      </div>
     </div>
-    <button type="button" class="turn" data-next><NoticeText english="Next" amharic="ቀጥል" /> <span aria-hidden="true">→</span></button>
   </div>
 </section>
 
 <script>
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const narrow = matchMedia('(max-width: 52rem)');
+  /** the space between two columns of words, the same as `column-gap` below */
+  const GAP = 40;
 
   for (const scene of document.querySelectorAll<HTMLElement>('[data-book-scene]')) {
+    // ───────────── wide screens: two pages that turn ─────────────
     const book = scene.querySelector<HTMLElement>('[data-book]')!;
     const spreads = [...book.querySelectorAll<HTMLElement>(':scope > [data-spread]')];
     const prev = scene.querySelector<HTMLButtonElement>('.controls [data-prev]')!;
@@ -100,7 +180,6 @@ const tabs = [
     function show(i: number) {
       current = i;
       spreads.forEach((spread, n) => {
-        spread.classList.toggle('here', n === i);
         spread.querySelectorAll('.page').forEach((page) => page.classList.toggle('show', n === i));
       });
       prev.disabled = i === 0;
@@ -121,46 +200,27 @@ const tabs = [
     function turnTo(target: number) {
       const to = Math.max(0, Math.min(spreads.length - 1, target));
       if (to === current || turning) return;
-      // on a phone the buttons sit under the page, so bring the new page up from its top
-      const header = document.querySelector<HTMLElement>('[data-header]')?.offsetHeight ?? 0;
-      if (narrow.matches && book.getBoundingClientRect().top < header) book.scrollIntoView({ block: 'start' });
       const forward = to > current;
       const from = current;
       if (still) return show(to);
       turning = true;
 
       const leaf = document.createElement('div');
-      let frames: Keyframe[];
-      if (narrow.matches) {
-        // one page at a time: the old page swings away, or the new one swings back over it
-        const [under, over] = forward ? [to, from] : [from, to];
-        leaf.className = 'leaf single';
-        const front = document.createElement('div');
-        front.className = 'face front';
-        const copy = spreads[over].cloneNode(true) as HTMLElement;
-        copy.classList.add('here', 'copy');
-        copy.querySelectorAll('.page').forEach((p) => p.classList.add('show'));
-        front.append(copy);
-        leaf.append(front);
-        show(under);
-        const away = { transform: 'rotateY(-96deg)', opacity: 0.2 };
-        const flat = { transform: 'rotateY(0deg)', opacity: 1 };
-        frames = forward ? [flat, away] : [away, flat];
-      } else {
-        leaf.className = `leaf ${forward ? 'from-right' : 'from-left'}`;
-        leaf.append(
-          face(pageOf(from, forward ? 'right' : 'left'), 'front'),
-          face(pageOf(to, forward ? 'left' : 'right'), 'back'),
-        );
-        // under the turning leaf: one old page stays, one new page is uncovered
-        show(to);
-        pageOf(to, forward ? 'left' : 'right').classList.remove('show');
-        pageOf(from, forward ? 'left' : 'right').classList.add('show');
-        frames = [{ transform: 'rotateY(0deg)' }, { transform: `rotateY(${forward ? -180 : 180}deg)` }];
-      }
+      leaf.className = `leaf ${forward ? 'from-right' : 'from-left'}`;
+      leaf.append(
+        face(pageOf(from, forward ? 'right' : 'left'), 'front'),
+        face(pageOf(to, forward ? 'left' : 'right'), 'back'),
+      );
+      // under the turning leaf: one old page stays, one new page is uncovered
+      show(to);
+      pageOf(to, forward ? 'left' : 'right').classList.remove('show');
+      pageOf(from, forward ? 'left' : 'right').classList.add('show');
 
       book.append(leaf);
-      const turn = leaf.animate(frames, { duration: narrow.matches ? 560 : 1000, easing: 'cubic-bezier(.45,.05,.25,1)', fill: 'forwards' });
+      const turn = leaf.animate(
+        [{ transform: 'rotateY(0deg)' }, { transform: `rotateY(${forward ? -180 : 180}deg)` }],
+        { duration: 1000, easing: 'cubic-bezier(.45,.05,.25,1)', fill: 'forwards' },
+      );
       turn.onfinish = () => {
         show(to);
         leaf.remove();
@@ -175,27 +235,178 @@ const tabs = [
       if (e.key === 'ArrowRight') turnTo(current + 1);
       if (e.key === 'ArrowLeft') turnTo(current - 1);
     });
-    let x = 0;
-    let y = 0;
-    book.addEventListener('touchstart', (e) => ({ clientX: x, clientY: y } = e.changedTouches[0]), { passive: true });
-    book.addEventListener('touchend', (e) => {
-      const dx = e.changedTouches[0].clientX - x;
-      if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(e.changedTouches[0].clientY - y) * 1.4) turnTo(current + (dx < 0 ? 1 : -1));
+
+    /** Each chapter gets the largest type that still fits its page, so short ones do not look bare. */
+    function fit() {
+      if (!book.offsetWidth) return;
+      for (const page of book.querySelectorAll<HTMLElement>(':scope > .spread > .story-page')) {
+        const style = getComputedStyle(page);
+        const room = parseFloat(style.minHeight);
+        for (const size of [1.3, 1.22, 1.15, 1.08, 1.02]) {
+          page.style.setProperty('--type', `${size}rem`);
+          const used = page.lastElementChild!.getBoundingClientRect().bottom - page.getBoundingClientRect().top;
+          if (used + parseFloat(style.paddingBottom) <= room) break;
+        }
+      }
+    }
+
+    // ───────────── phones: pages that slide under the finger ─────────────
+    const reel = scene.querySelector<HTMLElement>('[data-reel]')!;
+    const back = scene.querySelector<HTMLButtonElement>('[data-back]')!;
+    const forwards = [...scene.querySelectorAll<HTMLButtonElement>('.thumbs [data-forward]')];
+    const count = scene.querySelector<HTMLElement>('[data-count]')!;
+    const years = [...scene.querySelectorAll<HTMLButtonElement>('[data-year]')];
+    let wanted: number | null = null;
+    let settle = 0;
+
+    const slides = () => [...reel.querySelectorAll<HTMLElement>(':scope > .slide')];
+    const at = () => Math.round(reel.scrollLeft / Math.max(1, reel.clientWidth));
+
+    function mark(i: number) {
+      const all = slides();
+      count.textContent = `${i + 1} / ${all.length}`;
+      back.disabled = i <= 0;
+      forwards.forEach((b) => (b.disabled = i >= all.length - 1));
+      years.forEach((b, n) => b.setAttribute('aria-current', String(n === Number(all[i]?.dataset.mark))));
+    }
+
+    function slideTo(i: number, behavior: ScrollBehavior = still ? 'instant' : 'smooth') {
+      const to = Math.max(0, Math.min(slides().length - 1, i));
+      wanted = behavior === 'smooth' ? to : null;
+      reel.scrollTo({ left: to * reel.clientWidth, behavior });
+      mark(to);
+    }
+
+    back.addEventListener('click', () => slideTo((wanted ?? at()) - 1));
+    scene.querySelectorAll('[data-forward]').forEach((b) => b.addEventListener('click', () => slideTo((wanted ?? at()) + 1)));
+    years.forEach((b, n) => b.addEventListener('click', () => {
+      // a far jump goes straight there; sliding past every page between would blur by
+      slideTo(slides().findIndex((s) => Number(s.dataset.mark) === n), 'instant');
+    }));
+    reel.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      e.preventDefault();
+      slideTo((wanted ?? at()) + (e.key === 'ArrowRight' ? 1 : -1));
+    });
+    reel.addEventListener('scroll', () => {
+      clearTimeout(settle);
+      settle = window.setTimeout(() => {
+        wanted = null;
+        mark(at());
+      }, 120);
     }, { passive: true });
+
+    /** Words that do not fit one page run on to the next. Measured on the phone that is reading. */
+    function paginate() {
+      if (!reel.clientWidth) return;
+      // remember which chapter is open, and how far into it
+      const before = slides();
+      const here = before[at()] ?? before[0];
+      const chapter = here.dataset.mark;
+      const part = before.filter((s) => s.dataset.mark === chapter).indexOf(here);
+      reel.querySelectorAll('[data-extra]').forEach((extra) => extra.remove());
+
+      for (const slide of reel.querySelectorAll<HTMLElement>(':scope > .words')) {
+        const flow = slide.querySelector<HTMLElement>('.flow')!;
+        const width = flow.parentElement!.clientWidth;
+        flow.style.transform = '';
+        flow.style.columnWidth = `${width}px`;
+        const pagesAt = (size: number) => {
+          flow.style.fontSize = `${size}rem`;
+          return Math.max(1, Math.round((flow.scrollWidth + GAP) / (width + GAP)));
+        };
+        const pages = pagesAt(1.02);
+        for (const size of [1.22, 1.14, 1.08, 1.02]) if (pagesAt(size) <= pages) break;
+        let last = slide;
+        for (let page = 1; page < pages; page++) {
+          const extra = slide.cloneNode(true) as HTMLElement;
+          extra.setAttribute('data-extra', '');
+          extra.setAttribute('aria-hidden', 'true'); // the first page already holds all the words
+          extra.querySelector<HTMLElement>('.flow')!.style.transform = `translateX(${-page * (width + GAP)}px)`;
+          last.after(extra);
+          last = extra;
+        }
+      }
+
+      const same = slides().filter((s) => s.dataset.mark === chapter);
+      slideTo(slides().indexOf(same[Math.max(0, Math.min(part, same.length - 1))]), 'instant');
+    }
+
+    // ───────────── both ─────────────
+    const header = document.querySelector<HTMLElement>('[data-header]');
+    let size = '';
+    function layout() {
+      // the menu is taller on some screens and in one language, and the book fits under it
+      if (header) scene.style.setProperty('--head', `${header.offsetHeight}px`);
+      fit();
+      paginate();
+    }
+    // lay out again only when the room changes, not when a phone's address bar comes and goes
+    function layoutIfResized() {
+      const now = `${reel.clientWidth}x${reel.clientHeight} ${book.offsetWidth} ${innerWidth > 832 ? innerHeight : 0}`;
+      if (now === size) return;
+      size = now;
+      layout();
+    }
 
     scene.classList.add('is-book');
     show(0);
+    addEventListener('resize', layoutIfResized, { passive: true });
+    // the words change with the language, and again when their letters arrive
+    new MutationObserver(layout).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+    document.fonts.addEventListener('loadingdone', layout);
+    layoutIfResized();
+    document.fonts.ready.then(layout);
   }
 </script>
 
 <style>
   .scene {
-    padding: 1.5rem 1.25rem; overflow: hidden; scroll-margin-top: 4.75rem;
+    --parch: #f8efd9;
+    padding: 1.5rem 1.25rem; overflow: hidden; scroll-margin-top: var(--head, 4.75rem);
     background: radial-gradient(70rem 40rem at 50% 30%, var(--color-madder-800), var(--color-madder-950) 75%);
   }
+  .narrow { display: none; }
+
+  /* ── what both kinds of page share ── */
+  .invocation { font-family: var(--font-serif); line-height: 1.8; color: var(--color-madder-800); }
+  h2 { line-height: 1.2; color: var(--color-madder-800); }
+  .rule { flex: none; width: 7rem; height: 5px; border-block: 1px solid var(--color-gold-700); }
+  .open { background: var(--color-madder-800); color: var(--color-gold-200); border: 1px solid var(--color-gold-600); box-shadow: 0 0 0 4px var(--color-madder-800); cursor: pointer; }
+  .when { display: flex; align-items: baseline; flex-wrap: wrap; gap: .4rem 1rem; color: var(--color-madder-700); }
+  .when b { font-family: var(--font-display); font-weight: 600; line-height: 1.1; }
+  .when span { font-size: .9rem; color: var(--color-gold-900); }
+  h3 { color: var(--color-madder-700); line-height: 1.4; }
+  /* the red initial the scribes opened a chapter with */
+  .first::first-letter { float: left; padding: .12em .14em 0 0; font-size: 3.1em; line-height: .95; color: var(--color-madder-700); }
+  .glory { text-align: center; font-family: var(--font-serif); color: var(--color-madder-700); }
+  .invocation, .sub, h3, figcaption { text-wrap: balance; }
+
+  /* a picture framed like an icon */
+  figure { margin: 0; text-align: center; }
+  .arch {
+    display: block; overflow: hidden; isolation: isolate; transform: translateZ(0); background: var(--color-madder-900); container-type: size;
+    border-radius: 50% 50% 2px 2px / 32% 32% 2px 2px; border: 6px solid var(--color-madder-800);
+    box-shadow: 0 0 0 2px var(--color-gold-600), 0 0 0 9px var(--parch), 0 0 0 11px var(--color-gold-600), 0 24px 36px -18px rgb(60 30 5 / 60%);
+  }
+  .arch img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  /* The priests stand low in their pictures, and the picture box is tall on one screen and wide on
+     another. `--head` is how far down the picture to start (as a share of its width: the three
+     pictures are all 3:4), so a face is never sliced off; `--near` is how much closer to frame it.
+     The first position is for browsers without container units. */
+  .arch img[src*='kesis-'], .arch img[src*='clergy-together'] {
+    object-position: 50% 62%;
+    object-position: 50% max(var(--head), 100cqh / var(--near) - 133.33cqw);
+    transform: scale(var(--near)); transform-origin: 50% 0;
+  }
+  .arch img[src*='kesis-abebe'] { --head: -61cqw; --near: 1.3; }
+  .arch img[src*='kesis-ermiyas'] { --head: -53cqw; --near: 1.25; }
+  .arch img[src*='clergy-together'] { --head: -55cqw; --near: 1; }
+  figcaption { color: var(--color-madder-800); }
+
+  /* ── wide screens ── */
   .book {
-    --parch: #f8efd9;
-    position: relative; max-width: 1120px; margin: 0 auto; perspective: 2600px; touch-action: pan-y;
+    position: relative; max-width: 1120px; margin: 0 auto; perspective: 2600px;
     background:
       linear-gradient(90deg, transparent calc(50% - 3.5rem), rgb(96 60 20 / 16%) calc(50% - .6rem), rgb(60 34 10 / 36%) 50%, rgb(96 60 20 / 16%) calc(50% + .6rem), transparent calc(50% + 3.5rem)),
       radial-gradient(120% 90% at 50% 50%, var(--parch) 55%, #ecdcb4);
@@ -212,42 +423,37 @@ const tabs = [
 
   /* sized so the book and its buttons share one laptop screen */
   .page { min-height: clamp(26rem, calc(100vh - 14rem), 40rem); padding: 1.5rem clamp(1.5rem, 4vw, 3.6rem); display: flex; flex-direction: column; justify-content: center; color: var(--color-ink-900); }
+  /* every chapter begins at the same height, so the year and title do not move from page to page */
+  .story-page { justify-content: flex-start; padding-top: clamp(1.8rem, 7vh, 4rem); }
   .opening { align-items: center; text-align: center; }
-  .invocation { margin-top: 2rem; max-width: 24rem; font-family: var(--font-serif); font-size: 1.45rem; line-height: 1.8; color: var(--color-madder-800); }
-  h2 { font-size: clamp(2.6rem, 5.5vw, 4.4rem); line-height: 1.2; color: var(--color-madder-800); }
-  .rule { width: 7rem; height: 5px; margin: 1.4rem 0; border-block: 1px solid var(--color-gold-700); }
-  .sub { max-width: 26rem; font-size: 1.15rem; line-height: 1.85; }
-  .open { margin-top: 2.2rem; padding: .8rem 1.6rem; background: var(--color-madder-800); color: var(--color-gold-200); border: 1px solid var(--color-gold-600); box-shadow: 0 0 0 4px var(--color-madder-800); cursor: pointer; }
-
-  .when { display: flex; align-items: baseline; flex-wrap: wrap; gap: .4rem 1rem; color: var(--color-madder-700); }
-  .when b { font-family: var(--font-display); font-size: 2.6rem; font-weight: 600; line-height: 1.1; }
-  .when span { font-size: .9rem; color: var(--color-gold-900); }
-  h3 { margin-top: .3rem; padding-bottom: .5rem; border-bottom: 1px solid var(--color-gold-600); font-size: clamp(1.35rem, 2.4vw, 1.8rem); line-height: 1.4; color: var(--color-madder-700); }
-  .text { margin-top: .75rem; font-size: 1.02rem; line-height: 1.7; }
-  /* the red initial the scribes opened a chapter with */
-  .first::first-letter { float: left; padding: .12em .14em 0 0; font-size: 3.1em; line-height: .95; color: var(--color-madder-700); }
+  .opening .invocation { margin-top: 2rem; max-width: 24rem; font-size: 1.45rem; }
+  .opening h2 { font-size: clamp(2.6rem, 5.5vw, 4.4rem); }
+  .opening .rule { margin: 1.4rem 0; }
+  .opening .sub { max-width: 26rem; font-size: 1.15rem; line-height: 1.85; }
+  .opening .open { margin-top: 2.2rem; padding: .8rem 1.6rem; }
+  .page .when b { font-size: 2.8rem; }
+  .page h3 { margin-top: .4rem; padding-bottom: .6rem; border-bottom: 1px solid var(--color-gold-600); font-size: clamp(1.35rem, 2.4vw, 1.8rem); }
+  .page .text { margin-top: .85rem; font-size: var(--type, 1.02rem); line-height: 1.7; }
+  .page .glory { margin-top: 1.4rem; font-size: 1.3rem; }
 
   .plate { align-items: center; }
-  .plate figure { margin: 0; width: 100%; max-width: min(24rem, calc((100vh - 23rem) * .8)); min-width: 17rem; text-align: center; }
-  .plate img {
-    display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover;
-    border-radius: 50% 50% 2px 2px / 32% 32% 2px 2px; border: 6px solid var(--color-madder-800);
-    box-shadow: 0 0 0 2px var(--color-gold-600), 0 0 0 9px var(--parch), 0 0 0 11px var(--color-gold-600), 0 24px 36px -18px rgb(60 30 5 / 60%);
-  }
-  .plate img[src*='/clergy/kesis-'] { object-position: 50% 70%; }
-  .plate img.priests { object-position: 50% 80%; }
-  figcaption { margin-top: 1.25rem; font-size: .95rem; color: var(--color-madder-800); }
-  figcaption::before { content: '✚'; display: block; margin-bottom: .3rem; font-size: .7rem; color: var(--color-gold-700); }
+  .plate figure { width: 100%; max-width: min(24rem, calc((100vh - 23rem) * .8)); min-width: 17rem; }
+  .plate .arch { aspect-ratio: 4 / 5; }
+  .plate figcaption { margin-top: 1.25rem; font-size: .95rem; }
+  .plate figcaption::before { content: '✚'; display: block; margin-bottom: .3rem; font-size: .7rem; color: var(--color-gold-700); }
 
-  .counts { display: flex; gap: 3rem; margin-top: .6rem; border-block: 1px solid var(--color-gold-600); padding-block: .8rem; }
+  .counts { display: flex; gap: 3rem; border-block: 1px solid var(--color-gold-600); padding-block: .8rem; }
   .counts p { display: flex; align-items: baseline; gap: .6rem; }
-  .counts b { font-family: var(--font-display); font-size: 4rem; line-height: 1; color: var(--color-madder-700); }
-  .glory { margin-top: 1.6rem; text-align: center; font-family: var(--font-serif); font-size: 1.3rem; color: var(--color-madder-700); }
+  .counts b { font-family: var(--font-display); line-height: 1; color: var(--color-madder-700); }
+  .page .counts { margin-top: .6rem; }
+  .page .counts b { font-size: 4rem; }
 
   .controls { display: flex; align-items: center; justify-content: space-between; gap: 1rem; max-width: 1120px; margin: 1.35rem auto 0; }
-  .scene:not(:global(.is-book)) .controls, .scene:not(:global(.is-book)) .open { display: none; }
+  .scene:not(:global(.is-book)) .controls, .scene:not(:global(.is-book)) .open, .scene:not(:global(.is-book)) .thumbs { display: none; }
   .turn { flex: none; min-width: 7.5rem; padding: .75rem 1.2rem; border: 1px solid var(--color-gold-500); color: var(--color-gold-200); cursor: pointer; }
-  .turn:hover:not(:disabled) { background: var(--color-gold-500); color: var(--color-madder-950); }
+  @media (hover: hover) {
+    .turn:hover:not(:disabled) { background: var(--color-gold-500); color: var(--color-madder-950); }
+  }
   .turn:disabled { opacity: .3; cursor: default; }
   /* leather page markers, one for each year */
   .markers { display: flex; flex-wrap: wrap; justify-content: center; gap: .35rem; }
@@ -258,29 +464,105 @@ const tabs = [
   .scene :global(.leaf) { position: absolute; top: 0; height: 100%; z-index: 5; transform-style: preserve-3d; pointer-events: none; }
   .scene :global(.leaf.from-right) { left: 50%; width: 50%; transform-origin: 0 50%; }
   .scene :global(.leaf.from-left) { left: 0; width: 50%; transform-origin: 100% 50%; }
-  .scene :global(.leaf.single) { left: 0; width: 100%; transform-origin: 0 50%; }
   .scene :global(.face) {
-    position: absolute; inset: 0; overflow: hidden; backface-visibility: hidden;
+    position: absolute; inset: 0; overflow: hidden; -webkit-backface-visibility: hidden; backface-visibility: hidden;
     background: radial-gradient(120% 90% at 50% 50%, var(--parch) 55%, #ecdcb4); box-shadow: 0 0 34px rgb(60 34 10 / 30%);
   }
   .scene :global(.face.back) { transform: rotateY(180deg); }
   .scene :global(.face > .page) { height: 100%; }
 
-  /* a phone: one page at a time, the picture above the words */
-  @media (max-width: 52rem) {
-    .scene { padding-inline: 1.1rem; }
-    .book { scroll-margin-top: 5rem; }
-    .book { background: radial-gradient(130% 70% at 50% 30%, var(--parch) 60%, #ecdcb4); }
-    .spread { grid-template-columns: minmax(0, 1fr); align-content: start; }
-    .scene:global(.is-book) .book > .spread:not(:global(.here)) { display: none; }
-    .scene :global(.copy.spread) { display: grid; grid-template-columns: minmax(0, 1fr); }
-    .page { min-height: 0; padding: 1.6rem 1.3rem; }
-    .spread:first-child .page { padding-block: 2.6rem; }
-    .plate { order: -1; padding-top: 2rem; padding-bottom: .4rem; }
-    .plate figure { max-width: 17rem; min-width: 0; }
-    .plate img { aspect-ratio: 1; }
-    .when b { font-size: 2rem; }
-    .controls { flex-wrap: wrap; justify-content: center; }
-    .markers { order: -1; width: 100%; }
+  /* ── phones: one page at a time ── */
+  @media (max-width: 52rem), (max-height: 32rem) {
+    .wide { display: none; }
+    .narrow { display: block; max-width: 34rem; margin: 0 auto; }
+    .scene { padding: .9rem .8rem .8rem; scroll-margin-top: var(--head, 3.6rem); }
+
+    /* one size for every page, measured from the screen, so nothing moves when it turns.
+       `svh` is the screen with the address bar showing, so the bar coming and going changes nothing */
+    .reel {
+      display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none;
+      height: clamp(20rem, calc(100vh - var(--head, 4rem) - 8.4rem), 40rem);
+      height: clamp(20rem, calc(100svh - var(--head, 4rem) - 8.4rem), 40rem);
+      border-radius: 6px; background: var(--parch);
+      box-shadow: 0 0 0 5px #4a1015, 0 0 0 7px var(--color-gold-600), 0 0 0 10px #2b070a, 0 24px 40px -18px rgb(0 0 0 / 70%);
+    }
+    .reel::-webkit-scrollbar { display: none; }
+    .slide {
+      flex: 0 0 100%; min-width: 0; height: 100%; overflow: hidden; scroll-snap-align: start; scroll-snap-stop: always;
+      display: flex; flex-direction: column; padding: 1.1rem 1.25rem; color: var(--color-ink-900);
+      /* the shadow of the binding down the left side */
+      background: linear-gradient(90deg, rgb(96 60 20 / 24%), rgb(96 60 20 / 7%) .6rem, transparent 1.4rem), radial-gradient(130% 80% at 50% 40%, var(--parch) 60%, #ecdcb4);
+    }
+
+    .cover { align-items: center; justify-content: center; text-align: center; }
+    .cover :global(svg) { flex: none; width: clamp(46px, 9svh, 76px); height: auto; }
+    .cover .invocation { margin-top: .9rem; font-size: 1.02rem; line-height: 1.7; }
+    .cover h2 { margin-top: .9rem; font-size: 2.5rem; }
+    .cover .rule { margin: .7rem 0; }
+    .cover .sub { font-size: .95rem; line-height: 1.7; }
+    .cover .open { margin-top: 1.1rem; padding: .7rem 1.4rem; }
+
+    /* a picture page: the picture takes whatever the year and title leave */
+    .picture { text-align: center; padding-top: 1.3rem; }
+    .picture figure { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; padding-inline: .5rem; }
+    .picture .arch { flex: 1 1 0; min-height: 0; }
+    .picture figcaption { margin-top: 1rem; font-size: .8rem; }
+    .picture .when { justify-content: center; margin-top: .7rem; }
+    .picture .when b { font-size: 2.3rem; }
+    .picture h3 { margin-top: .2rem; font-size: 1.25rem; }
+    .picture .counts { justify-content: center; gap: 2.2rem; margin-top: .4rem; padding-block: .4rem; }
+    .picture .counts b { font-size: 2.4rem; }
+
+    /* a words page: where you are at the top, then the words */
+    .running { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 .6rem; padding-bottom: .5rem; border-bottom: 1px solid var(--color-gold-600); font-size: .88rem; color: var(--color-gold-900); }
+    .running b { font-family: var(--font-display); font-size: 1.5rem; font-weight: 600; color: var(--color-madder-700); }
+    .window { flex: 1 1 0; min-height: 0; margin-top: .9rem; overflow: hidden; }
+    .flow { height: 100%; column-gap: 40px; column-fill: auto; font-size: 1.02rem; line-height: 1.75; orphans: 2; widows: 2; }
+    .flow .text { break-inside: avoid; -webkit-column-break-inside: avoid; }
+    .flow .text + .text { margin-top: .75em; }
+    .flow .glory { margin-top: 1.4em; font-size: 1.15em; }
+
+    .thumbs { margin-top: 1.1rem; }
+    .years { display: flex; gap: 2px; }
+    .years .marker { flex: 1 1 auto; min-width: 0; padding: .45rem 0; font-size: clamp(.6rem, 2.9vw, .72rem); white-space: nowrap; }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-top: .6rem; }
+    .row .turn { min-width: 7rem; min-height: 2.75rem; padding: .5rem 1rem; }
+    .count { font-size: .8rem; color: var(--color-gold-300); font-variant-numeric: tabular-nums; }
+
+    /* without scripts the words cannot be split into pages, so they scroll */
+    .scene:not(:global(.is-book)) .window { overflow-y: auto; }
+  }
+
+  /* the smallest phones: the cover without its cross, set a little closer */
+  @media (max-width: 52rem) and (max-height: 36rem) {
+    .cover { padding-block: .7rem; }
+    .cover :global(svg) { display: none; }
+    .cover .invocation { margin-top: 0; font-size: .92rem; line-height: 1.6; }
+    .cover h2 { margin-top: .4rem; font-size: 2rem; }
+    .cover .rule { margin: .45rem 0; }
+    .cover .sub { font-size: .88rem; line-height: 1.6; }
+    .cover .open { margin-top: .8rem; padding: .6rem 1.2rem; }
+  }
+
+  /* a phone held sideways: the picture beside its year */
+  @media (max-height: 32rem) {
+    .narrow { max-width: 44rem; }
+    .scene { padding-block: .4rem; }
+    .reel { height: clamp(11rem, calc(100svh - var(--head, 4.6rem) - 4.6rem), 22rem); }
+    /* no room for the years: Back and Next stay on the screen with the page */
+    .years { display: none; }
+    .thumbs { margin-top: .6rem; }
+    .row { margin-top: 0; }
+    .slide { padding-block: .6rem; }
+    .cover h2 { margin-top: 0; font-size: 1.7rem; }
+    .cover .rule { display: none; }
+    .cover .open { margin-top: .5rem; }
+    .picture { padding-top: .8rem; }
+    .cover :global(svg), .cover .invocation { display: none; }
+    .picture { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: 1fr auto auto 1fr; column-gap: 1.25rem; align-items: center; }
+    .picture figure { grid-column: 1; grid-row: 1 / -1; height: 100%; }
+    .picture .when, .picture h3, .picture .counts { grid-column: 2; }
+    .picture .when { grid-row: 2; }
+    .picture h3, .picture .counts { grid-row: 3; }
   }
 </style>
