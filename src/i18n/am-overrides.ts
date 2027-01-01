@@ -533,6 +533,24 @@ const amharicOverrides: Record<string, string> = {
     'በኢትዮጵያ ኦርቶዶክስ ተዋሕዶ ቤተ ክርስቲያን ክህነት ከእግዚአብሔር የተሰጠ ቅዱስ ጸጋና ታላቅ አደራ ነው። መንፈሳዊ አባቶቻችን ወንጌልን በማስተማር፣ ቅዱሳት ምሥጢራትን በመፈጸም፣ ምእመናንን በጸሎት፣ በምክርና በቡራኬ በመምራት መንጋውን በፍቅር ይጠብቃሉ።',
   'Our deacons assist the priests during the Divine Liturgy and other sacred services, read the Holy Scriptures, and call the faithful to prayer. United in the love of Christ, priests, deacons, and parishioners serve together for the glory of God and the growth of His Church.':
     'ዲያቆናትም በቅዳሴና በሌሎች ቅዱሳት ሥርዓታት ካህናትን በማገዝ፣ ቅዱሳት መጻሕፍትን በማንበብና ምእመናንን ለጸሎት በማነሣሣት ያገለግላሉ። ካህናት፣ ዲያቆናትና ምእመናን በክርስቶስ ፍቅር ተሳስረው ለእግዚአብሔር ክብርና ለቤተ ክርስቲያን እድገት በአንድነት ያገለግላሉ።',
+  'Title page':
+    'የርዕስ ገጽ',
+  'The parish story as a book':
+    'የደብሩ ታሪክ በመጽሐፍ መልክ',
+  'The congregation at worship':
+    'ምእመናን በጸሎት ላይ',
+  'Clergy and faithful at a church service':
+    'ካህናትና ምእመናን በቤተ ክርስቲያን አገልግሎት ላይ',
+  'The parish gathered before the sanctuary':
+    'የደብሩ ማኅበረሰብ በመቅደሱ ፊት ተሰብስቦ',
+  'Clergy and faithful in an outdoor procession':
+    'ካህናትና ምእመናን በዑደት ላይ',
+  'The nave and sanctuary of the church':
+    'የቤተ ክርስቲያኑ ውስጠኛ ክፍልና መቅደስ',
+  'Deacons of the parish in vestments':
+    'የደብሩ ዲያቆናት በልብሰ ተክህኖ',
+  'The three priests of the parish':
+    'የደብሩ ሦስት ካህናት',
 };
 
 export default amharicOverrides;

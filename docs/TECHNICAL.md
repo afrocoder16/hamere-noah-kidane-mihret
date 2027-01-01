@@ -1,6 +1,6 @@
 # Technical reference: Hamere Noah Kidane Mihret website
 
-**Last updated:** 2026-12-29
+**Last updated:** 2026-12-31
 
 This is the technical reference in Midvora's two-file format. It points to the guides already in this folder instead of repeating them. The guides are listed in [README.md](README.md).
 
@@ -8,6 +8,7 @@ This is the technical reference in Midvora's two-file format. It points to the g
 
 ## Changelog
 
+- **2026-12-31**: The parish story from the priest (Amharic as written, with an English translation, in [parish-history.md](parish-history.md)) is on Home and About Us as a book whose pages turn (`src/components/story/BookDesign.astro`, words in `story.ts`). It takes the place of the older “Our parish story” part of Home and the opening part of About Us. Chapter headings and picture captions were not written by the priest; the pictures are present-day ones. Two other designs are kept as sample pages on Samson’s laptop only, to show at a meeting (`src/pages/sample-1.astro`, `sample-2.astro`, `src/components/story/samples/`). They are not committed (git on this laptop ignores them through `.git/info/exclude`), so the published site has neither the pages nor the buttons to them. Type check 0 errors, 71 of 71 tests, checked in headless Chrome in both languages at computer and phone sizes.
 - **2026-12-29**: Home journal heading is now የደብራችን ሕይወት / Our Parish Life with Psalm 133:1 (132 in Amharic), with a sistrum and a drum as corner ornaments (`JournalOrnaments.astro`). The design with arched pictures is the one kept. Not committed or published.
 - **2026-12-29**: Home journal made bolder on its cream background (arched pictures, large day number). All braid and line bands removed from the site at Samson’s request; `Harag.astro` is no longer used. News & Events: cream banner, and journal titles and text in the chosen language only (`NewsBoard.astro`, `news-events.astro`). Type check 0 errors, 71 of 71 tests, build complete. Not committed or published.
 - **2026-12-29**: Home journal redesigned on a light background, one language at a time, with a short opening of each post; a card opens the story on News & Events (`ParishNoticeboard.astro`, `ParishUpdateCard.astro`). The Faith calendar is drawn like a printed church calendar (`FaithCalendar.astro`). At the members' request it uses Ge'ez numerals, the only place on the site that does. Type check 0 errors, 71 of 71 tests, checked in headless Chrome at 1440 and 390 wide in both languages. Not committed or published.
@@ -113,6 +114,7 @@ Do these the next time you work on the church site. None is urgent.
 7. **The top picture of Home** (asked for on 2026-12-29, left for later). Show the whole picture on one screen: down to the foot of the curtain, with both angels and no floor. For computers there is a `hero-iconostasis-4K.webp` (3840 × 2160) in the Downloads folder on the laptop; keep that file. On phones, show the whole current picture with the church name below it. The current picture also has a visible seam just above the angels’ names, where its top and bottom halves do not line up.
 8. **Record where the sistrum and drum pictures came from** and whether the church may use them ([asset guide](assets.md)).
 9. **Finish the Home journal** after members’ feedback: try it on a real phone and in Safari; decide whether the two ornaments should be bigger on phones; on tablets the third card sits alone on a second row and could be centred.
+10. **Finish the parish story** after members’ feedback. Ask the priest who was ordained (the blank lines are in his text) and confirm the blessing date, July 14, 2014; see the end of [parish-history.md](parish-history.md). Have him check the chapter headings and captions. Replace the pictures with older ones when they are found. Try the book on a real phone and in Safari. Once the design is settled, decide whether Home keeps the whole story or a short part with a link to About Us, and remove the sample pages from the laptop.
 
 ## 10. Resolved
 
