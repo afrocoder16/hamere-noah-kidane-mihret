@@ -12,6 +12,12 @@ export const isoDay = (date: Date) => date.toISOString().slice(0, 10);
 // Noon, so the day is the same whatever time zone the build runs in.
 const atNoon = (day: string) => new Date(`${day}T12:00:00`);
 
+/** A day as the Ethiopian calendar counts it, "2019-04-24", to match by year or month like an ISO day. */
+export function ethiopianDay(day: string) {
+  const { year, month, day: date } = toEthiopic(atNoon(day));
+  return `${year}-${String(month).padStart(2, '0')}-${String(date).padStart(2, '0')}`;
+}
+
 export interface PickerYear {
   /** "2026" */
   year: string;

@@ -2,7 +2,7 @@
 
 Not sure whether to post a notice or a journal post? See [Notices or journal](notices-or-journal.md).
 
-Post in the **Data** tab of the **Notices** workbook, which holds every month. Every row with a valid date and a title appears under **Notices** on **News & Events** after the next site rebuild. That page opens on the current month, so a notice shows there in the month of its date, and under **All dates** at any time.
+Post in the **Data** tab of the **Notices** workbook, which holds every month. Every row with a valid date and a title appears under **Notices** on **News & Events** after the next site rebuild. That page opens on the current month (in Amharic, the current Ethiopian month), so a notice shows there in the month of its date, and under **All dates** at any time.
 
 ## Post a notice
 

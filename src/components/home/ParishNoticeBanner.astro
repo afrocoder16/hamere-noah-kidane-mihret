@@ -16,6 +16,7 @@ import { PARISH_TIME_ZONE } from '../../lib/calendar/parse-ics';
 import { describeLinks } from '../../lib/link-types';
 import { LINK_LABELS } from '../../lib/link-labels';
 import { u } from '../../lib/url';
+import { MONTHS, toEthiopic } from '../../lib/ethiopic';
 
 interface Props {
   /** the notice on Home today */
@@ -29,9 +30,10 @@ const TONE: Record<string, { color: string; am: string }> = {
 };
 const tone = TONE[notice.writer] ?? TONE.Priesthood;
 
-const month = (locale: string) =>
-  new Intl.DateTimeFormat(locale, { month: 'long', calendar: 'gregory', timeZone: 'UTC' }).format(notice.date);
+const month = new Intl.DateTimeFormat('en-US', { month: 'long', timeZone: 'UTC' }).format(notice.date);
 const day = notice.date.getUTCDate();
+// noon, so the Ethiopian day is the same whatever time zone the build runs in
+const eth = toEthiopic(new Date(`${notice.date.toISOString().slice(0, 10)}T12:00:00`));
 
 // the message; a notice that has only a title (no words under it) shows the title instead
 const hasBody = Boolean(notice.bodyEnglish || notice.bodyAmharic);
@@ -69,7 +71,7 @@ const files = await describeLinks(notice.links ?? (notice.url ? [notice.url] : [
             <span class="writer"><NoticeText english={notice.writer} amharic={tone.am} /></span>
             <span class="sep" aria-hidden="true">·</span>
             <time class="date" datetime={notice.date.toISOString().slice(0, 10)}>
-              <NoticeText english={`${month('en-US')} ${day}`} amharic={`${month('am-ET')} ${day}`} />
+              <NoticeText english={`${month} ${day}`} amharic={`${MONTHS[eth.month - 1].geez} ${eth.day}`} />
             </time>
           </p>
           <p class="stamp">

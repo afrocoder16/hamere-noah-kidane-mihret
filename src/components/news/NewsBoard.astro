@@ -3,7 +3,8 @@
  * NewsBoard: notices, journal posts and events on one board, in that order, each under its own
  * heading so a reader knows which is which. Each heading names the time it is showing, on the
  * same line ("December 2026 Notices"). The board opens on the current month (Sioux Falls time)
- * and can be narrowed to one kind, one year or month, or one writer. Notices are white paper
+ * and can be narrowed to one kind, one year or month, or one writer. In Amharic the months, years
+ * and dates are the Ethiopian ones. Notices are white paper
  * notes that hold every word, because readers will not click to find out more. Journal posts
  * show a picture and a few lines, and "Read more" opens the rest on top of the page. Events are
  * small, one card a day. Without scripts the three lists simply follow each other with every
@@ -48,10 +49,6 @@ const english = {
   monthShort: format('en-US', { month: 'short' }),
   weekdayShort: format('en-US', { weekday: 'short' }),
 };
-const amharic = {
-  long: format('am-ET', { month: 'long', day: 'numeric', year: 'numeric' }),
-  month: format('am-ET', { month: 'long' }),
-};
 
 function describe(iso: string) {
   const date = atNoon(iso);
@@ -60,14 +57,13 @@ function describe(iso: string) {
   const weekday = WEEKDAYS[date.getDay()].geez;
   return {
     long: english.long.format(date),
-    longAm: amharic.long.format(date),
+    longAm: `${month} ${ethiopic.day}፣ ${ethiopic.year}`,
     day: english.day.format(date),
     dayAm: `${weekday}፣ ${month} ${ethiopic.day}`,
     weekday: date.toLocaleDateString('en-US', { weekday: 'long' }),
     weekdayShort: english.weekdayShort.format(date),
     weekdayAm: weekday,
     monthShort: english.monthShort.format(date),
-    monthAm: amharic.month.format(date),
     dayNumber: String(date.getDate()),
     // the Ethiopian date, in plain numbers
     ethDay: String(ethiopic.day),
@@ -121,7 +117,7 @@ const ROWS_ON_CARD = 4;
 const years = pickerYears([...noticeItems, ...postItems, ...events].map(({ iso }) => iso), 2016, Math.max(2030, Number(today.slice(0, 4)) + 1));
 const months = Array.from({ length: 12 }, (_, index) => {
   const date = new Date(2000, index, 15, 12);
-  return { value: String(index + 1).padStart(2, '0'), name: english.month.format(date), nameAm: amharic.month.format(date) };
+  return { value: String(index + 1).padStart(2, '0'), name: english.month.format(date) };
 });
 
 const writerOrder = Object.keys(WRITERS);
@@ -157,7 +153,7 @@ const clip = 'm13 7.5-5.2 5.2a3 3 0 0 1-4.3-4.3L9 2.9a2 2 0 0 1 2.9 2.9L6.4 11.2
           <span class="picker-label"><NoticeText english="Month" amharic="ወር" /></span>
           <select data-month translate="no" disabled>
             <option value="" data-en="All months" data-am="ሁሉም ወራት">All months</option>
-            {months.map((month) => <option value={month.value} data-en={month.name} data-am={month.nameAm}>{month.name}</option>)}
+            {months.map((month) => <option value={month.value}>{month.name}</option>)}
           </select>
         </label>
       </div>
@@ -287,8 +283,8 @@ const clip = 'm13 7.5-5.2 5.2a3 3 0 0 1-4.3-4.3L9 2.9a2 2 0 0 1 2.9 2.9L6.4 11.2
                 <article class:list={['ev', event.iso === today && 'is-today']}>
                   <div class="ev-date">
                     <p class="ev-wd"><NoticeText english={event.weekdayShort} amharic={event.weekdayAm} /></p>
-                    <p class="ev-num">{event.dayNumber}</p>
-                    <p class="ev-mo"><NoticeText english={event.monthShort} amharic={event.monthAm} /></p>
+                    <p class="ev-num"><NoticeText english={event.dayNumber} amharic={event.ethDay} /></p>
+                    <p class="ev-mo"><NoticeText english={event.monthShort} amharic={event.ethMonth} /></p>
                   </div>
                   <div class="ev-body">
                     <ol class="ev-rows">
@@ -379,6 +375,9 @@ const clip = 'm13 7.5-5.2 5.2a3 3 0 0 1-4.3-4.3L9 2.9a2 2 0 0 1 2.9 2.9L6.4 11.2
 </div>
 
 <script>
+  import { MONTHS } from '../../lib/ethiopic';
+  import { ethiopianDay } from '../../lib/news/board';
+
   const board = document.querySelector<HTMLElement>('[data-board]');
 
   if (board) {
@@ -394,8 +393,13 @@ const clip = 'm13 7.5-5.2 5.2a3 3 0 0 1-4.3-4.3L9 2.9a2 2 0 0 1 2.9 2.9L6.4 11.2
     const today = new Intl.DateTimeFormat('en-CA', {
       timeZone: 'America/Chicago', year: 'numeric', month: '2-digit', day: '2-digit',
     }).format(new Date());
-    const thisYear = today.slice(0, 4);
-    const thisMonth = today.slice(0, 7);
+    // In Amharic the months and years are the Ethiopian ones: thirteen months to a year.
+    const inAmharic = () => document.documentElement.lang === 'am';
+    const inCalendar = (day: string) => (inAmharic() ? ethiopianDay(day) : day);
+    const thisTime = () => {
+      const month = inCalendar(today).slice(0, 7);
+      return { year: month.slice(0, 4), month };
+    };
 
     const yearPick = one<HTMLSelectElement>('select[data-year]')!;
     const monthPick = one<HTMLSelectElement>('select[data-month]')!;
@@ -404,7 +408,7 @@ const clip = 'm13 7.5-5.2 5.2a3 3 0 0 1-4.3-4.3L9 2.9a2 2 0 0 1 2.9 2.9L6.4 11.2
 
     // The board opens on the month it is now.
     const startLimits = (): Record<Kind, number> => ({ notice: PAGE, journal: PAGE, event: EVENT_PAGE });
-    const state = { kind: 'all', year: thisYear, month: thisMonth, writer: '', limit: startLimits() };
+    const state = { kind: 'all', ...thisTime(), writer: '', limit: startLimits() };
 
     // Events soonest first; notices and posts newest first.
     const byDay = (a: HTMLElement, b: HTMLElement) => a.dataset.day!.localeCompare(b.dataset.day!);
@@ -418,7 +422,7 @@ const clip = 'm13 7.5-5.2 5.2a3 3 0 0 1-4.3-4.3L9 2.9a2 2 0 0 1 2.9 2.9L6.4 11.2
     board.classList.add('is-live');
 
     const filtered = () => Boolean(state.month || state.year);
-    const inDates = (day: string) => day.startsWith(state.month || state.year);
+    const inDates = (day: string) => inCalendar(day).startsWith(state.month || state.year);
     // With no date chosen, events mean the ones still to come.
     const matches = (item: HTMLElement) => {
       const { kind, day, writer } = item.dataset as { kind: Kind; day: string; writer?: string };
@@ -483,8 +487,9 @@ const clip = 'm13 7.5-5.2 5.2a3 3 0 0 1-4.3-4.3L9 2.9a2 2 0 0 1 2.9 2.9L6.4 11.2
     function status() {
       let period: { en: string; am: string } | null = null;
       if (state.month) {
-        const month = monthPick.selectedOptions[0];
-        period = { en: `${month.dataset.en} ${state.year}`, am: `${month.dataset.am} ${state.year}` };
+        // the menu holds this language's month names, and the page is drawn again when the language changes
+        const named = `${monthPick.selectedOptions[0].textContent} ${state.year}`;
+        period = { en: named, am: named };
       } else if (state.year) {
         period = { en: state.year, am: state.year };
       }
@@ -505,7 +510,7 @@ const clip = 'm13 7.5-5.2 5.2a3 3 0 0 1-4.3-4.3L9 2.9a2 2 0 0 1 2.9 2.9L6.4 11.2
         // with no date chosen the events are the ones still to come; notices and posts need no word
         say(sections[kind].querySelector<HTMLElement>('[data-period]')!, period ?? (kind === 'event' ? { en: 'Upcoming', am: 'የሚመጡ' } : null));
       }
-      all<HTMLButtonElement>('[data-this-month]').forEach((button) => { button.hidden = state.month === thisMonth; });
+      all<HTMLButtonElement>('[data-this-month]').forEach((button) => { button.hidden = state.month === thisTime().month; });
       all<HTMLButtonElement>('[data-all-dates]').forEach((button) => { button.hidden = !filtered(); });
     }
 
@@ -540,13 +545,30 @@ const clip = 'm13 7.5-5.2 5.2a3 3 0 0 1-4.3-4.3L9 2.9a2 2 0 0 1 2.9 2.9L6.4 11.2
       set({ month: monthPick.value ? `${state.year}-${monthPick.value}` : '' });
     });
 
-    // A drop-down choice cannot hold both languages, so its words are swapped here.
+    // A drop-down choice cannot hold both languages, so the choices are swapped here:
+    // January and 2027 in English, መስከረም and 2019 ዓ.ም. in Amharic. The first choice is "All".
+    const englishYears = [...yearPick.options].slice(1);
+    const englishMonths = [...monthPick.options].slice(1);
+    const ethiopianYear = (day: string) => Number(ethiopianDay(day).slice(0, 4));
+    const newest = ethiopianYear(`${englishYears[0].value}-12-31`);
+    const oldest = ethiopianYear(`${englishYears[englishYears.length - 1].value}-01-01`);
+    const amharicYears = Array.from({ length: newest - oldest + 1 }, (_, index) => new Option(`${newest - index} ዓ.ም.`, String(newest - index)));
+    const amharicMonths = MONTHS.map(({ n, geez }) => new Option(geez, String(n).padStart(2, '0')));
+    let choicesInAmharic = inAmharic();
     const sayChoices = () => {
-      const key = document.documentElement.lang === 'am' ? 'am' : 'en';
-      all<HTMLOptionElement>('option[data-en]').forEach((option) => { option.textContent = option.dataset[key]!; });
+      yearPick.replaceChildren(yearPick.options[0], ...(choicesInAmharic ? amharicYears : englishYears));
+      monthPick.replaceChildren(monthPick.options[0], ...(choicesInAmharic ? amharicMonths : englishMonths));
+      all<HTMLOptionElement>('option[data-en]').forEach((option) => { option.textContent = option.dataset[choicesInAmharic ? 'am' : 'en']!; });
     };
     sayChoices();
-    new MutationObserver(sayChoices).observe(document.documentElement, { attributeFilter: ['lang'] });
+    new MutationObserver(() => {
+      if (inAmharic() === choicesInAmharic) return;
+      choicesInAmharic = inAmharic();
+      sayChoices();
+      // a month of one calendar is not a month of the other, so a chosen time goes back to this month
+      if (filtered()) Object.assign(state, thisTime());
+      render();
+    }).observe(document.documentElement, { attributeFilter: ['lang'] });
 
     function open(dialog: HTMLDialogElement) {
       if (!dialog.open) dialog.showModal();
@@ -566,7 +588,7 @@ const clip = 'm13 7.5-5.2 5.2a3 3 0 0 1-4.3-4.3L9 2.9a2 2 0 0 1 2.9 2.9L6.4 11.2
         return;
       }
 
-      if (hit('[data-this-month]')) { set({ year: thisYear, month: thisMonth }); return; }
+      if (hit('[data-this-month]')) { set(thisTime()); return; }
       if (hit('[data-all-dates]')) { set({ year: '', month: '' }); return; }
       const more = hit('[data-more]');
       if (more) { state.limit[more.dataset.more as Kind] += more.dataset.more === 'event' ? EVENT_PAGE : PAGE; render(); return; }
@@ -729,6 +751,9 @@ const clip = 'm13 7.5-5.2 5.2a3 3 0 0 1-4.3-4.3L9 2.9a2 2 0 0 1 2.9 2.9L6.4 11.2
   .ev.is-today .ev-wd, .ev.is-today .ev-mo { color: var(--color-vellum-50); }
   .events > :global(li.is-past) .ev { opacity: .72; }
   .events > :global(li.is-past) .ev:hover { opacity: 1; }
+
+  /* the small date badge is the Ethiopian day, which the Amharic date line already says */
+  :global(html[lang='am']) .stamp { display: none; }
 
   /* ── notices and journal: paper pinned to the board ── */
   .cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.6rem 1.25rem; align-items: start; list-style: none; padding-top: .5rem; }

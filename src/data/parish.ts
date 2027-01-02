@@ -59,7 +59,7 @@ export const MEMBERSHIP_MONTHLY_FEE = 50;
 
 /* ── the name, unfolded ─────────────────────────────────────────────── */
 
-/** One of the two names in the parish name, as the Home "Two names. One calling." section shows it. */
+/** One of the two names in the parish name, as the Home "Two words. One name." section shows it. */
 export interface NameMeaning {
   /** the name in Ge'ez script, the big title */
   geez: string;

@@ -36,7 +36,7 @@ File: [`src/data/parish.ts`](../src/data/parish.ts)
 | Sacraments | `SACRAMENTS` | Shown on Our Faith. |
 | Usual Sunday times | `SUNDAY_USUAL_TIMES` | Shown on Home only until the [Google Calendar](parish-calendar.md) is connected. |
 | Explanation of each part of Sunday | `SUNDAY_PARTS` | Shown on Home under a matching calendar title. |
-| Meaning of the parish name | `NAME_MEANING` | Shown on Home in "Two names. One calling.". For each name: the meaning, the words (English and Amharic, one entry per paragraph) and the Bible verses. Write verse numbers as plain digits (`7:1`), never Ge'ez numerals. |
+| Meaning of the parish name | `NAME_MEANING` | Shown on Home in "Two words. One name.". For each name: the meaning, the words (English and Amharic, one entry per paragraph) and the Bible verses. Write verse numbers as plain digits (`7:1`), never Ge'ez numerals. |
 | Department names | `DEPARTMENTS` | Used by the menu and the Church Departments page. |
 | Monthly membership fee | `MEMBERSHIP_MONTHLY_FEE` | Shown on Give. Three Amharic sentences in `src/i18n/am-overrides.ts` also contain the amount; search for `$50`. |
 
